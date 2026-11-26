@@ -1,0 +1,123 @@
+/** Ekranların veri kancaları — tek yerde, sorgu anahtarlarıyla birlikte. */
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { api } from './client';
+import type {
+  Home,
+  Message,
+  MessageThread,
+  NotificationList,
+  Payments,
+  PolicyDetail,
+  PolicySummary,
+  QuotePrefill,
+  QuoteProduct,
+  QuoteResult,
+  Settings,
+} from './types';
+
+export const keys = {
+  home: ['home'] as const,
+  policies: (status: string) => ['policies', status] as const,
+  policy: (id: number) => ['policy', id] as const,
+  payments: ['payments'] as const,
+  notifications: ['notifications'] as const,
+  messages: ['messages'] as const,
+  quoteProducts: ['quote', 'products'] as const,
+  quotePrefill: (type: string) => ['quote', 'prefill', type] as const,
+  settings: ['settings'] as const,
+};
+
+export const useHome = () => useQuery({ queryKey: keys.home, queryFn: () => api<Home>('GET', 'home') });
+
+export const usePolicies = (status: 'active' | 'expiring' | 'past' | 'all') =>
+  useQuery({ queryKey: keys.policies(status), queryFn: () => api<PolicySummary[]>('GET', `policies?status=${status}`) });
+
+export const usePolicy = (id: number) =>
+  useQuery({ queryKey: keys.policy(id), queryFn: () => api<PolicyDetail>('GET', `policies/${id}`), enabled: id > 0 });
+
+export const usePayments = () => useQuery({ queryKey: keys.payments, queryFn: () => api<Payments>('GET', 'payments') });
+
+export const useNotifications = () =>
+  useQuery({ queryKey: keys.notifications, queryFn: () => api<NotificationList>('GET', 'notifications?page=1') });
+
+export const useMessages = () =>
+  useQuery({
+    queryKey: keys.messages,
+    queryFn: () => api<MessageThread>('GET', 'messages'),
+    // Ekran açıkken temsilcinin yanıtı push gelmese de görünsün
+    refetchInterval: 15_000,
+  });
+
+export const useQuoteProducts = () =>
+  useQuery({ queryKey: keys.quoteProducts, queryFn: () => api<QuoteProduct[]>('GET', 'quote/products') });
+
+export const useQuotePrefill = (type: string) =>
+  useQuery({
+    queryKey: keys.quotePrefill(type),
+    queryFn: () => api<QuotePrefill>('GET', `quote/prefill?type=${encodeURIComponent(type)}`),
+    enabled: !!type,
+  });
+
+export const useSettings = () => useQuery({ queryKey: keys.settings, queryFn: () => api<Settings>('GET', 'settings') });
+
+export function useSendMessage() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (text: string) => api<Message>('POST', 'messages', { text }),
+    onSuccess: (m) => {
+      qc.setQueryData<MessageThread>(keys.messages, (old) => (old ? { ...old, items: [...old.items, m] } : old));
+    },
+  });
+}
+
+export function useRenewalRequest(policyId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (note?: string) => api<{ request_id: number }>('POST', `policies/${policyId}/renewal-request`, { note }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.policy(policyId) }),
+  });
+}
+
+export function useMarkRead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number | 'all') =>
+      api<null>('POST', id === 'all' ? 'notifications/read-all' : `notifications/${id}/read`),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: keys.notifications });
+      qc.invalidateQueries({ queryKey: keys.home });
+    },
+  });
+}
+
+export function useRequestQuote() {
+  return useMutation({
+    mutationFn: (input: { type: string; fields: Record<string, string | null> }) =>
+      api<QuoteResult>('POST', 'quote', input),
+  });
+}
+
+export function useSelectOffer() {
+  return useMutation({
+    mutationFn: ({ requestId, index }: { requestId: number; index: number }) =>
+      api<null>('POST', `quote/${requestId}/select`, { offer_index: index }),
+  });
+}
+
+export function useSaveSettings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (s: Partial<Settings>) => api<Settings>('PUT', 'settings', s),
+    onMutate: async (s) => {
+      await qc.cancelQueries({ queryKey: keys.settings });
+      const prev = qc.getQueryData<Settings>(keys.settings);
+      if (prev) qc.setQueryData<Settings>(keys.settings, { ...prev, ...s });
+      return { prev };
+    },
+    onError: (_e, _s, ctx) => {
+      if (ctx?.prev) qc.setQueryData(keys.settings, ctx.prev);
+    },
+    onSuccess: (s) => qc.setQueryData(keys.settings, s),
+  });
+}

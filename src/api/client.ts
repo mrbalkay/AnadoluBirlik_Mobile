@@ -1,0 +1,132 @@
+/**
+ * CRM müşteri API istemcisi (docs/API_SOZLESMESI.md).
+ *
+ * İki kip var:
+ *  - live: gerçek CRM (`extra.apiBaseUrl`)
+ *  - demo: telefonda örnek verilerle çalışır (src/api/demo.ts). App Store
+ *    incelemesi ve CRM tarafı canlıya çıkmadan önceki denemeler için;
+ *    demo hesabıyla giriş yapılınca açılır, başka hiçbir yerden açılmaz.
+ */
+import Constants from 'expo-constants';
+import { File, Paths } from 'expo-file-system';
+
+import { demoRequest } from './demo';
+
+export class ApiError extends Error {
+  status: number;
+  code?: string;
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+type Mode = 'live' | 'demo';
+
+const extra = (Constants.expoConfig?.extra ?? {}) as { apiBaseUrl?: string };
+export const API_BASE_URL = (extra.apiBaseUrl ?? '').replace(/\/+$/, '');
+
+export const DEMO_EMAIL = 'demo@anadolubirliksigorta.com.tr';
+
+let token: string | null = null;
+let mode: Mode = 'live';
+let onUnauthorized: (() => void) | null = null;
+
+export function setSession(t: string | null, m: Mode = 'live') {
+  token = t;
+  mode = m;
+}
+export function getMode(): Mode {
+  return mode;
+}
+export function setUnauthorizedHandler(fn: () => void) {
+  onUnauthorized = fn;
+}
+
+const TIMEOUT_MS = 30_000;
+/** Fiyat motoru SBM/Tramer sorgusu yapar; 2 dakikayı bulabilir. */
+const QUOTE_TIMEOUT_MS = 160_000;
+
+export async function api<T>(
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  body?: unknown,
+): Promise<T> {
+  if (mode === 'demo') {
+    try {
+      return await demoRequest<T>(method, path, body);
+    } catch (e) {
+      const err = e as Error & { status?: number };
+      throw new ApiError(err.message, err.status ?? 400);
+    }
+  }
+  if (!API_BASE_URL) {
+    throw new ApiError('Sunucu adresi yapılandırılmamış.', 0);
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(
+    () => controller.abort(),
+    path.startsWith('quote') && method === 'POST' ? QUOTE_TIMEOUT_MS : TIMEOUT_MS,
+  );
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}/${path.replace(/^\/+/, '')}`, {
+      method,
+      headers: {
+        Accept: 'application/json',
+        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+    });
+  } catch (e) {
+    const aborted = e instanceof Error && e.name === 'AbortError';
+    throw new ApiError(
+      aborted ? 'Sunucu zamanında yanıt vermedi. Lütfen tekrar deneyin.' : 'İnternet bağlantınızı kontrol edin.',
+      0,
+    );
+  } finally {
+    clearTimeout(timeout);
+  }
+
+  let json: { success?: boolean; data?: T; message?: string; code?: string } | null = null;
+  try {
+    json = await res.json();
+  } catch {
+    json = null;
+  }
+
+  if (res.status === 401) {
+    // Giriş isteğinin 401'i "hatalı şifre"dir; oturum düşürme yalnız oturumluyken
+    if (token && onUnauthorized) onUnauthorized();
+    throw new ApiError(json?.message ?? 'Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.', 401, json?.code);
+  }
+  if (!res.ok || !json || json.success === false) {
+    throw new ApiError(json?.message ?? 'Beklenmeyen bir hata oluştu.', res.status, json?.code);
+  }
+  return json.data as T;
+}
+
+/**
+ * Poliçe belgesini (PDF) yetkili istekle önbelleğe indirir ve yerel
+ * dosyayı döner. Demo kipinde örnek bir PDF yoktur; çağıran yer uyarır.
+ */
+export async function downloadDocument(policyId: number, docId: number, name: string): Promise<File> {
+  if (mode === 'demo') {
+    throw new ApiError('Demo hesabında örnek belge bulunmuyor.', 0);
+  }
+  const safe = name.replace(/[^\p{L}\p{N}._-]+/gu, '_').slice(0, 80) || 'belge';
+  const target = new File(Paths.cache, `${policyId}-${docId}-${safe}${safe.toLowerCase().endsWith('.pdf') ? '' : '.pdf'}`);
+  try {
+    return await File.downloadFileAsync(`${API_BASE_URL}/policies/${policyId}/documents/${docId}`, target, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      idempotent: true,
+    });
+  } catch {
+    throw new ApiError('Belge indirilemedi. Lütfen tekrar deneyin.', 0);
+  }
+}

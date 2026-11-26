@@ -1,0 +1,105 @@
+import Constants from 'expo-constants';
+import { router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { getMode } from '../api/client';
+import { useSaveSettings, useSettings } from '../api/hooks';
+import { useAuth } from '../auth/AuthContext';
+import { Icon } from '../components/Icon';
+import { Button, Card, Row, T, Watermark } from '../components/ui';
+import { colors } from '../theme';
+import { formatDate } from '../utils/format';
+
+const KVKK_URL = 'https://anadolubirliksigorta.com/kvkk';
+
+export default function AccountScreen() {
+  const insets = useSafeAreaInsets();
+  const { customer, signOut, biometricAvailable, biometricEnabled, setBiometric } = useAuth();
+  const settings = useSettings();
+  const save = useSaveSettings();
+
+  const confirmLogout = () =>
+    Alert.alert('Çıkış yap', 'Bu cihazdaki oturumunuz kapatılacak.', [
+      { text: 'Vazgeç', style: 'cancel' },
+      { text: 'Çıkış yap', style: 'destructive', onPress: () => void signOut() },
+    ]);
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.ivory }}>
+      <Watermark />
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: insets.bottom + 24, gap: 14 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Geri" onPress={() => router.back()} style={styles.back}>
+          <Icon name="chevronLeft" size={20} />
+        </Pressable>
+        <T weight="extrabold" size={28} accessibilityRole="header" style={{ marginHorizontal: 4, letterSpacing: -0.5 }}>
+          Hesabım
+        </T>
+
+        {customer ? (
+          <Card padded={false} style={{ paddingHorizontal: 16, paddingVertical: 4 }}>
+            <Row label="Ad soyad" value={customer.full_name} />
+            <Row label="E-posta" value={customer.email ?? '—'} />
+            <Row label="Telefon" value={customer.phone ?? '—'} />
+            <Row label="TC kimlik" value={customer.tc_masked ?? '—'} />
+            <Row label="Doğum tarihi" value={formatDate(customer.birth_date)} last />
+          </Card>
+        ) : null}
+        <T size={12} color={colors.muted} style={{ paddingHorizontal: 4, lineHeight: 18 }}>
+          Bilgilerinizde değişiklik için temsilcinize mesaj gönderebilirsiniz.
+        </T>
+
+        <Card style={{ gap: 14 }}>
+          {biometricAvailable ? (
+            <View style={styles.toggle}>
+              <T weight="bold" size={14} style={{ flex: 1 }} nativeID="lbl-bio">
+                Face ID ile giriş
+              </T>
+              <Switch
+                accessibilityLabelledBy="lbl-bio"
+                value={biometricEnabled}
+                onValueChange={(v) => void setBiometric(v)}
+                trackColor={{ true: colors.navy, false: '#D6D0C3' }}
+                ios_backgroundColor="#D6D0C3"
+              />
+            </View>
+          ) : null}
+          <View style={styles.toggle}>
+            <T weight="bold" size={14} style={{ flex: 1 }} nativeID="lbl-inst">
+              Taksit hatırlatması
+            </T>
+            <Switch
+              accessibilityLabelledBy="lbl-inst"
+              value={settings.data?.installment_reminder ?? true}
+              onValueChange={(v) => save.mutate({ installment_reminder: v })}
+              trackColor={{ true: colors.navy, false: '#D6D0C3' }}
+              ios_backgroundColor="#D6D0C3"
+              disabled={!settings.data}
+            />
+          </View>
+          <T size={12} color={colors.muted} style={{ lineHeight: 18 }}>
+            Poliçe bitişinden {settings.data?.policy_reminder_days ?? 15} gün önce her zaman bildirim alırsınız.
+          </T>
+        </Card>
+
+        <Pressable accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(KVKK_URL)} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
+          <T weight="bold" size={13} color={colors.goldText}>
+            KVKK Aydınlatma Metni ve Gizlilik
+          </T>
+        </Pressable>
+
+        <Button label="Çıkış yap" icon="logout" variant="outlineWarn" onPress={confirmLogout} />
+        <T size={11} color={colors.muted} style={{ textAlign: 'center' }}>
+          AnadoluBirlik Sigorta · Sürüm {Constants.expoConfig?.version ?? ''}
+          {getMode() === 'demo' ? ' · Demo hesabı' : ''}
+        </T>
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
+});

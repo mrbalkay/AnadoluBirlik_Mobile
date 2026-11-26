@@ -1,0 +1,138 @@
+# AnadoluBirlik Sigorta — Müşteri Mobil API Sözleşmesi (v1)
+
+Hazırlayan: Mehmet BALKAY
+
+Mobil uygulama ile Insurance CRM arasındaki tek sözleşme budur. CRM tarafı
+`/api/customer/v1` önekiyle sunar; uygulama yalnız bu uçları çağırır.
+
+## Genel kurallar
+
+- Taban adres: `https://<crm-alan-adı>/api/customer/v1`
+- Gövde ve yanıt JSON, UTF-8. Personel mobil API'siyle aynı zarf:
+  - Başarılı: `{"success": true, "data": …, "message"?: "…"}`
+  - Hatalı: `{"success": false, "message": "Türkçe açıklama", "code"?: "…"}`
+- Kimlik: `Authorization: Bearer <id>.<40 hex>` — `auth/login` döner.
+  Token veritabanında yalnız sha256 özetiyle durur; 60 gün hareketsizlikte düşer
+  (kayan süre). Panelden düşürülebilir.
+- 401 → uygulama oturumu kapatır ve giriş ekranına döner.
+- Tarihler `YYYY-MM-DD`, zaman damgaları ISO 8601 (`2026-11-26T19:00:00+03:00`).
+- Tutarlar sayı (TL, ondalık nokta). Biçimlendirmeyi uygulama yapar.
+- Müşteri yalnız KENDİ kayıtlarını görür; her uç `customer_id` ile süzer.
+  Başkasına ait bir kimlikle istek 404 döner (403 değil — varlık sızdırılmaz).
+- Portal kapalı (`portal_enabled = 0`) ya da şifresiz müşteri giriş yapamaz.
+
+## Kimlik
+
+| Yöntem | Yol | Gövde | Yanıt `data` |
+|---|---|---|---|
+| POST | `auth/login` | `{email, password, device: {name, model, platform, app_version}}` | `{token, customer: Customer}` |
+| POST | `auth/logout` | — | `null` |
+| POST | `auth/forgot` | `{email}` | `null` (adres kayıtlı olmasa da aynı yanıt) |
+| POST | `device/push-token` | `{push_token}` (Expo push token) | `null` |
+| DELETE | `device/push-token` | — | `null` |
+
+`email` alanı e-posta ya da cep telefonu kabul eder (telefon `5XXXXXXXXX`'e
+normalleştirilip eşlenir). Hatalı deneme freni portaldakiyle aynıdır
+(`LoginThrottle::PORTAL`).
+
+## Nesneler
+
+```
+Customer = {
+  id, first_name, last_name, full_name, email, phone,
+  tc_masked,            // "•••••••• 418"
+  birth_date, city
+}
+
+Representative = {
+  id, name, title,      // "Müşteri Temsilcisi"
+  phone,                // E.164: "+905321112233"
+  whatsapp,             // E.164 ya da null
+  email, photo_url,     // null olabilir
+  online                // son 15 dk'da CRM'de etkinse true
+}
+
+PolicySummary = {
+  id, policy_number, type, type_code,   // "Kasko", "KSK"
+  company, subject,                     // "34 ABC 123" | adres | sigortalılar
+  start_date, end_date, days_left,      // days_left < 0 ise sona ermiş
+  status,                               // active | expiring | past | cancelled
+  premium, payment_type,                // 22200.00, "Kredi kartı"
+  installments: {paid, total, amount} | null
+}
+// expiring: 0 <= days_left <= 30
+```
+
+## Uçlar
+
+| Yöntem | Yol | Yanıt `data` |
+|---|---|---|
+| GET | `me` | `Customer` |
+| GET | `representative` | `Representative` (atanmamışsa acentenin genel hattı) |
+| GET | `home` | `{customer, representative, active_policy_count, expiring: PolicySummary[], next_installment: Installment\|null, unread_notifications}` |
+| GET | `policies?status=active\|expiring\|past\|all` | `PolicySummary[]` |
+| GET | `policies/{id}` | `PolicySummary + {coverages: [{name, value}], documents: [{id, name, kind, size}], renewal_requested}` |
+| GET | `policies/{id}/documents/{docId}` | Dosyanın kendisi (PDF), `Content-Disposition: inline` |
+| POST | `policies/{id}/renewal-request` | `{request_id}` — `{note?}`; `crm_policy_requests`'e `related_policy_id` ile yazar, temsilciye bildirim |
+| GET | `payments` | `{next: Installment\|null, remaining_total, paid_this_year, items: Installment[]}` |
+| GET | `notifications?page=1` | `{items: Notification[], unread, pagination}` |
+| POST | `notifications/{id}/read` | `null` |
+| POST | `notifications/read-all` | `null` |
+| GET | `messages?after_id=` | `{items: Message[], representative}` |
+| POST | `messages` | `Message` — `{text}` |
+| GET | `quote/products` | `[{code, label, sub, enabled}]` |
+| GET | `quote/prefill?type=kasko` | `{fields: {plate, license_serial, tc_masked, birth_date, …}, missing: [alan adları]}` |
+| POST | `quote` | `{request_id, offers: Offer[], is_estimate}` — `{type, fields}` |
+| POST | `quote/{requestId}/select` | `null` — `{offer_index}`; temsilciye iletilir |
+| GET | `settings` | `{installment_reminder, reminder_days, policy_reminder_days: 15}` |
+| PUT | `settings` | aynı nesne |
+
+```
+Installment = {
+  id, policy_id, policy_type, label,   // "Kasko · 12/12"
+  due_date, amount,
+  status                                // paid | due | planned | overdue
+}                                       // due: vadeye <= 7 gün
+
+Notification = {
+  id, kind,          // policy_expiring | installment_due | payment_received
+                     // | rep_reply | quote_ready | general
+  title, body, created_at, read,
+  target: {screen: "policy"|"payments"|"messages"|"quote"|null, id: number|null}
+}
+
+Message = { id, from: "customer"|"staff", text, created_at, author_name }
+
+Offer = { company, note, price, currency: "TRY", best }
+```
+
+## Mesajlaşma modeli
+
+Her müşteri için kaynağı `mobile` olan TEK bir açık destek kaydı
+(`crm_helpdesk_tickets`, `source = 'mobile'`) tutulur; mesajlar
+`crm_helpdesk_replies` satırlarıdır. `is_internal = 1` satırlar müşteriye
+asla dönmez. Kayıt kapatılırsa sonraki mesaj yeni kayıt açar. Böylece temsilci
+CRM'deki mevcut Destek ekranından yanıt verir; yeni bir personel ekranı gerekmez.
+
+## Teklif
+
+Fiyat CRM'de hesaplanmaz: `POST quote` sunucuda `QuoteEngineClient`'ı çağırır
+(site fiyat motoru). API anahtarı telefona hiçbir zaman gitmez. Motor kapalıysa
+`quote/products` tüm ürünleri `enabled: false` döner; uygulama o durumda
+"Temsilcimden teklif iste" akışına düşer (`crm_policy_requests` kaydı).
+
+## Bildirimler (push)
+
+Expo Push üzerinden gider. CRM'deki zamanlayıcı saatte bir çalışır; aynı
+bildirim iki kez gitmesin diye `(customer_id, kind, ref_key)` benzersizdir.
+
+| kind | Ne zaman | ref_key |
+|---|---|---|
+| `policy_expiring` | Poliçe bitimine 15 gün kala (bir kez) | `<policy_id>@<end_date>` |
+| `installment_due` | Taksit vadesine `reminder_days` (varsayılan 3) gün kala | `<task_id>@<due_date>` |
+| `payment_received` | Taksit "ödendi" işaretlenince | `<task_id>` |
+| `rep_reply` | Temsilci mobil kaydına yanıt yazınca | `<reply_id>` |
+| `quote_ready` | Talebe teklif belgesi eklenince | `<request_id>` |
+
+Push yükü: `{title, body, data: {kind, screen, id}}`. Her push aynı zamanda
+`notifications` listesine yazılır.

@@ -1,0 +1,179 @@
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useHome } from '../../api/hooks';
+import { Icon, type IconName } from '../../components/Icon';
+import { RepCard } from '../../components/RepCard';
+import { ErrorView, Loading, T, Watermark } from '../../components/ui';
+import { colors } from '../../theme';
+import { formatDate, formatShortDate, formatTL, greeting } from '../../utils/format';
+
+function Quick({ label, icon, onPress }: { label: string; icon: IconName; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.quick, pressed && { opacity: 0.8 }]}>
+      <Icon name={icon} size={22} />
+      <T weight="bold" size={12}>
+        {label}
+      </T>
+    </Pressable>
+  );
+}
+
+export default function HomeScreen() {
+  const insets = useSafeAreaInsets();
+  const { data, isLoading, error, refetch, isRefetching } = useHome();
+
+  if (isLoading) return <Loading />;
+  if (error || !data) return <ErrorView message={(error as Error)?.message ?? 'Bilgiler alınamadı.'} onRetry={refetch} />;
+
+  const exp = data.expiring[0];
+  const next = data.next_installment;
+
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: colors.ivory }}
+      contentContainerStyle={{ paddingBottom: 24 }}
+      refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor="#FFFFFF" />}
+    >
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+        <Watermark />
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Pressable
+            onPress={() => router.push('/account')}
+            accessibilityRole="button"
+            accessibilityLabel="Hesabım"
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
+          >
+            <Image source={require('../../../assets/logo-mark.png')} style={{ width: 40, height: 37 }} contentFit="contain" />
+            <View>
+              <T weight="extrabold" size={12} color={colors.gold} style={{ letterSpacing: 1.4 }}>
+                ANADOLU BİRLİK
+              </T>
+              <T weight="semibold" size={11} color={colors.onNavyMuted} style={{ letterSpacing: 2.4 }}>
+                SİGORTA
+              </T>
+            </View>
+          </Pressable>
+          <Pressable
+            onPress={() => router.push('/notifications')}
+            accessibilityRole="button"
+            accessibilityLabel={`Bildirimler${data.unread_notifications ? `, ${data.unread_notifications} yeni` : ''}`}
+            style={styles.bell}
+          >
+            <Icon name="bell" size={22} color="#FFFFFF" strokeWidth={1.8} />
+            {data.unread_notifications > 0 ? (
+              <View style={styles.badge}>
+                <T weight="extrabold" size={11} color={colors.navy}>
+                  {data.unread_notifications > 9 ? '9+' : data.unread_notifications}
+                </T>
+              </View>
+            ) : null}
+          </Pressable>
+        </View>
+        <View style={{ gap: 4 }}>
+          <T size={14} color={colors.onNavyMuted}>
+            {greeting()}
+          </T>
+          <T weight="extrabold" size={26} color="#FFFFFF">
+            {data.customer.full_name}
+          </T>
+        </View>
+      </View>
+
+      <View style={styles.body}>
+        <RepCard rep={data.representative} />
+
+        {exp ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push({ pathname: '/policy/[id]', params: { id: String(exp.id) } })}
+            style={styles.expiring}
+          >
+            <View style={styles.days}>
+              <T weight="extrabold" size={17} color={colors.warnText} style={{ lineHeight: 19 }}>
+                {Math.max(exp.days_left, 0)}
+              </T>
+              <T weight="bold" size={10} color={colors.warnText}>
+                GÜN
+              </T>
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <T weight="extrabold" size={14}>
+                {exp.type} poliçeniz bitiyor
+              </T>
+              <T size={12} color={colors.muted}>
+                {exp.subject} · Bitiş {formatDate(exp.end_date)}
+              </T>
+            </View>
+            <View style={styles.pill}>
+              <T weight="bold" size={13} color="#FFFFFF">
+                Yenile
+              </T>
+            </View>
+          </Pressable>
+        ) : null}
+
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/policies')} style={styles.stat}>
+            <Icon name="doc" size={24} color={colors.goldText} />
+            <T weight="extrabold" size={26}>
+              {data.active_policy_count}
+            </T>
+            <T weight="semibold" size={13} color={colors.muted}>
+              Aktif poliçe
+            </T>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/payments')} style={styles.stat}>
+            <Icon name="card" size={24} color={colors.goldText} />
+            <T weight="extrabold" size={26} adjustsFontSizeToFit numberOfLines={1}>
+              {next ? formatTL(next.amount) : '—'}
+            </T>
+            <T weight="semibold" size={13} color={colors.muted}>
+              {next ? `Sonraki taksit · ${formatShortDate(next.due_date)}` : 'Bekleyen taksit yok'}
+            </T>
+          </Pressable>
+        </View>
+
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Quick label="Teklif Al" icon="plusCircle" onPress={() => router.push('/quote')} />
+          <Quick label="Hasar Bildir" icon="warning" onPress={() => router.push('/representative')} />
+          <Quick label="Belgelerim" icon="folder" onPress={() => router.push('/policies')} />
+        </View>
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: { backgroundColor: colors.navy, paddingHorizontal: 20, paddingBottom: 84, gap: 18, overflow: 'hidden' },
+  bell: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.navyRaised,
+    borderWidth: 1,
+    borderColor: colors.navyBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badge: {
+    position: 'absolute',
+    top: 5,
+    right: 5,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    backgroundColor: colors.gold,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  body: { paddingHorizontal: 16, marginTop: -64, gap: 16 },
+  expiring: { backgroundColor: colors.warnBg, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  days: { width: 44, height: 44, borderRadius: 12, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  pill: { height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colors.navy, justifyContent: 'center' },
+  stat: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 16, gap: 10 },
+  quick: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 16, paddingVertical: 14, alignItems: 'center', gap: 8 },
+});

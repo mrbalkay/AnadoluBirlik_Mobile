@@ -1,0 +1,74 @@
+{
+  "expo": {
+    "name": "AnadoluBirlik Sigorta",
+    "slug": "anadolubirlik-sigorta",
+    "scheme": "anadolubirlik",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#0B1F3A",
+    "ios": {
+      "bundleIdentifier": "com.anadolubirliksigorta.mobil",
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "tr",
+        "CFBundleAllowMixedLocalizations": true,
+        "LSApplicationQueriesSchemes": ["whatsapp", "tel"]
+      }
+    },
+    "android": {
+      "package": "com.anadolubirliksigorta.mobil",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#0B1F3A",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-image",
+      "expo-font",
+      "expo-web-browser",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#0B1F3A"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#C8A15A"
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Uygulamaya Face ID ile hızlı ve güvenli giriş yapabilmeniz için kullanılır."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "apiBaseUrl": "https://crm.anadolubirliksigorta.com.tr/api/customer/v1",
+      "demoMode": false,
+      "eas": {
+        "projectId": ""
+      }
+    }
+  }
+}
