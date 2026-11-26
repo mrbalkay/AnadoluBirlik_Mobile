@@ -136,3 +136,29 @@ bildirim iki kez gitmesin diye `(customer_id, kind, ref_key)` benzersizdir.
 
 Push yükü: `{title, body, data: {kind, screen, id}}`. Her push aynı zamanda
 `notifications` listesine yazılır.
+
+## CRM uygulamasından gelen netleştirmeler (2026-11-26)
+
+- `data` her yanıtta vardır (sözleşmede `null` olanlarda `null`).
+- Hata kodları: `missing_token`/`invalid_token` (401 → oturumu kapat),
+  `invalid_credentials` (401), `locked` (429), `missing_fields` (422, ek
+  `missing: []`), `too_many_messages` (429, 10 dk'da 30'dan fazla mesaj),
+  `file_unavailable` (404), `customer_api_disabled` (503). Bakım 503, lisans 402.
+- `policies?status=active` yürürlükteki tüm poliçeler (`expiring` dahil);
+  `past`, `cancelled`'ı da içerir; varsayılan `all`.
+- Teklif ürün kodları: `tamamlayici`, `ozel_saglik`, `trafik`, `kasko`,
+  `konut`, `dask`, `seyahat`. Kimlik bilgileri (TC, doğum tarihi, cinsiyet…)
+  müşteri kaydından okunur; uygulama yalnız kayıtta yoksa `fields.tc`,
+  `birth_date`, `gender` gönderebilir.
+- Ön doldurma alanları: `tc_masked, birth_date, gender, city, district`,
+  araç `plate, license_serial, brand, model, model_year`, konut
+  `uavt_code, gross_area, building_year, floor_count`.
+- Fiyat motoru kapalı/hatalıysa `POST quote` kendisi "temsilcimden teklif"
+  kaydı açar ve `offers: []` döner. `request_id` her zaman teklif günlüğü
+  satırının kimliğidir.
+- Bildirim hedefleri: `installment_due`/`payment_received` → `payments`
+  (taksit id), `rep_reply` → `messages` (yanıt id), `policy_expiring` →
+  `policy` (poliçe id), `quote_ready` → `quote` (uygulamadan gelen teklifse
+  request_id, değilse null).
+- Temsilci atanmamışsa `representative.id = 0`, acentenin adı ve telefonu.
+- Ek uç: `GET ping` (kimlik gerektirmez).

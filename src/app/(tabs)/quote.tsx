@@ -11,14 +11,21 @@ import { formatDate, formatTL } from '../../utils/format';
 
 /** Ön doldurma alanlarının okunur adları */
 const FIELD_LABELS: Record<string, string> = {
-  plate: 'Plaka',
-  license_serial: 'Ruhsat seri no',
+  tc: 'TC kimlik',
   tc_masked: 'TC kimlik',
   birth_date: 'Doğum tarihi',
-  address: 'Adres',
-  uavt: 'Adres kodu (UAVT)',
-  insured_count: 'Sigortalı sayısı',
-  destination: 'Gidilecek ülke',
+  gender: 'Cinsiyet',
+  city: 'İl',
+  district: 'İlçe',
+  plate: 'Plaka',
+  license_serial: 'Ruhsat seri no',
+  brand: 'Marka',
+  model: 'Model',
+  model_year: 'Model yılı',
+  uavt_code: 'Adres kodu (UAVT)',
+  gross_area: 'Brüt alan (m²)',
+  building_year: 'Bina yapım yılı',
+  floor_count: 'Kat sayısı',
 };
 
 export default function QuoteScreen() {
