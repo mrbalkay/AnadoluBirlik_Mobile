@@ -1,60 +1,76 @@
-# iOS — App Store'a Gönderim Rehberi
+# iOS — GitHub'da Derleme ve App Store Connect'e Gönderim
 
 Hazırlayan: Mehmet BALKAY
 
-Uygulama Expo ile yazıldı; iOS derlemesi ve App Store Connect'e yükleme
-**Expo Build / Expo Submit (EAS)** ile bulutta yapılır. Mac ya da Xcode gerekmez.
+iOS uygulaması **GitHub Actions** üzerinde, GitHub'ın macOS sunucusunda
+derlenir ve doğrudan **App Store Connect**'e (TestFlight) yüklenir. Expo'nun
+derleme hizmeti (EAS Build) kullanılmaz; Mac ya da Xcode gerekmez.
 
-## 0. Bir kez yapılacaklar
+İş akışı: `.github/workflows/ios-testflight.yml`
+
+```
+GitHub (macOS 26, Xcode 26.4+)
+  npm ci → tip/lint/test → derleme no. → expo prebuild → pod install
+  → xcodebuild archive (otomatik imzalama, API anahtarıyla)
+  → xcodebuild -exportArchive (destination: upload) → App Store Connect
+```
+
+İmzalama sertifikası ve provisioning profili elle yönetilmez: Xcode,
+App Store Connect API anahtarıyla Apple'dan kendisi alır (bulut imzalama).
+
+## 1. Bir kez yapılacaklar (Apple)
 
 | # | İş | Nerede |
 |---|---|---|
-| 1 | **Apple Developer Program** üyeliği (kurumsal: D-U-N-S numarası gerekir) | developer.apple.com |
-| 2 | **Expo hesabı** (ücretsiz) | expo.dev |
-| 3 | App Store Connect'te yeni uygulama: ad **AnadoluBirlik Sigorta**, Bundle ID **com.anadolubirliksigorta.mobil**, birincil dil Türkçe | appstoreconnect.apple.com |
-| 4 | Uygulamanın **Apple ID** numarasını (`ascAppId`) `eas.json` → `submit.production.ios.ascAppId` alanına yazın | bu depo |
-| 5 | CRM'de müşteri API'si canlıda olmalı (bkz. `API_SOZLESMESI.md`; CRM deposundaki dağıtım adımları) | CRM sunucusu |
+| 1 | **Apple Developer Program** üyeliği (kurumsal: D-U-N-S numarası) | developer.apple.com |
+| 2 | **Ekip kimliği (Team ID)**: Membership details → Team ID (10 karakter) | developer.apple.com/account |
+| 3 | Uygulama kaydı: My Apps → + → New App · Ad **AnadoluBirlik Sigorta** · Bundle ID **com.anadolubirliksigorta.mobil** · Dil Türkçe | appstoreconnect.apple.com |
+| 4 | **API anahtarı**: Users and Access → Integrations → App Store Connect API → Team Keys → + · Erişim: **Admin** (ilk derlemede App ID ve push yeteneği oluşturulabilsin diye; sonra App Manager'a düşürülebilir). `.p8` dosyasını indirin (yalnız bir kez indirilebilir), **Key ID** ve **Issuer ID**'yi not alın | appstoreconnect.apple.com |
 
-> Bundle ID'yi değiştirmek isterseniz `app.json` → `ios.bundleIdentifier`
-> ve `android.package` alanlarını birlikte değiştirin; mağazaya ilk
-> yüklemeden sonra değiştirilemez.
+> Bundle ID'yi değiştirecekseniz `app.json` → `ios.bundleIdentifier` ve
+> `android.package` alanlarını birlikte değiştirin; ilk yüklemeden sonra
+> değiştirilemez.
 
-## 1. Projeyi Expo'ya bağlama (bir kez)
+## 2. GitHub depo sırları (bir kez)
 
-```bash
-npm install
+Depo → **Settings → Secrets and variables → Actions → New repository secret**
+
+| Sır | Değer |
+|---|---|
+| `APPLE_TEAM_ID` | Team ID |
+| `ASC_KEY_ID` | API anahtarının Key ID'si |
+| `ASC_ISSUER_ID` | Issuer ID |
+| `ASC_KEY_P8_BASE64` | `.p8` dosyasının base64 hali (aşağıdaki komutla) |
+
+`.p8` dosyasını base64'e çevirmek için (Windows PowerShell):
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("AuthKey_XXXXXXXXXX.p8")) | Set-Clipboard
 ```
 
-```bash
-npx eas-cli@latest login
-```
+macOS / Linux:
 
 ```bash
-npx eas-cli@latest init
+base64 -i AuthKey_XXXXXXXXXX.p8 | pbcopy
 ```
 
-`init`, `app.json` → `extra.eas.projectId` alanını doldurur. **Bu kimlik
-olmadan push bildirimi çalışmaz** — değişikliği depoya gönderin.
+İsteğe bağlı depo değişkeni (Variables sekmesi): `IOS_BUILD_OFFSET` — derleme
+numarasına eklenir. App Store Connect'te daha önce başka yoldan yüklenmiş
+derlemeler varsa, numaraların çakışmaması için kullanılır.
 
-## 2. iOS derlemesi
+## 3. Derleyip gönderme
 
-```bash
-npx eas-cli@latest build --platform ios --profile production
-```
+İki yol:
 
-İlk derlemede EAS, Apple hesabınızla oturum açmanızı ister ve dağıtım
-sertifikası, provisioning profili ve **push bildirim anahtarını (APNs)**
-kendisi oluşturur — "Generate a new Apple Push Notifications service key?"
-sorusuna **Evet** deyin.
+- **Elle**: GitHub → Actions → **iOS — App Store Connect** → **Run workflow**
+- **Etiketle**: `ios-v1.0.0` gibi bir etiket gönderin
 
-## 3. App Store Connect'e yükleme
+Derleme numarası GitHub çalıştırma numarasıdır (her seferinde artar). Sürüm
+numarası `app.json` → `version` alanıdır; yeni sürümde onu artırın.
 
-```bash
-npx eas-cli@latest submit --platform ios --profile production --latest
-```
-
-Yükleme ~10 dk sonra App Store Connect → TestFlight'ta görünür. Önce
-TestFlight ile kendi telefonunuzda deneyin.
+İş ~25–40 dk sürer. Bittikten ~10–20 dk sonra derleme App Store Connect →
+TestFlight'ta görünür. Hata olursa iş sayfasındaki **ios-build-logs**
+dosyasında Xcode günlüğü bulunur.
 
 ## 4. İnceleme (App Review) bilgileri
 
@@ -65,31 +81,32 @@ App Store Connect → Uygulama → **App Review Information**:
   - Şifre: `Demo2026`
   - Not: "Demo account runs with sample data inside the app. Real customers
     sign in with the credentials of the agency's customer portal."
-- **Gizlilik politikası URL'si**: KVKK sayfanız (uygulamada
-  `src/app/account.tsx` → `KVKK_URL`; adres farklıysa orayı da güncelleyin).
+- **Gizlilik politikası URL'si**: https://anadolubirliksigorta.com.tr/kvkk
 - **App Privacy** (veri toplama beyanı): Kişi bilgileri (ad, e-posta,
   telefon), finansal bilgi (poliçe/ödeme kayıtları), kullanıcı içeriği
   (mesajlar), cihaz kimliği (push token) — hepsi "uygulama işlevi" amaçlı,
   kullanıcıya bağlı, izleme (tracking) yok.
 - **Şifreleme**: `app.json` → `usesNonExemptEncryption: false` (yalnız HTTPS).
 - **Kategori**: Finans. **Yaş sınırı**: 4+.
+- **Ekran görüntüleri**: 6.9" iPhone için en az 3 adet (1320×2868). TestFlight
+  derlemesinde demo hesabıyla alın.
 
-### Mağaza görselleri
+## 5. Push bildirimleri hakkında
 
-6.9" iPhone için en az 3 ekran görüntüsü gerekir (1320×2868). Demo hesabıyla
-TestFlight'ta ana sayfa, poliçe detayı, ödemeler ve temsilcim ekranlarının
-görüntüsünü alın.
+Uygulama bildirimleri **Expo Push** servisi üzerinden alır (CRM'deki
+personel mobil uygulamasıyla aynı altyapı). Bu, derleme hizmetinden
+bağımsızdır; yine de iki şey gerekir:
 
-## 5. Sonraki sürümler
+1. Ücretsiz bir Expo projesi kimliği → `app.json` → `extra.eas.projectId`
+2. Apple **APNs anahtarının** (.p8, Apple Developer → Keys → Apple Push
+   Notifications service) Expo projesine yüklenmesi
 
-- Yalnız JavaScript değişikliği: `npx eas-cli@latest update` ile mağaza
-  incelemesi beklemeden yayınlanabilir (EAS Update kurulursa).
-- Yerel modül/izin değişikliği: `app.json` → `version`'ı artırın, 2. ve 3.
-  adımları tekrarlayın (`buildNumber` EAS'te otomatik artar).
+Bu ikisi yapılmazsa uygulama çalışır, yalnız push gelmez (uygulama içi
+bildirim listesi yine dolar). Alternatif: CRM'in bildirimleri Expo olmadan
+doğrudan APNs'e göndermesi — bu, CRM tarafında ek geliştirme gerektirir.
 
 ## Android (sonraki adım)
 
-Kod aynıdır. Google Play Console hesabı açıldıktan sonra:
-`npx eas-cli@latest build --platform android --profile production` ve
-`npx eas-cli@latest submit --platform android`. Android push için Firebase
-(FCM) anahtarı EAS'e yüklenir.
+Kod aynıdır. Google Play Console hesabı açıldıktan sonra aynı yapıda bir
+`android-play.yml` iş akışı eklenir (Ubuntu sunucusunda Gradle ile `.aab`
+üretip Google Play'e yükler).

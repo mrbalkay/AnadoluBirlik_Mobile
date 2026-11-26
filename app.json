@@ -7,7 +7,6 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#0B1F3A",
     "ios": {
       "bundleIdentifier": "com.anadolubirliksigorta.mobil",
       "buildNumber": "1",

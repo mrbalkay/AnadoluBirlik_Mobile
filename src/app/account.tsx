@@ -12,7 +12,7 @@ import { Button, Card, Row, T, Watermark } from '../components/ui';
 import { colors } from '../theme';
 import { formatDate } from '../utils/format';
 
-const KVKK_URL = 'https://anadolubirliksigorta.com/kvkk';
+const KVKK_URL = 'https://anadolubirliksigorta.com.tr/kvkk';
 
 export default function AccountScreen() {
   const insets = useSafeAreaInsets();

@@ -59,8 +59,9 @@ npm run lint
 npm test
 ```
 
-Uygulamayı denemek için bir geliştirme derlemesi gerekir (Face ID, push ve
-güvenli depolama yerel modüldür): `npx eas-cli@latest build --profile development --platform ios`.
+Face ID, push ve güvenli depolama yerel modül olduğu için uygulama gerçek
+cihazda TestFlight derlemesiyle denenir (bkz. Yayın). Arayüzü hızlıca görmek
+için `npx expo start --web` demo hesabıyla tarayıcıda açılır.
 
 ### Demo hesabı
 
@@ -79,4 +80,5 @@ Demo verisi `src/api/demo.ts`'dedir; gerçek müşteri verisi içermez.
 
 ## Yayın
 
-iOS adımları: [docs/APP_STORE.md](docs/APP_STORE.md).
+iOS, GitHub Actions'ta (macOS) derlenip App Store Connect'e yüklenir:
+[docs/APP_STORE.md](docs/APP_STORE.md) · iş akışı `.github/workflows/ios-testflight.yml`.
