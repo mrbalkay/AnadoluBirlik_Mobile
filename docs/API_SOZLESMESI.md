@@ -28,7 +28,7 @@ Mobil uygulama ile Insurance CRM arasındaki tek sözleşme budur. CRM tarafı
 | POST | `auth/login` | `{email, password, device: {name, model, platform, app_version}}` | `{token, customer: Customer}` |
 | POST | `auth/logout` | — | `null` |
 | POST | `auth/forgot` | `{email}` | `null` (adres kayıtlı olmasa da aynı yanıt) |
-| POST | `device/push-token` | `{push_token}` (Expo push token) | `null` |
+| POST | `device/push-token` | `{push_token, provider, environment}` — APNs cihaz token'ı (hex), `provider: "apns"` (ileride `"fcm"`), `environment: "production"\|"development"` | `null` |
 | DELETE | `device/push-token` | — | `null` |
 
 `email` alanı e-posta ya da cep telefonu kabul eder (telefon `5XXXXXXXXX`'e
@@ -121,10 +121,20 @@ Fiyat CRM'de hesaplanmaz: `POST quote` sunucuda `QuoteEngineClient`'ı çağır�
 `quote/products` tüm ürünleri `enabled: false` döner; uygulama o durumda
 "Temsilcimden teklif iste" akışına düşer (`crm_policy_requests` kaydı).
 
-## Bildirimler (push)
+## Bildirimler (push) — 2026-11-27 güncellemesi
 
-Expo Push üzerinden gider. CRM'deki zamanlayıcı saatte bir çalışır; aynı
-bildirim iki kez gitmesin diye `(customer_id, kind, ref_key)` benzersizdir.
+Bildirimler CRM'den **doğrudan Apple'a (APNs)** gider; Expo Push kullanılmaz.
+Tek bir bildirim olayı aynı anda:
+
+1. `crm_customer_notifications`'a bir satır olarak yazılır (her müşteri için,
+   uygulaması olsun olmasın),
+2. müşterinin her etkin iOS cihazına APNs ile push olarak gider,
+3. müşteri portalındaki zil ve **Bildirimlerim** sayfasında görünür.
+
+Okundu bilgisi ortaktır: uygulamada okunan portalda da okunmuş görünür.
+
+APNs yükü: `{"aps": {"alert": {"title", "body"}, "sound": "default", "badge": <okunmamış>}, "kind", "screen", "id"}`
+— hedef alanları `aps`'in yanında, üst düzeydedir.
 
 | kind | Ne zaman | ref_key |
 |---|---|---|
@@ -133,9 +143,6 @@ bildirim iki kez gitmesin diye `(customer_id, kind, ref_key)` benzersizdir.
 | `payment_received` | Taksit "ödendi" işaretlenince | `<task_id>` |
 | `rep_reply` | Temsilci mobil kaydına yanıt yazınca | `<reply_id>` |
 | `quote_ready` | Talebe teklif belgesi eklenince | `<request_id>` |
-
-Push yükü: `{title, body, data: {kind, screen, id}}`. Her push aynı zamanda
-`notifications` listesine yazılır.
 
 ## CRM uygulamasından gelen netleştirmeler (2026-11-26)
 

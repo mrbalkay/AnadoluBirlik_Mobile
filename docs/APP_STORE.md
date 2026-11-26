@@ -91,19 +91,21 @@ App Store Connect → Uygulama → **App Review Information**:
 - **Ekran görüntüleri**: 6.9" iPhone için en az 3 adet (1320×2868). TestFlight
   derlemesinde demo hesabıyla alın.
 
-## 5. Push bildirimleri hakkında
+## 5. Push bildirimleri (CRM → Apple, doğrudan)
 
-Uygulama bildirimleri **Expo Push** servisi üzerinden alır (CRM'deki
-personel mobil uygulamasıyla aynı altyapı). Bu, derleme hizmetinden
-bağımsızdır; yine de iki şey gerekir:
+Bildirimleri CRM doğrudan Apple'a (APNs) gönderir; Expo kullanılmaz.
+Bunun için bir kez:
 
-1. Ücretsiz bir Expo projesi kimliği → `app.json` → `extra.eas.projectId`
-2. Apple **APNs anahtarının** (.p8, Apple Developer → Keys → Apple Push
-   Notifications service) Expo projesine yüklenmesi
+1. Apple Developer → **Certificates, Identifiers & Profiles → Keys → +** →
+   "Apple Push Notifications service (APNs)" işaretli bir anahtar oluşturun ve
+   `.p8` dosyasını indirin. (Bu, 1. bölümdeki App Store Connect API
+   anahtarından **farklı** bir anahtardır.)
+2. CRM → yönetim ayarlarındaki **Müşteri Bildirimleri (APNs)** bölümüne
+   Team ID, Key ID, Bundle ID (`com.anadolubirliksigorta.mobil`) ve `.p8`
+   içeriğini girin; "Test bildirimi gönder" ile deneyin.
 
-Bu ikisi yapılmazsa uygulama çalışır, yalnız push gelmez (uygulama içi
-bildirim listesi yine dolar). Alternatif: CRM'in bildirimleri Expo olmadan
-doğrudan APNs'e göndermesi — bu, CRM tarafında ek geliştirme gerektirir.
+Uygulamanın kendisinde ek ayar yoktur: cihaz token'ı ve ortamı (TestFlight /
+App Store = production) girişten sonra CRM'e kendiliğinden kaydedilir.
 
 ## Android (sonraki adım)
 

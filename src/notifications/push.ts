@@ -1,9 +1,11 @@
 /**
- * Push bildirimleri (Expo Push). CRM bildirimi gönderir; uygulama yalnız
- * izin ister, token'ı CRM'e kaydeder ve dokunulan bildirimi ilgili ekrana
- * yönlendirir.
+ * Push bildirimleri — CRM doğrudan Apple'a (APNs) gönderir; Expo Push yok.
+ * Uygulama yalnız izin ister, cihazın APNs token'ını ve ortamını
+ * (production/development) CRM'e kaydeder ve dokunulan bildirimi ilgili
+ * ekrana yönlendirir. Aynı bildirim CRM'de uygulama içi listeye ve müşteri
+ * portalına da yazılır.
  */
-import Constants from 'expo-constants';
+import * as Application from 'expo-application';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
@@ -43,14 +45,19 @@ export async function registerForPush(): Promise<void> {
     }
     if (!granted) return;
 
-    const projectId =
-      (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId ||
-      Constants.easConfig?.projectId;
-    if (!projectId) return;
+    const { type, data } = await Notifications.getDevicePushTokenAsync();
+    if (typeof data !== 'string' || !data) return;
 
-    const { data } = await Notifications.getExpoPushTokenAsync({ projectId });
-    if (data && data !== registeredToken) {
-      await api('POST', 'device/push-token', { push_token: data });
+    // TestFlight / App Store derlemeleri 'production', geliştirme derlemeleri 'development'
+    let environment: 'production' | 'development' = 'production';
+    if (Platform.OS === 'ios') {
+      const env = await Application.getIosPushNotificationServiceEnvironmentAsync().catch(() => null);
+      if (env === 'development') environment = 'development';
+    }
+    const provider = type === 'ios' ? 'apns' : 'fcm';
+
+    if (data !== registeredToken) {
+      await api('POST', 'device/push-token', { push_token: data, provider, environment });
       registeredToken = data;
     }
   } catch {
@@ -88,7 +95,17 @@ export function openTarget(screen: TargetScreen | undefined, id?: number | null)
   }
 }
 
+/**
+ * APNs yükünde hedef alanları `aps`'in yanında, üst düzeydedir
+ * ({aps, kind, screen, id}). iOS'ta tam yük trigger.payload'dadır;
+ * güvence için content.data da okunur.
+ */
 export function targetFromResponse(response: Notifications.NotificationResponse) {
-  const data = (response.notification.request.content.data ?? {}) as { screen?: TargetScreen; id?: number | string };
+  const req = response.notification.request;
+  const trigger = req.trigger as { type?: string; payload?: Record<string, unknown> } | null;
+  const data = {
+    ...((req.content.data ?? {}) as Record<string, unknown>),
+    ...(trigger?.payload ?? {}),
+  } as { screen?: TargetScreen; id?: number | string | null };
   return { screen: data.screen ?? null, id: data.id ? Number(data.id) : null };
 }
