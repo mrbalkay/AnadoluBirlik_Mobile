@@ -1,5 +1,9 @@
 /** Taslaktaki çizgi ikonlar — tek bileşende, react-native-svg ile. */
+import { Platform } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
+
+// iOS/Android'de ikonlar ekran okuyucudan gizlenir; web'de bu özellikler DOM'da tanınmaz
+const hidden = Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibilityElementsHidden: true, importantForAccessibility: 'no' as const };
 
 export type IconName =
   | 'home' | 'doc' | 'plus' | 'card' | 'headset' | 'bell' | 'phone' | 'whatsapp' | 'mail'
@@ -11,7 +15,7 @@ type Props = { name: IconName; size?: number; color?: string; strokeWidth?: numb
 export function Icon({ name, size = 22, color = '#0B1F3A', strokeWidth = 2 }: Props) {
   const p = { stroke: color, strokeWidth, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no">
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...hidden}>
       {render(name, p)}
     </Svg>
   );

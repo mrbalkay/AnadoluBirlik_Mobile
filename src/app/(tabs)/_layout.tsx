@@ -1,4 +1,5 @@
 import { Tabs } from 'expo-router';
+import type { BottomTabBarProps } from 'expo-router/tabs';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,12 +15,11 @@ const TABS: Record<string, { label: string; icon: IconName }> = {
   representative: { label: 'Temsilcim', icon: 'headset' },
 };
 
-type BarProps = {
-  state: { index: number; routes: { key: string; name: string }[] };
-  navigation: { emit: (e: { type: 'tabPress'; target: string; canPreventDefault: true }) => { defaultPrevented: boolean }; navigate: (name: string) => void };
-};
-
-function TabBar({ state, navigation }: BarProps) {
+/**
+ * SDK 58'den beri sekme çubuğuna `navigation` verilmiyor; olay `emitter`
+ * ile yayınlanır, geçiş `navigateToTab(routeKey)` ile yapılır.
+ */
+function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]} accessibilityRole="tablist">
@@ -30,8 +30,8 @@ function TabBar({ state, navigation }: BarProps) {
         const center = route.name === 'quote';
         const color = focused ? colors.navy : colors.muted;
         const onPress = () => {
-          const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-          if (!focused && !e.defaultPrevented) navigation.navigate(route.name);
+          const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+          if (!focused && !e.defaultPrevented) navigateToTab(route.key);
         };
         return (
           <Pressable
@@ -63,7 +63,7 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.ivory } }}
-      tabBar={(props) => <TabBar {...(props as unknown as BarProps)} />}
+      tabBar={(props) => <TabBar {...props} />}
     >
       <Tabs.Screen name="index" />
       <Tabs.Screen name="policies" />

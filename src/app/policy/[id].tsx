@@ -1,7 +1,7 @@
 import { File } from 'expo-file-system';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ApiError, downloadDocument } from '../../api/client';
@@ -69,9 +69,12 @@ export default function PolicyDetailScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Paylaş"
-            onPress={() =>
-              void Share.share({ message: `${p.type} · ${p.company}\nPoliçe No: ${p.policy_number}\nBitiş: ${formatDate(p.end_date)}` })
-            }
+            onPress={() => {
+              const message = `${p.type} · ${p.company}\nPoliçe No: ${p.policy_number}\nBitiş: ${formatDate(p.end_date)}`;
+              // Tarayıcıların çoğunda paylaşım yok; web önizlemesinde bilgiyi göster
+              if (Platform.OS === 'web') Alert.alert('Poliçe bilgisi', message);
+              else void Share.share({ message }).catch(() => {});
+            }}
             style={styles.round}
           >
             <Icon name="share" size={20} color="#FFFFFF" />
