@@ -16,18 +16,26 @@ export async function callRep(rep: Representative | undefined) {
   }
 }
 
-export async function whatsappRep(rep: Representative | undefined, text = 'Merhaba, ') {
+const DEFAULT_WA_TEXT = 'Merhaba, AnadoluBirlik Sigorta uygulamasından yazıyorum.';
+
+export async function whatsappRep(rep: Representative | undefined, text = DEFAULT_WA_TEXT) {
   const num = rep?.whatsapp ?? rep?.phone;
   if (!num) {
     Alert.alert('WhatsApp numarası yok', 'Temsilcinize uygulama içinden mesaj gönderebilirsiniz.');
     return;
   }
-  const app = `whatsapp://send?phone=${waNumber(num)}&text=${encodeURIComponent(text)}`;
-  const web = `https://wa.me/${waNumber(num)}?text=${encodeURIComponent(text)}`;
+  const msg = encodeURIComponent(text.trim() || DEFAULT_WA_TEXT);
+  const app = `whatsapp://send?phone=${waNumber(num)}&text=${msg}`;
+  const web = `https://wa.me/${waNumber(num)}?text=${msg}`;
+  // Android 11+ paket görünürlüğü nedeniyle canOpenURL WhatsApp kurulu olsa da
+  // false dönebiliyor; önce doğrudan uygulamayı dene, olmazsa wa.me bağlantısı.
   try {
-    if (await Linking.canOpenURL(app)) await Linking.openURL(app);
-    else await Linking.openURL(web);
+    await Linking.openURL(app);
   } catch {
-    Alert.alert('WhatsApp açılamadı', num);
+    try {
+      await Linking.openURL(web);
+    } catch {
+      Alert.alert('WhatsApp açılamadı', num);
+    }
   }
 }

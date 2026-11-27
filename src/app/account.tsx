@@ -10,11 +10,13 @@ import { useAuth } from '../auth/AuthContext';
 import { Icon } from '../components/Icon';
 import { Button, Card, Row, T, Watermark } from '../components/ui';
 import { colors } from '../theme';
+import { useStatusBar } from '../utils/useStatusBar';
 import { formatDate } from '../utils/format';
 
 const KVKK_URL = 'https://anadolubirliksigorta.com.tr/kvkk';
 
 export default function AccountScreen() {
+  useStatusBar('dark');
   const insets = useSafeAreaInsets();
   const { customer, signOut, biometricAvailable, biometricEnabled, setBiometric } = useAuth();
   const settings = useSettings();

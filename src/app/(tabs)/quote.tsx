@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { useQuotePrefill, useQuoteProducts, useRequestQuote, useSelectOffer } from '../../api/hooks';
+import { useQuotePrefill, useQuoteProducts, useRequestQuote, useSelectOffer, useSendMessage } from '../../api/hooks';
 import type { QuoteResult } from '../../api/types';
 import { Icon } from '../../components/Icon';
 import { ScreenTitle } from '../../components/ScreenTitle';
 import { Button, Card, EmptyView, ErrorView, Loading, T, Watermark } from '../../components/ui';
-import { colors } from '../../theme';
+import { colors, fonts } from '../../theme';
 import { formatDate, formatTL } from '../../utils/format';
 
 /** Ön doldurma alanlarının okunur adları */
@@ -28,6 +28,29 @@ const FIELD_LABELS: Record<string, string> = {
   floor_count: 'Kat sayısı',
 };
 
+/** Sunucunun kabul ettiği değerlerin okunur hâli */
+const GENDER: Record<string, string> = { male: 'Erkek', female: 'Kadın', erkek: 'Erkek', kadin: 'Kadın', kadın: 'Kadın' };
+
+/** Müşterinin uygulamadan tamamlayabileceği alanlar (kayıtta yoksa); diğerlerini temsilci tamamlar */
+const EDITABLE = ['tc', 'birth_date', 'gender'] as const;
+type Editable = (typeof EDITABLE)[number];
+
+const label = (k: string) => FIELD_LABELS[k] ?? k;
+const shown = (k: string, v: string) => (k === 'birth_date' ? formatDate(v) : k === 'gender' ? (GENDER[v.toLowerCase()] ?? v) : v);
+
+/** Sunucu mesajındaki ham alan adlarını Türkçe etiketlere çevirir ("birth_date" → "Doğum tarihi") */
+const humanize = (msg: string) => msg.replace(/\b[a-z]+(?:_[a-z]+)+\b|\btc\b|\bplate\b|\bgender\b/g, (k) => FIELD_LABELS[k] ?? k);
+
+/** "12.04.1988" → "1988-04-12"; geçersizse null */
+function parseTrDate(v: string): string | null {
+  const m = v.trim().match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+  if (!m) return null;
+  const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d || y < 1900 || dt > new Date()) return null;
+  return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
 export default function QuoteScreen() {
   const products = useQuoteProducts();
   const [type, setType] = useState('');
@@ -36,19 +59,63 @@ export default function QuoteScreen() {
   const select = useSelectOffer();
   const [result, setResult] = useState<QuoteResult | null>(null);
   const [sentIndex, setSentIndex] = useState<number | null>(null);
+  const [extra, setExtra] = useState<Partial<Record<Editable, string>>>({});
+  const sendMessage = useSendMessage();
+  const [askedRep, setAskedRep] = useState(false);
 
   const pick = (code: string) => {
     setType(code);
     setResult(null);
     setSentIndex(null);
+    setExtra({});
+    setAskedRep(false);
     quote.reset();
   };
 
   const fetchPrices = () => {
     if (!type || !prefill.data) return;
+    const add: Record<string, string> = {};
+    for (const k of editableMissing) {
+      const v = (extra[k] ?? '').trim();
+      if (k === 'birth_date') {
+        const iso = parseTrDate(v);
+        if (!iso) {
+          Alert.alert('Doğum tarihi', 'Doğum tarihinizi GG.AA.YYYY biçiminde girin (örn. 12.04.1988).');
+          return;
+        }
+        add.birth_date = iso;
+      } else if (k === 'tc') {
+        if (!/^[1-9]\d{10}$/.test(v)) {
+          Alert.alert('TC kimlik', 'TC kimlik numaranızı 11 hane olarak girin.');
+          return;
+        }
+        add.tc = v;
+      } else if (k === 'gender') {
+        if (!v) {
+          Alert.alert('Cinsiyet', 'Lütfen cinsiyet seçin.');
+          return;
+        }
+        add.gender = v;
+      }
+    }
     quote.mutate(
-      { type, fields: prefill.data.fields },
-      { onSuccess: (r) => setResult(r), onError: (e) => Alert.alert('Fiyat alınamadı', (e as Error).message) },
+      { type, fields: { ...prefill.data.fields, ...add } },
+      { onSuccess: (r) => setResult(r), onError: (e) => Alert.alert('Fiyat alınamadı', humanize((e as Error).message)) },
+    );
+  };
+
+  const askRep = () => {
+    const productLabel = products.data?.find((p) => p.code === type)?.label ?? type;
+    const eksik = otherMissing.map(label).join(', ');
+    sendMessage.mutate(
+      `${productLabel} için teklif almak istiyorum.${eksik ? ` Uygulamada eksik görünen bilgiler: ${eksik}.` : ''}`,
+      {
+        onSuccess: () => {
+          setAskedRep(true);
+          Alert.alert('Talebiniz iletildi', 'Temsilciniz eksik bilgileri tamamlayıp teklifinizi hazırlayacak.');
+        },
+        onError: (e) => Alert.alert('Gönderilemedi', (e as Error).message),
+      },
     );
   };
 
@@ -68,6 +135,13 @@ export default function QuoteScreen() {
 
   const fields = Object.entries(prefill.data?.fields ?? {}).filter(([, v]) => v);
   const missing = prefill.data?.missing ?? [];
+  const editableMissing = missing.filter((m): m is Editable => (EDITABLE as readonly string[]).includes(m));
+  const otherMissing = missing.filter((m) => !(EDITABLE as readonly string[]).includes(m));
+  const rows: (typeof products.data)[] = [];
+  (products.data ?? []).forEach((p, i) => {
+    if (i % 2 === 0) rows.push([p]);
+    else rows[rows.length - 1]!.push(p);
+  });
   const bestIndex = result ? Math.max(0, result.offers.findIndex((o) => o.best)) : 0;
 
   return (
@@ -80,27 +154,32 @@ export default function QuoteScreen() {
         <ErrorView message={(products.error as Error)?.message ?? 'Ürünler alınamadı.'} onRetry={products.refetch} />
       ) : (
         <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24, gap: 14 }}>
-          <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel="Sigorta türü">
-            {products.data.map((p) => {
-              const on = p.code === type;
-              return (
-                <Pressable
-                  key={p.code}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: on, disabled: !p.enabled }}
-                  disabled={!p.enabled}
-                  onPress={() => pick(p.code)}
-                  style={[styles.type, on && styles.typeOn, !p.enabled && { opacity: 0.45 }]}
-                >
-                  <T weight="extrabold" size={14} color={on ? '#FFFFFF' : colors.navy}>
-                    {p.label}
-                  </T>
-                  <T weight="semibold" size={11} color={on ? colors.gold : colors.muted}>
-                    {p.enabled ? p.sub : 'Temsilciden'}
-                  </T>
-                </Pressable>
-              );
-            })}
+          <View style={{ gap: 10 }} accessibilityRole="radiogroup" accessibilityLabel="Sigorta türü">
+            {rows.map((row, ri) => (
+              <View key={ri} style={{ flexDirection: 'row', gap: 10 }}>
+                {row!.map((p) => {
+                  const on = p.code === type;
+                  return (
+                    <Pressable
+                      key={p.code}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: on, disabled: !p.enabled }}
+                      disabled={!p.enabled}
+                      onPress={() => pick(p.code)}
+                      style={[styles.type, on && styles.typeOn, !p.enabled && { opacity: 0.45 }]}
+                    >
+                      <T weight="extrabold" size={14} color={on ? '#FFFFFF' : colors.navy} numberOfLines={1}>
+                        {p.label}
+                      </T>
+                      <T weight="semibold" size={11} color={on ? colors.gold : colors.muted} numberOfLines={2} style={{ lineHeight: 15 }}>
+                        {p.enabled ? p.sub : 'Temsilcinizden teklif'}
+                      </T>
+                    </Pressable>
+                  );
+                })}
+                {row!.length === 1 ? <View style={{ flex: 1 }} /> : null}
+              </View>
+            ))}
           </View>
 
           {!type ? (
@@ -125,17 +204,78 @@ export default function QuoteScreen() {
                   {fields.map(([k, v]) => (
                     <View key={k} style={{ width: '50%', gap: 2, paddingRight: 8 }}>
                       <T weight="semibold" size={12} color={colors.muted}>
-                        {FIELD_LABELS[k] ?? k}
+                        {label(k)}
                       </T>
                       <T weight="extrabold" size={12}>
-                        {k === 'birth_date' && v ? formatDate(v) : v}
+                        {v ? shown(k, v) : ''}
                       </T>
                     </View>
                   ))}
                 </View>
-                {missing.length ? (
+                {editableMissing.length ? (
+                  <View style={{ gap: 10, paddingTop: 4 }}>
+                    <T size={12} color={colors.muted} style={{ lineHeight: 18 }}>
+                      Fiyat için şu bilgileri tamamlayın:
+                    </T>
+                    {editableMissing.includes('birth_date') ? (
+                      <View style={{ gap: 6 }}>
+                        <T weight="semibold" size={12} color={colors.muted} nativeID="lbl-bd">Doğum tarihi</T>
+                        <TextInput
+                          accessibilityLabelledBy="lbl-bd"
+                          value={extra.birth_date ?? ''}
+                          onChangeText={(v) => setExtra((x) => ({ ...x, birth_date: v }))}
+                          placeholder="GG.AA.YYYY"
+                          placeholderTextColor="#8E9BB0"
+                          keyboardType="numbers-and-punctuation"
+                          maxLength={10}
+                          style={styles.input}
+                        />
+                      </View>
+                    ) : null}
+                    {editableMissing.includes('tc') ? (
+                      <View style={{ gap: 6 }}>
+                        <T weight="semibold" size={12} color={colors.muted} nativeID="lbl-tc">TC kimlik numarası</T>
+                        <TextInput
+                          accessibilityLabelledBy="lbl-tc"
+                          value={extra.tc ?? ''}
+                          onChangeText={(v) => setExtra((x) => ({ ...x, tc: v.replace(/\D/g, '') }))}
+                          placeholder="11 hane"
+                          placeholderTextColor="#8E9BB0"
+                          keyboardType="number-pad"
+                          maxLength={11}
+                          style={styles.input}
+                        />
+                      </View>
+                    ) : null}
+                    {editableMissing.includes('gender') ? (
+                      <View style={{ gap: 6 }}>
+                        <T weight="semibold" size={12} color={colors.muted}>Cinsiyet</T>
+                        <View style={{ flexDirection: 'row', gap: 10 }} accessibilityRole="radiogroup">
+                          {(['male', 'female'] as const).map((g) => {
+                            const on = extra.gender === g;
+                            return (
+                              <Pressable
+                                key={g}
+                                accessibilityRole="radio"
+                                accessibilityState={{ selected: on }}
+                                onPress={() => setExtra((x) => ({ ...x, gender: g }))}
+                                style={[styles.chip, on && styles.typeOn]}
+                              >
+                                <T weight="bold" size={13} color={on ? '#FFFFFF' : colors.navy}>{GENDER[g]}</T>
+                              </Pressable>
+                            );
+                          })}
+                        </View>
+                      </View>
+                    ) : null}
+                    <T size={11} color={colors.muted} style={{ lineHeight: 16 }}>
+                      Bu bilgiler yalnız fiyat sorgusu için kullanılır.
+                    </T>
+                  </View>
+                ) : null}
+                {otherMissing.length ? (
                   <T size={12} color={colors.muted} style={{ lineHeight: 18 }}>
-                    Eksik bilgiler ({missing.map((m) => FIELD_LABELS[m] ?? m).join(', ')}) için temsilciniz sizinle iletişime geçecek. Yine de fiyat isteyebilirsiniz.
+                    {otherMissing.map(label).join(', ')} bilgisi kaydınızda yok. Anlık fiyat için temsilcinizin bu bilgiyi tamamlaması gerekiyor.
                   </T>
                 ) : null}
               </Card>
@@ -192,7 +332,16 @@ export default function QuoteScreen() {
                 </View>
               ) : null}
 
-              {!result ? (
+              {!result && otherMissing.length ? (
+                <Button
+                  label={askedRep ? 'Talebiniz temsilcinize iletildi' : 'Temsilcimden teklif iste'}
+                  icon={askedRep ? 'check' : 'mail'}
+                  variant={askedRep ? 'sand' : 'navy'}
+                  disabled={askedRep}
+                  onPress={askRep}
+                  loading={sendMessage.isPending}
+                />
+              ) : !result ? (
                 <Button label="Fiyatları Getir" onPress={fetchPrices} loading={quote.isPending} />
               ) : result.offers.length && sentIndex === null ? (
                 <Button label="En uygun teklifi temsilcime gönder" onPress={() => sendOffer(bestIndex)} loading={select.isPending} />
@@ -213,19 +362,40 @@ export default function QuoteScreen() {
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   type: {
-    width: '31.4%',
-    height: 64,
+    flex: 1,
+    minHeight: 76,
     borderRadius: 16,
-    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     justifyContent: 'center',
-    gap: 2,
+    gap: 3,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
     borderColor: colors.sandBorder,
   },
   typeOn: { backgroundColor: colors.navy, borderColor: colors.navy },
+  chip: {
+    flex: 1,
+    height: 44,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: colors.sandBorder,
+  },
+  input: {
+    height: 48,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#E0DACD',
+    backgroundColor: '#F8F6F1',
+    paddingHorizontal: 14,
+    fontFamily: fonts.medium,
+    fontSize: 15,
+    color: colors.navy,
+  },
   offer: {
     backgroundColor: '#FFFFFF',
     borderRadius: 16,

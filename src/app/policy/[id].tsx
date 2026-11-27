@@ -9,10 +9,12 @@ import { useHome, usePolicy, useRenewalRequest } from '../../api/hooks';
 import { Icon } from '../../components/Icon';
 import { Button, Card, ErrorView, Loading, Row, T, Watermark } from '../../components/ui';
 import { colors } from '../../theme';
+import { useStatusBar } from '../../utils/useStatusBar';
 import { callRep } from '../../utils/contact';
 import { formatDate, formatTL } from '../../utils/format';
 
 export default function PolicyDetailScreen() {
+  useStatusBar('light');
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const policyId = Number(id);

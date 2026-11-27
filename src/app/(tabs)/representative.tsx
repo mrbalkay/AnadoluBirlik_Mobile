@@ -17,6 +17,7 @@ import { Icon, type IconName } from '../../components/Icon';
 import { Avatar } from '../../components/RepCard';
 import { ErrorView, Loading, T, Watermark } from '../../components/ui';
 import { colors, fonts } from '../../theme';
+import { useStatusBar } from '../../utils/useStatusBar';
 import { callRep, whatsappRep } from '../../utils/contact';
 import { relativeTime } from '../../utils/format';
 
@@ -39,6 +40,7 @@ function HeaderAction({ label, icon, bg, fg, onPress }: { label: string; icon: I
 }
 
 export default function RepresentativeScreen() {
+  useStatusBar('light');
   const insets = useSafeAreaInsets();
   const { data, isLoading, error, refetch } = useMessages();
   const send = useSendMessage();

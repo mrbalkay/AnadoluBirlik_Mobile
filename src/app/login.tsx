@@ -16,8 +16,10 @@ import { ApiError, api } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { Button, T, Watermark } from '../components/ui';
 import { colors, fonts } from '../theme';
+import { useStatusBar } from '../utils/useStatusBar';
 
 export default function LoginScreen() {
+  useStatusBar('light');
   const insets = useSafeAreaInsets();
   const { signIn, lastLogin } = useAuth();
   const [login, setLogin] = useState(lastLogin);

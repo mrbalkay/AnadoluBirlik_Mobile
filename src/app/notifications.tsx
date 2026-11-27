@@ -8,6 +8,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { EmptyView, ErrorView, Loading, T, Watermark } from '../components/ui';
 import { openTarget } from '../notifications/push';
 import { colors } from '../theme';
+import { useStatusBar } from '../utils/useStatusBar';
 import { dayBucket, relativeTime } from '../utils/format';
 
 const look: Record<NotificationKind, { icon: IconName; bg: string; fg: string }> = {
@@ -20,6 +21,7 @@ const look: Record<NotificationKind, { icon: IconName; bg: string; fg: string }>
 };
 
 export default function NotificationsScreen() {
+  useStatusBar('dark');
   const insets = useSafeAreaInsets();
   const { data, isLoading, error, refetch, isRefetching } = useNotifications();
   const mark = useMarkRead();

@@ -8,6 +8,7 @@ import { Icon, type IconName } from '../../components/Icon';
 import { RepCard } from '../../components/RepCard';
 import { ErrorView, Loading, T, Watermark } from '../../components/ui';
 import { colors } from '../../theme';
+import { useStatusBar } from '../../utils/useStatusBar';
 import { formatDate, formatShortDate, formatTL, greeting } from '../../utils/format';
 
 function Quick({ label, icon, onPress }: { label: string; icon: IconName; onPress: () => void }) {
@@ -22,6 +23,7 @@ function Quick({ label, icon, onPress }: { label: string; icon: IconName; onPres
 }
 
 export default function HomeScreen() {
+  useStatusBar('light');
   const insets = useSafeAreaInsets();
   const { data, isLoading, error, refetch, isRefetching } = useHome();
 
