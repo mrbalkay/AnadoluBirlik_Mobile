@@ -169,3 +169,34 @@ APNs yükü: `{"aps": {"alert": {"title", "body"}, "sound": "default", "badge": 
   request_id, değilse null).
 - Temsilci atanmamışsa `representative.id = 0`, acentenin adı ve telefonu.
 - Ek uç: `GET ping` (kimlik gerektirmez).
+
+## Belgeler ve belgeyle teklif talebi (2026-11-27)
+
+Müşteri, uygulamadan belge (ruhsat, kimlik, ehliyet, tapu…) yükler; belge
+CRM'de müşterinin kartındaki belgelere düşer ve temsilci görür.
+
+| Yöntem | Yol | Gövde | Yanıt `data` |
+|---|---|---|---|
+| GET | `documents` | — | `CustomerDocument[]` (yalnız müşterinin kendi yüklediği + portalda müşteriye açık belgeler, yeni → eski) |
+| POST | `documents` | `multipart/form-data`: `file` (zorunlu), `doc_type` (zorunlu), `title` (isteğe bağlı) | `CustomerDocument` |
+| GET | `documents/{id}` | — | Dosyanın kendisi, `Content-Disposition: inline` |
+| POST | `quote/request` | `{type, note, document_ids: number[]}` | `{request_id}` |
+
+```
+CustomerDocument = {
+  id, title, doc_type,          // ruhsat | kimlik | ehliyet | tapu | police | diger
+  mime, size, created_at,
+  uploaded_by: "customer" | "staff"
+}
+```
+
+- Kabul edilen dosyalar: JPEG, PNG, HEIC/HEIF, PDF; en çok 15 MB. Uygulama
+  fotoğrafları yüklemeden önce en uzun kenarı 2000 px olacak şekilde küçültür.
+- `quote/request`: `type` = `quote/products` ürün kodlarından biri (ya da
+  `diger`), `document_ids` müşterinin kendi belgeleri olmalıdır (başkasınınki
+  → 404). CRM bir `crm_policy_requests` kaydı açar ve aynı talebi müşterinin
+  mobil destek kaydına belgelerin bağlantılarıyla birlikte **mesaj** olarak
+  yazar — böylece temsilci uyarısı, 30 dakika kuralı ve Patron/Müdür iletimi
+  bu talebi de kapsar.
+- Hata kodları: `file_too_large` (413), `unsupported_type` (415),
+  `invalid_doc_type` (422), `too_many_uploads` (429, saatte 30).
