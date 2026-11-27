@@ -10,6 +10,7 @@
  */
 import type {
   AppNotification,
+  CustomerDocument,
   Home,
   Installment,
   LoginResult,
@@ -37,6 +38,7 @@ const isoTime = (offsetDays: number, hh: number, mm: number) => {
   d.setHours(hh, mm, 0, 0);
   return d.toISOString();
 };
+const DOC_LABEL: Record<string, string> = { ruhsat: 'Ruhsat', kimlik: 'Kimlik', ehliyet: 'Ehliyet', tapu: 'Tapu', police: 'Poliçe', diger: 'Belge' };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const customer = {
@@ -128,6 +130,11 @@ let messages: Message[] = [
   { id: 2, from: 'staff', text: 'Merhaba Elif Hanım, elbette. 3 şirketten fiyat aldım; en uygunu mevcut teminatlarla ₺21.400.', created_at: isoTime(0, 8, 42), author_name: 'Ayşe Yılmaz' },
   { id: 3, from: 'staff', text: 'Onaylarsanız bugün poliçeleştirebilirim.', created_at: isoTime(0, 8, 43), author_name: 'Ayşe Yılmaz' },
 ];
+
+let documents: CustomerDocument[] = [
+  { id: 900, title: 'Kasko Poliçesi', doc_type: 'police', mime: 'application/pdf', size: 182000, created_at: isoTime(-30, 11, 0), uploaded_by: 'staff' },
+];
+let docSeq = 900;
 
 let settings: Settings = { installment_reminder: true, reminder_days: 3, policy_reminder_days: 15 };
 const renewalRequested = new Set<number>();
@@ -244,6 +251,27 @@ export async function demoRequest<T>(method: string, rawPath: string, body?: unk
   }
   if (seg[0] === 'quote' && seg[2] === 'select') return r(null);
 
+  if (path === 'documents' && method === 'GET') return r(documents);
+  if (path === 'documents' && method === 'POST') {
+    const d: CustomerDocument = {
+      id: ++docSeq,
+      title: String(b.title || DOC_LABEL[String(b.doc_type)] || 'Belge'),
+      doc_type: (String(b.doc_type) as CustomerDocument['doc_type']) || 'diger',
+      mime: String(b.mime || 'image/jpeg'),
+      size: null,
+      created_at: new Date().toISOString(),
+      uploaded_by: 'customer',
+    };
+    documents = [d, ...documents];
+    return r(d);
+  }
+  if (path === 'quote/request' && method === 'POST') {
+    const ids = (b.document_ids as number[] | undefined) ?? [];
+    if (ids.some((id) => !documents.find((d) => d.id === id))) demoError('Belge bulunamadı.', 404);
+    const ekler = ids.map((id) => documents.find((d) => d.id === id)!.title).join(', ');
+    messages = [...messages, { id: messages.length + 1, from: 'customer', text: `Teklif talebi: ${String(b.type)}${b.note ? ` — ${String(b.note)}` : ''}${ekler ? ` · Ekli belgeler: ${ekler}` : ''}`, created_at: new Date().toISOString(), author_name: customer.full_name }];
+    return r({ request_id: ++requestSeq });
+  }
   if (path === 'settings' && method === 'GET') return r(settings);
   if (path === 'settings' && method === 'PUT') {
     settings = { ...settings, ...(b as Partial<Settings>) };

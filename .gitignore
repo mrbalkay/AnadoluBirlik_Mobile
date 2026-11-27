@@ -21,3 +21,9 @@ coverage/
 expo-env.d.ts
 # @end expo-cliexpo-env.d.ts
 .asc-ledger/
+
+# OTA: gizli imza anahtarı ASLA depoya girmez; yalnız certs/ota-certificate.pem girer
+ota-keys/
+*.pem
+!certs/ota-certificate.pem
+ota-*.zip

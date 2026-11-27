@@ -61,7 +61,17 @@
         {
           "faceIDPermission": "Uygulamaya Face ID ile hızlı ve güvenli giriş yapabilmeniz için kullanılır."
         }
-      ]
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Ruhsat, kimlik gibi belgelerinizi teklif için temsilcinize göndermek üzere fotoğraflarınıza erişilir.",
+          "cameraPermission": "Ruhsat, kimlik gibi belgelerinizin fotoğrafını çekip temsilcinize göndermek için kameraya erişilir.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-document-picker",
+      "expo-updates"
     ],
     "experiments": {
       "typedRoutes": true

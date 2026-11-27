@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { useQuotePrefill, useQuoteProducts, useRequestQuote, useSelectOffer, useSendMessage } from '../../api/hooks';
-import type { QuoteResult } from '../../api/types';
+import { useQuotePrefill, useQuoteProducts, useQuoteRequest, useRequestQuote, useSelectOffer, useUploadDocument } from '../../api/hooks';
+import type { CustomerDocument, DocType, QuoteResult } from '../../api/types';
+import { DocumentSheet, docLabel } from '../../components/DocumentSheet';
 import { Icon } from '../../components/Icon';
 import { ScreenTitle } from '../../components/ScreenTitle';
 import { Button, Card, EmptyView, ErrorView, Loading, T, Watermark } from '../../components/ui';
@@ -26,6 +27,17 @@ const FIELD_LABELS: Record<string, string> = {
   gross_area: 'Brüt alan (m²)',
   building_year: 'Bina yapım yılı',
   floor_count: 'Kat sayısı',
+};
+
+/** Ürüne göre önerilen belge */
+const SUGGESTED_DOC: Record<string, { type: DocType; hint: string }> = {
+  kasko: { type: 'ruhsat', hint: 'Araç ruhsatı' },
+  trafik: { type: 'ruhsat', hint: 'Araç ruhsatı' },
+  konut: { type: 'tapu', hint: 'Tapu ya da kira sözleşmesi' },
+  dask: { type: 'tapu', hint: 'Tapu' },
+  tamamlayici: { type: 'kimlik', hint: 'Kimlik' },
+  ozel_saglik: { type: 'kimlik', hint: 'Kimlik' },
+  seyahat: { type: 'kimlik', hint: 'Kimlik ya da pasaport' },
 };
 
 /** Sunucunun kabul ettiği değerlerin okunur hâli */
@@ -60,8 +72,12 @@ export default function QuoteScreen() {
   const [result, setResult] = useState<QuoteResult | null>(null);
   const [sentIndex, setSentIndex] = useState<number | null>(null);
   const [extra, setExtra] = useState<Partial<Record<Editable, string>>>({});
-  const sendMessage = useSendMessage();
   const [askedRep, setAskedRep] = useState(false);
+  const quoteRequest = useQuoteRequest();
+  const upload = useUploadDocument();
+  const [sheet, setSheet] = useState(false);
+  const [attached, setAttached] = useState<CustomerDocument[]>([]);
+  const [note, setNote] = useState('');
 
   const pick = (code: string) => {
     setType(code);
@@ -69,6 +85,8 @@ export default function QuoteScreen() {
     setSentIndex(null);
     setExtra({});
     setAskedRep(false);
+    setAttached([]);
+    setNote('');
     quote.reset();
   };
 
@@ -105,14 +123,14 @@ export default function QuoteScreen() {
   };
 
   const askRep = () => {
-    const productLabel = products.data?.find((p) => p.code === type)?.label ?? type;
     const eksik = otherMissing.map(label).join(', ');
-    sendMessage.mutate(
-      `${productLabel} için teklif almak istiyorum.${eksik ? ` Uygulamada eksik görünen bilgiler: ${eksik}.` : ''}`,
+    const metin = [note.trim(), eksik ? `Uygulamada eksik görünen bilgiler: ${eksik}.` : ''].filter(Boolean).join(' ');
+    quoteRequest.mutate(
+      { type, note: metin, document_ids: attached.map((d) => d.id) },
       {
         onSuccess: () => {
           setAskedRep(true);
-          Alert.alert('Talebiniz iletildi', 'Temsilciniz eksik bilgileri tamamlayıp teklifinizi hazırlayacak.');
+          Alert.alert('Talebiniz iletildi', 'Temsilciniz belgelerinizi inceleyip teklifinizi hazırlayacak.');
         },
         onError: (e) => Alert.alert('Gönderilemedi', (e as Error).message),
       },
@@ -332,6 +350,76 @@ export default function QuoteScreen() {
                 </View>
               ) : null}
 
+              {!result ? (
+                <Card style={{ gap: 10 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Icon name="upload" size={18} color={colors.goldText} />
+                    <T weight="extrabold" size={13}>
+                      Belgeyle teklif iste
+                    </T>
+                  </View>
+                  <T size={12} color={colors.muted} style={{ lineHeight: 18 }}>
+                    {SUGGESTED_DOC[type]
+                      ? `${SUGGESTED_DOC[type].hint} fotoğrafını ekleyin; temsilciniz teklifinizi hazırlasın.`
+                      : 'İlgili belgeleri ekleyin; temsilciniz teklifinizi hazırlasın.'}
+                  </T>
+                  {attached.map((d) => (
+                    <View key={d.id} style={styles.attached}>
+                      <Icon name={d.mime === 'application/pdf' ? 'doc' : 'image'} size={18} color={colors.goldText} />
+                      <T weight="bold" size={13} style={{ flex: 1 }} numberOfLines={1}>
+                        {docLabel(d.doc_type)}
+                      </T>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`${docLabel(d.doc_type)} belgesini çıkar`}
+                        hitSlop={8}
+                        onPress={() => setAttached((x) => x.filter((y) => y.id !== d.id))}
+                      >
+                        <Icon name="trash" size={18} color={colors.muted} />
+                      </Pressable>
+                    </View>
+                  ))}
+                  <Button
+                    label={attached.length ? 'Bir belge daha ekle' : 'Belge ekle'}
+                    icon="camera"
+                    variant="sand"
+                    height={46}
+                    onPress={() => setSheet(true)}
+                    loading={upload.isPending}
+                  />
+                  <TextInput
+                    accessibilityLabel="Temsilcinize not"
+                    value={note}
+                    onChangeText={setNote}
+                    placeholder="Notunuz (isteğe bağlı)"
+                    placeholderTextColor="#8E9BB0"
+                    multiline
+                    maxLength={500}
+                    style={[styles.input, { height: 72, paddingTop: 12, textAlignVertical: 'top' }]}
+                  />
+                  {attached.length || otherMissing.length ? null : (
+                    <Button
+                      label={askedRep ? 'Talebiniz iletildi' : 'Belgeyle teklif iste'}
+                      icon={askedRep ? 'check' : 'send'}
+                      variant={askedRep ? 'sand' : 'navy'}
+                      height={46}
+                      disabled
+                    />
+                  )}
+                  {attached.length ? (
+                    <Button
+                      label={askedRep ? 'Talebiniz iletildi' : 'Belgeyle teklif iste'}
+                      icon={askedRep ? 'check' : 'send'}
+                      variant={askedRep ? 'sand' : 'navy'}
+                      height={46}
+                      disabled={askedRep}
+                      onPress={askRep}
+                      loading={quoteRequest.isPending}
+                    />
+                  ) : null}
+                </Card>
+              ) : null}
+
               {!result && otherMissing.length ? (
                 <Button
                   label={askedRep ? 'Talebiniz temsilcinize iletildi' : 'Temsilcimden teklif iste'}
@@ -339,7 +427,7 @@ export default function QuoteScreen() {
                   variant={askedRep ? 'sand' : 'navy'}
                   disabled={askedRep}
                   onPress={askRep}
-                  loading={sendMessage.isPending}
+                  loading={quoteRequest.isPending}
                 />
               ) : !result ? (
                 <Button label="Fiyatları Getir" onPress={fetchPrices} loading={quote.isPending} />
@@ -357,6 +445,20 @@ export default function QuoteScreen() {
           )}
         </ScrollView>
       )}
+      <DocumentSheet
+        visible={sheet}
+        initialType={SUGGESTED_DOC[type]?.type ?? 'diger'}
+        onClose={() => setSheet(false)}
+        onPicked={(file, docType) =>
+          upload.mutate(
+            { file, docType, title: docLabel(docType) },
+            {
+              onSuccess: (d) => setAttached((x) => [...x, d]),
+              onError: (e) => Alert.alert('Yüklenemedi', (e as Error).message),
+            },
+          )
+        }
+      />
     </View>
   );
 }
@@ -375,6 +477,7 @@ const styles = StyleSheet.create({
     borderColor: colors.sandBorder,
   },
   typeOn: { backgroundColor: colors.navy, borderColor: colors.navy },
+  attached: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#F8F6F1', borderRadius: 12, paddingHorizontal: 12, height: 44 },
   chip: {
     flex: 1,
     height: 44,

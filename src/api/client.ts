@@ -130,3 +130,64 @@ export async function downloadDocument(policyId: number, docId: number, name: st
     throw new ApiError('Belge indirilemedi. Lütfen tekrar deneyin.', 0);
   }
 }
+
+/**
+ * Belge yükleme (multipart/form-data). Demo kipinde telefonda saklanır.
+ */
+export async function uploadDocument(file: { uri: string; name: string; mime: string }, docType: string, title?: string): Promise<unknown> {
+  if (mode === 'demo') {
+    try {
+      return await demoRequest('POST', 'documents', { name: file.name, mime: file.mime, doc_type: docType, title });
+    } catch (e) {
+      const err = e as Error & { status?: number };
+      throw new ApiError(err.message, err.status ?? 400);
+    }
+  }
+  const form = new FormData();
+  // React Native FormData dosyayı {uri, name, type} nesnesiyle alır
+  form.append('file', { uri: file.uri, name: file.name, type: file.mime } as unknown as Blob);
+  form.append('doc_type', docType);
+  if (title) form.append('title', title);
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 120_000);
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}/documents`, {
+      method: 'POST',
+      headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: form,
+      signal: controller.signal,
+    });
+  } catch {
+    throw new ApiError('Belge yüklenemedi. İnternet bağlantınızı kontrol edin.', 0);
+  } finally {
+    clearTimeout(timeout);
+  }
+  let json: { success?: boolean; data?: unknown; message?: string; code?: string } | null = null;
+  try {
+    json = await res.json();
+  } catch {
+    json = null;
+  }
+  if (res.status === 401 && token && onUnauthorized) onUnauthorized();
+  if (!res.ok || !json || json.success === false) {
+    throw new ApiError(json?.message ?? 'Belge yüklenemedi.', res.status, json?.code);
+  }
+  return json.data;
+}
+
+/** Yüklenmiş belgeyi indirip yerel dosya olarak döner (önizleme için) */
+export async function downloadCustomerDocument(id: number, name: string): Promise<File> {
+  if (mode === 'demo') throw new ApiError('Demo hesabında belge önizlemesi yok.', 0);
+  const safe = name.replace(/[^\p{L}\p{N}._-]+/gu, '_').slice(0, 80) || 'belge';
+  const target = new File(Paths.cache, `doc-${id}-${safe}`);
+  try {
+    return await File.downloadFileAsync(`${API_BASE_URL}/documents/${id}`, target, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      idempotent: true,
+    });
+  } catch {
+    throw new ApiError('Belge açılamadı. Lütfen tekrar deneyin.', 0);
+  }
+}

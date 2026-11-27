@@ -3,7 +3,7 @@
  * yapılacağı için her ekranın ihtiyaç duyduğu uç burada denenir.
  */
 import { demoRequest } from './demo';
-import type { Home, MessageThread, NotificationList, Payments, PolicyDetail, PolicySummary, QuoteResult } from './types';
+import type { CustomerDocument, Home, MessageThread, NotificationList, Payments, PolicyDetail, PolicySummary, QuoteResult } from './types';
 
 jest.setTimeout(10_000);
 
@@ -64,5 +64,19 @@ describe('demo arka ucu', () => {
     const best = r.offers.filter((o) => o.best);
     expect(best).toHaveLength(1);
     expect(best[0].price).toBe(Math.min(...r.offers.map((o) => o.price)));
+  });
+
+  it('belge yükleme ve belgeyle teklif talebi mesaj olarak temsilciye gider', async () => {
+    const d = await demoRequest<CustomerDocument>('POST', 'documents', { name: 'r.jpg', mime: 'image/jpeg', doc_type: 'ruhsat', title: 'Ruhsat' });
+    expect(d.doc_type).toBe('ruhsat');
+    const list = await demoRequest<CustomerDocument[]>('GET', 'documents');
+    expect(list[0].id).toBe(d.id);
+    const before = await demoRequest<MessageThread>('GET', 'messages');
+    const r = await demoRequest<{ request_id: number }>('POST', 'quote/request', { type: 'kasko', note: 'Yenileme', document_ids: [d.id] });
+    expect(r.request_id).toBeGreaterThan(0);
+    const after = await demoRequest<MessageThread>('GET', 'messages');
+    expect(after.items).toHaveLength(before.items.length + 1);
+    expect(after.items.at(-1)?.text).toContain('Ekli belgeler: Ruhsat');
+    await expect(demoRequest('POST', 'quote/request', { type: 'kasko', note: '', document_ids: [99999] })).rejects.toMatchObject({ status: 404 });
   });
 });

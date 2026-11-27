@@ -141,7 +141,7 @@ export default function HomeScreen() {
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Quick label="Teklif Al" icon="plusCircle" onPress={() => router.push('/quote')} />
           <Quick label="Hasar Bildir" icon="warning" onPress={() => router.push('/representative')} />
-          <Quick label="Belgelerim" icon="folder" onPress={() => router.push('/policies')} />
+          <Quick label="Belgelerim" icon="folder" onPress={() => router.push('/documents')} />
         </View>
       </View>
     </ScrollView>

@@ -8,7 +8,7 @@ const hidden = Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibility
 export type IconName =
   | 'home' | 'doc' | 'plus' | 'card' | 'headset' | 'bell' | 'phone' | 'whatsapp' | 'mail'
   | 'chevronRight' | 'chevronLeft' | 'search' | 'warning' | 'folder' | 'download' | 'refresh'
-  | 'share' | 'check' | 'clock' | 'calendar' | 'send' | 'clip' | 'faceid' | 'logout' | 'plusCircle' | 'docCheck';
+  | 'share' | 'check' | 'clock' | 'calendar' | 'send' | 'clip' | 'faceid' | 'logout' | 'plusCircle' | 'docCheck' | 'camera' | 'image' | 'upload' | 'trash';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number };
 
@@ -73,6 +73,14 @@ function render(name: IconName, p: Record<string, unknown>) {
       return <Path {...p} d="M21 12.5l-8.5 8.5a6 6 0 01-8.5-8.5l9-9a4 4 0 015.7 5.7l-9 9a2 2 0 01-2.9-2.9l8.5-8.4" />;
     case 'faceid':
       return (<><Path {...p} d="M7 3H5a2 2 0 00-2 2v2M17 3h2a2 2 0 012 2v2M7 21H5a2 2 0 01-2-2v-2M17 21h2a2 2 0 002-2v-2" /><Path {...p} d="M9 10v1M15 10v1M10 15c1.2.8 2.8.8 4 0M12 10v3" /></>);
+    case 'camera':
+      return (<><Path {...p} d="M4 8h3l2-3h6l2 3h3a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z" /><Circle {...p} cx="12" cy="13.5" r="3.5" /></>);
+    case 'image':
+      return (<><Rect {...p} x="3" y="4" width="18" height="16" rx="2" /><Circle {...p} cx="9" cy="10" r="1.6" /><Path {...p} d="M21 16l-5-5-8 9" /></>);
+    case 'upload':
+      return <Path {...p} d="M12 16V4M7 9l5-5 5 5M5 20h14" />;
+    case 'trash':
+      return <Path {...p} d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />;
     case 'logout':
       return <Path {...p} d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />;
   }

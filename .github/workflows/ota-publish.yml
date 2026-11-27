@@ -1,0 +1,81 @@
+# Uygulama içi güncelleme (OTA) yayını — CRM üzerinde, Expo hesabı yok.
+# docs/OTA_GUNCELLEME.md
+#
+# Çalıştırma: Actions → "OTA — Güncelleme yayınla" → Run workflow
+#   - Not: kullanıcıya görünmez; CRM ekranında listelenir.
+#   - Kod (ref): boşsa bu dal. Sorunlu bir güncellemeyi düzeltmek için önceki
+#     bir commit verilir; yeni tarihle yayınlanır (telefonlar eski pakete dönmez).
+#
+# Gerekli: sır OTA_PRIVATE_KEY, sır OTA_UPLOAD_TOKEN, değişken OTA_SERVER_URL,
+#          depoda certs/ota-certificate.pem
+
+name: OTA — Güncelleme yayınla
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: 'Güncelleme notu (CRM ekranında görünür)'
+        required: false
+        default: ''
+      ref:
+        description: 'Yayınlanacak kod (commit/dal; boş = bu dal)'
+        required: false
+        default: ''
+
+concurrency:
+  group: ota-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Ön koşullar
+        env:
+          OTA_PRIVATE_KEY: ${{ secrets.OTA_PRIVATE_KEY }}
+          OTA_UPLOAD_TOKEN: ${{ secrets.OTA_UPLOAD_TOKEN }}
+          OTA_SERVER_URL: ${{ vars.OTA_SERVER_URL }}
+        run: |
+          miss=""
+          [ -f certs/ota-certificate.pem ] || miss="$miss certs/ota-certificate.pem(depo)"
+          [ -n "$OTA_PRIVATE_KEY" ] || miss="$miss OTA_PRIVATE_KEY(sır)"
+          [ -n "$OTA_UPLOAD_TOKEN" ] || miss="$miss OTA_UPLOAD_TOKEN(sır)"
+          [ -n "$OTA_SERVER_URL" ] || miss="$miss OTA_SERVER_URL(değişken)"
+          if [ -n "$miss" ]; then echo "::error::Eksik:$miss — bkz. docs/OTA_GUNCELLEME.md"; exit 1; fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Bağımlılıklar
+        run: npm ci
+
+      - name: Denetimler (tip, lint, test)
+        run: |
+          npx tsc --noEmit
+          npx expo lint
+          npx jest --ci
+
+      - name: Paketi üret (expo export)
+        env:
+          OTA_SERVER_URL: ${{ vars.OTA_SERVER_URL }}
+        run: |
+          npx expo export --platform ios --platform android --output-dir dist
+          npx expo config --json --type public > dist/expo-config.json
+
+      - name: İmzala ve CRM'e yükle
+        env:
+          OTA_SERVER_URL: ${{ vars.OTA_SERVER_URL }}
+          OTA_UPLOAD_TOKEN: ${{ secrets.OTA_UPLOAD_TOKEN }}
+          OTA_PRIVATE_KEY: ${{ secrets.OTA_PRIVATE_KEY }}
+          OTA_MESSAGE: ${{ inputs.message }}
+        run: node scripts/ota-publish.mjs

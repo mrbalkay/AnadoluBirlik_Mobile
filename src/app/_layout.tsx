@@ -19,6 +19,7 @@ import { LockScreen } from '../components/LockScreen';
 import { openTarget, targetFromResponse } from '../notifications/push';
 import { clearLastResponse, useLastResponse } from '../notifications/useLastResponse';
 import { colors } from '../theme';
+import { UpdateBar } from '../updates/UpdateBar';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -73,16 +74,20 @@ function Navigator() {
 
   const signedIn = status === 'signedIn';
   return (
+    <>
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.ivory } }}>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="policy/[id]" />
         <Stack.Screen name="notifications" />
         <Stack.Screen name="account" />
+        <Stack.Screen name="documents" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" options={{ contentStyle: { backgroundColor: colors.navy } }} />
       </Stack.Protected>
     </Stack>
+    {signedIn ? <UpdateBar /> : null}
+    </>
   );
 }

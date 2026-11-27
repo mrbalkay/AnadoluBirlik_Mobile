@@ -1,8 +1,9 @@
 /** Ekranların veri kancaları — tek yerde, sorgu anahtarlarıyla birlikte. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { api } from './client';
+import { api, uploadDocument } from './client';
 import type {
+  CustomerDocument,
   Home,
   Message,
   MessageThread,
@@ -26,6 +27,7 @@ export const keys = {
   quoteProducts: ['quote', 'products'] as const,
   quotePrefill: (type: string) => ['quote', 'prefill', type] as const,
   settings: ['settings'] as const,
+  documents: ['documents'] as const,
 };
 
 export const useHome = () => useQuery({ queryKey: keys.home, queryFn: () => api<Home>('GET', 'home') });
@@ -119,5 +121,26 @@ export function useSaveSettings() {
       if (ctx?.prev) qc.setQueryData(keys.settings, ctx.prev);
     },
     onSuccess: (s) => qc.setQueryData(keys.settings, s),
+  });
+}
+
+export const useDocuments = () =>
+  useQuery({ queryKey: keys.documents, queryFn: () => api<CustomerDocument[]>('GET', 'documents') });
+
+export function useUploadDocument() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { file: { uri: string; name: string; mime: string }; docType: string; title?: string }) =>
+      uploadDocument(v.file, v.docType, v.title) as Promise<CustomerDocument>,
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.documents }),
+  });
+}
+
+export function useQuoteRequest() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { type: string; note: string; document_ids: number[] }) =>
+      api<{ request_id: number }>('POST', 'quote/request', v),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.messages }),
   });
 }

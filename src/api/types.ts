@@ -126,3 +126,18 @@ export type Settings = {
 };
 
 export type LoginResult = { token: string; customer: Customer };
+
+export type DocType = 'ruhsat' | 'kimlik' | 'ehliyet' | 'tapu' | 'police' | 'diger';
+
+export type CustomerDocument = {
+  id: number;
+  title: string;
+  doc_type: DocType;
+  mime: string;
+  size: number | null;
+  created_at: string;
+  uploaded_by: 'customer' | 'staff';
+};
+
+/** Yüklenecek yerel dosya (kamera, galeri ya da dosya seçici) */
+export type LocalFile = { uri: string; name: string; mime: string; size?: number | null };

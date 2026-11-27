@@ -85,6 +85,12 @@ export default function AccountScreen() {
           </T>
         </Card>
 
+        <Pressable accessibilityRole="button" onPress={() => router.push('/documents')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
+          <T weight="bold" size={13} color={colors.goldText}>
+            Belgelerim
+          </T>
+        </Pressable>
+
         <Pressable accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(KVKK_URL)} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
           <T weight="bold" size={13} color={colors.goldText}>
             KVKK Aydınlatma Metni ve Gizlilik
