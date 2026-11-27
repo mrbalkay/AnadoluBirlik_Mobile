@@ -20,6 +20,8 @@ import path from 'node:path';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const DIST = path.join(ROOT, 'dist');
 const CERT = path.join(ROOT, 'certs/ota-certificate.pem');
+// Uygulama yapılandırması dist DIŞINDA durur: CRM zip'te yalnız izinli dosyaları kabul eder
+const CONFIG = path.join(ROOT, 'ota-expo-config.json');
 
 const need = (k) => {
   const v = (process.env[k] || '').trim();
@@ -52,7 +54,7 @@ if (!fs.existsSync(CERT)) {
 }
 
 const meta = JSON.parse(fs.readFileSync(path.join(DIST, 'metadata.json'), 'utf8'));
-const cfg = JSON.parse(fs.readFileSync(path.join(DIST, 'expo-config.json'), 'utf8'));
+const cfg = JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
 
 // appVersion politikası → çalışma sürümü = sürüm numarası
 const rv = cfg.runtimeVersion;
@@ -112,7 +114,15 @@ const commit = (process.env.GITHUB_SHA || '').slice(0, 40);
 fs.writeFileSync(path.join(DIST, 'update.json'), JSON.stringify({ id, runtimeVersion, createdAt, message, commit, platforms }, null, 2));
 
 const zip = path.join(ROOT, `ota-${id}.zip`);
-execFileSync('zip', ['-qr', zip, '.'], { cwd: DIST, stdio: 'inherit' });
+// CRM'in kabul ettiği adlar (app/Services/AppUpdates.php ile aynı kural)
+const ALLOWED = /^(update\.json|metadata\.json|manifest-(ios|android)\.(json|sig)|_expo\/[A-Za-z0-9._\/-]+|assets\/[A-Za-z0-9._\/-]+)$/;
+const files = execFileSync('find', ['.', '-type', 'f'], { cwd: DIST }).toString().split('\n').filter(Boolean).map((f) => f.replace(/^\.\//, ''));
+const bad = files.filter((f) => !ALLOWED.test(f));
+if (bad.length) {
+  console.error(`::error::Pakette CRM'in kabul etmeyeceği dosyalar var: ${bad.slice(0, 5).join(', ')}`);
+  process.exit(1);
+}
+execFileSync('zip', ['-q', zip, ...files], { cwd: DIST, stdio: 'inherit' });
 const size = fs.statSync(zip).size;
 console.log(`Güncelleme ${id} · çalışma sürümü ${runtimeVersion} · ${(size / 1048576).toFixed(1)} MB`);
 

@@ -27,3 +27,4 @@ ota-keys/
 *.pem
 !certs/ota-certificate.pem
 ota-*.zip
+ota-expo-config.json

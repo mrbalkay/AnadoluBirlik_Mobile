@@ -70,7 +70,7 @@ jobs:
           OTA_SERVER_URL: ${{ vars.OTA_SERVER_URL }}
         run: |
           npx expo export --platform ios --platform android --output-dir dist
-          npx expo config --json --type public > dist/expo-config.json
+          npx expo config --json --type public > ota-expo-config.json
 
       - name: İmzala ve CRM'e yükle
         env:
