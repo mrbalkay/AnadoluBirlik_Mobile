@@ -15,8 +15,22 @@ GitHub (macOS 26, Xcode 26.4+)
   → xcodebuild -exportArchive (destination: upload) → App Store Connect
 ```
 
-İmzalama sertifikası ve provisioning profili elle yönetilmez: Xcode,
-App Store Connect API anahtarıyla Apple'dan kendisi alır (bulut imzalama).
+### İmzalama ve sertifika kuralı
+
+Her çalıştırma, App Store Connect API'siyle **kendi** dağıtım sertifikasını
+ve App Store profilini üretir, yüklemeden sonra **iptal eder (revoke)**.
+Bir önceki çalıştırma yarıda kaldıysa ve onun sertifikası iptal edilemediyse,
+yeni çalıştırma önce onu iptal eder, sonra yenisini üretir.
+
+**Hesaptaki diğer sertifikalara asla dokunulmaz.** İş akışı yalnız kendi
+defterinde (GitHub önbelleğindeki `.asc-ledger`) kimliği kayıtlı olan
+sertifika ve profilleri siler; ada, türe ya da tarihe göre tahmin yürütmez.
+Kod: `scripts/asc-signing.mjs`. Sertifikanın özel anahtarı yalnız derleme
+sunucusunun geçici anahtarlığında durur, iş bitince silinir.
+
+Not: Apple bir hesapta sınırlı sayıda dağıtım sertifikasına izin verir. Sınır
+diğer sertifikalarla doluysa derleme bunu açıkça yazar ve durur; yer açmak
+için hangi sertifikanın iptal edileceğine siz karar verirsiniz.
 
 ## 1. Bir kez yapılacaklar (Apple)
 
@@ -25,7 +39,7 @@ App Store Connect API anahtarıyla Apple'dan kendisi alır (bulut imzalama).
 | 1 | **Apple Developer Program** üyeliği (kurumsal: D-U-N-S numarası) | developer.apple.com |
 | 2 | **Ekip kimliği (Team ID)**: Membership details → Team ID (10 karakter) | developer.apple.com/account |
 | 3 | Uygulama kaydı: My Apps → + → New App · Ad **AnadoluBirlik Sigorta** · Bundle ID **com.anadolubirliksigorta.mobil** · Dil Türkçe | appstoreconnect.apple.com |
-| 4 | **API anahtarı**: Users and Access → Integrations → App Store Connect API → Team Keys → + · Erişim: **Admin** (ilk derlemede App ID ve push yeteneği oluşturulabilsin diye; sonra App Manager'a düşürülebilir). `.p8` dosyasını indirin (yalnız bir kez indirilebilir), **Key ID** ve **Issuer ID**'yi not alın | appstoreconnect.apple.com |
+| 4 | **API anahtarı**: Users and Access → Integrations → App Store Connect API → Team Keys → + · Erişim: **Admin** (iş akışı her çalıştırmada sertifika ve profil üretip iptal ettiği için Admin gerekir). `.p8` dosyasını indirin (yalnız bir kez indirilebilir), **Key ID** ve **Issuer ID**'yi not alın | appstoreconnect.apple.com |
 
 > Bundle ID'yi değiştirecekseniz `app.json` → `ios.bundleIdentifier` ve
 > `android.package` alanlarını birlikte değiştirin; ilk yüklemeden sonra
@@ -33,7 +47,12 @@ App Store Connect API anahtarıyla Apple'dan kendisi alır (bulut imzalama).
 
 ## 2. GitHub depo sırları (bir kez)
 
-Depo → **Settings → Secrets and variables → Actions → New repository secret**
+Depo → **Settings → Secrets and variables → Actions** → **Secrets** sekmesi →
+**Repository secrets** bölümü → **New repository secret**
+
+> Dikkat: **Variables** sekmesine, bir **Environment**'a, **Codespaces** ya da
+> **Dependabot** sırlarına eklenen değerler bu iş akışına gelmez. Sırlar
+> `mrbalkay/AnadoluBirlik_Mobile` deposunun kendisine eklenmeli (CRM deposuna değil).
 
 | Sır | Değer |
 |---|---|

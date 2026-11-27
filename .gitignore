@@ -20,3 +20,4 @@ coverage/
 
 expo-env.d.ts
 # @end expo-cliexpo-env.d.ts
+.asc-ledger/

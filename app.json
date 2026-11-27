@@ -52,7 +52,8 @@
       [
         "expo-notifications",
         {
-          "color": "#C8A15A"
+          "color": "#C8A15A",
+          "mode": "production"
         }
       ],
       [
