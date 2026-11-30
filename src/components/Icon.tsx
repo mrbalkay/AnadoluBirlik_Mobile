@@ -8,7 +8,7 @@ const hidden = Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibility
 export type IconName =
   | 'home' | 'doc' | 'plus' | 'card' | 'headset' | 'bell' | 'phone' | 'whatsapp' | 'mail'
   | 'chevronRight' | 'chevronLeft' | 'search' | 'warning' | 'folder' | 'download' | 'refresh'
-  | 'share' | 'check' | 'clock' | 'calendar' | 'send' | 'clip' | 'faceid' | 'logout' | 'plusCircle' | 'docCheck' | 'camera' | 'image' | 'upload' | 'trash';
+  | 'share' | 'check' | 'clock' | 'calendar' | 'send' | 'clip' | 'faceid' | 'logout' | 'plusCircle' | 'docCheck' | 'camera' | 'image' | 'upload' | 'trash' | 'pin' | 'hospital' | 'wrench';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number };
 
@@ -81,6 +81,12 @@ function render(name: IconName, p: Record<string, unknown>) {
       return <Path {...p} d="M12 16V4M7 9l5-5 5 5M5 20h14" />;
     case 'trash':
       return <Path {...p} d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />;
+    case 'pin':
+      return (<><Path {...p} d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z" /><Circle {...p} cx="12" cy="9.5" r="2.5" /></>);
+    case 'hospital':
+      return (<><Rect {...p} x="4" y="3" width="16" height="18" rx="2" /><Path {...p} d="M12 7v6M9 10h6M9 21v-4h6v4" /></>);
+    case 'wrench':
+      return <Path {...p} d="M14.7 6.3a4 4 0 00-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 005.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z" />;
     case 'logout':
       return <Path {...p} d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />;
   }

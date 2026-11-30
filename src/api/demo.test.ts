@@ -3,7 +3,7 @@
  * yapılacağı için her ekranın ihtiyaç duyduğu uç burada denenir.
  */
 import { demoRequest } from './demo';
-import type { CustomerDocument, Home, MessageThread, NotificationList, Payments, PolicyDetail, PolicySummary, QuoteResult } from './types';
+import type { CustomerDocument, Home, ProviderList, MessageThread, NotificationList, Payments, PolicyDetail, PolicySummary, QuoteResult } from './types';
 
 jest.setTimeout(10_000);
 
@@ -78,5 +78,20 @@ describe('demo arka ucu', () => {
     expect(after.items).toHaveLength(before.items.length + 1);
     expect(after.items.at(-1)?.text).toContain('Ekli belgeler: Ruhsat');
     await expect(demoRequest('POST', 'quote/request', { type: 'kasko', note: '', document_ids: [99999] })).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('anlaşmalı kurumlar: TSS hastane listesi, kasko şirket sayfası, trafikte yok', async () => {
+    const tss = await demoRequest<PolicyDetail>('GET', 'policies/103');
+    expect(tss.providers?.hospitals?.source).toBe('list');
+    expect(tss.providers?.services).toBeNull();
+    const kasko = await demoRequest<PolicyDetail>('GET', 'policies/101');
+    expect(kasko.providers?.services?.source).toBe('url');
+    expect(kasko.insurer?.call_center).toBeTruthy();
+    const trafik = await demoRequest<PolicyDetail>('GET', 'policies/102');
+    expect(trafik.providers?.hospitals).toBeNull();
+    expect(trafik.providers?.services).toBeNull();
+    const list = await demoRequest<ProviderList>('GET', 'policies/103/providers?kind=hospital&city=%C4%B0stanbul');
+    expect(list.items.every((x) => x.city === 'İstanbul')).toBe(true);
+    expect(list.districts).toEqual(['Ataşehir', 'Kadıköy']);
   });
 });

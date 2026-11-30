@@ -1,12 +1,15 @@
 import { File } from 'expo-file-system';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
+import { Alert, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ApiError, downloadDocument } from '../../api/client';
 import { useHome, usePolicy, useRenewalRequest } from '../../api/hooks';
-import { Icon } from '../../components/Icon';
+import type { ProviderAccess, ProviderKind } from '../../api/types';
+import { Icon, type IconName } from '../../components/Icon';
+import { ProvidersSheet } from '../../components/ProvidersSheet';
 import { Button, Card, ErrorView, Loading, Row, T, Watermark } from '../../components/ui';
 import { colors } from '../../theme';
 import { useStatusBar } from '../../utils/useStatusBar';
@@ -22,6 +25,7 @@ export default function PolicyDetailScreen() {
   const renewal = useRenewalRequest(policyId);
   const home = useHome();
   const [downloading, setDownloading] = useState(false);
+  const [sheet, setSheet] = useState<ProviderKind | null>(null);
 
   if (isLoading) return <Loading />;
   if (error || !p) return <ErrorView message={(error as Error)?.message ?? 'Poliçe bulunamadı.'} onRetry={refetch} />;
@@ -40,6 +44,20 @@ export default function PolicyDetailScreen() {
       Alert.alert('Belge açılamadı', e instanceof ApiError ? e.message : 'Lütfen tekrar deneyin.');
     } finally {
       setDownloading(false);
+    }
+  };
+
+  const callCenter = p.insurer?.call_center ?? null;
+  const hospitals = p.providers?.hospitals ?? null;
+  const services = p.providers?.services ?? null;
+
+  const openProviders = (kind: ProviderKind, access: ProviderAccess) => {
+    if (access.source === 'list') {
+      setSheet(kind);
+    } else if (access.url) {
+      void WebBrowser.openBrowserAsync(access.url, { controlsColor: colors.navy, toolbarColor: colors.ivory }).catch(() =>
+        Linking.openURL(access.url!),
+      );
     }
   };
 
@@ -138,6 +156,38 @@ export default function PolicyDetailScreen() {
           />
         </View>
 
+        {callCenter || hospitals || services ? (
+          <Card padded={false} style={{ paddingHorizontal: 6, paddingVertical: 4 }}>
+            {callCenter ? (
+              <ServiceRow
+                icon="phone"
+                title="Çağrı Merkezi"
+                sub={`${p.insurer?.name ?? p.company} · ${callCenter}`}
+                onPress={() => Linking.openURL(`tel:${callCenter.replace(/[^\d+]/g, '')}`).catch(() => Alert.alert('Arama başlatılamadı', callCenter))}
+                last={!hospitals && !services}
+              />
+            ) : null}
+            {hospitals ? (
+              <ServiceRow
+                icon="hospital"
+                title="Anlaşmalı Hastaneler"
+                sub={hospitals.source === 'list' ? `${p.network ? `${p.network} · ` : ''}${hospitals.count ?? ''} kurum` : `${p.insurer?.name ?? p.company} sayfasında`}
+                onPress={() => openProviders('hospital', hospitals)}
+                last={!services}
+              />
+            ) : null}
+            {services ? (
+              <ServiceRow
+                icon="wrench"
+                title="Anlaşmalı Servisler"
+                sub={services.source === 'list' ? `${services.count ?? ''} servis` : `${p.insurer?.name ?? p.company} sayfasında`}
+                onPress={() => openProviders('service', services)}
+                last
+              />
+            ) : null}
+          </Card>
+        ) : null}
+
         <Card padded={false} style={{ paddingHorizontal: 16, paddingVertical: 4 }}>
           <Row label="Brüt prim" value={formatTL(p.premium, { cents: true })} />
           <Row label="Ödeme" value={p.payment_type ?? '—'} last={!p.installments} />
@@ -169,7 +219,40 @@ export default function PolicyDetailScreen() {
           onPress={() => void callRep(home.data?.representative)}
         />
       </ScrollView>
+      {sheet ? (
+        <ProvidersSheet
+          visible
+          onClose={() => setSheet(null)}
+          policyId={p.id}
+          kind={sheet}
+          subtitle={[p.insurer?.name ?? p.company, sheet === 'hospital' ? p.network : null].filter(Boolean).join(' · ')}
+        />
+      ) : null}
     </View>
+  );
+}
+
+function ServiceRow({ icon, title, sub, onPress, last }: { icon: IconName; title: string; sub: string; onPress: () => void; last?: boolean }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}, ${sub}`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.svc, !last && styles.svcDivider, pressed && { opacity: 0.8 }]}
+    >
+      <View style={styles.svcIcon}>
+        <Icon name={icon} size={20} color={colors.goldText} />
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <T weight="extrabold" size={14}>
+          {title}
+        </T>
+        <T weight="semibold" size={12} color={colors.muted} numberOfLines={1}>
+          {sub}
+        </T>
+      </View>
+      <Icon name="chevronRight" size={18} color={colors.muted} />
+    </Pressable>
   );
 }
 
@@ -186,4 +269,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dateBox: { flex: 1, borderRadius: 14, padding: 12, gap: 4 },
+  svc: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 10 },
+  svcDivider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
+  svcIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: '#F4EDDF', alignItems: 'center', justifyContent: 'center' },
 });

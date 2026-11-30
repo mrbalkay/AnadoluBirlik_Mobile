@@ -43,10 +43,40 @@ export type PolicySummary = {
 
 export type PolicyDocument = { id: number; name: string; kind: string; size: number | null };
 
+export type ProviderAccess = { source: 'list' | 'url'; url: string | null; count: number | null };
+
 export type PolicyDetail = PolicySummary & {
   coverages: { name: string; value: string }[];
   documents: PolicyDocument[];
   renewal_requested: boolean;
+  // 2026-11-30 — eski CRM'de olmayabilir; yoksa düğmeler gizlenir
+  insurer?: { name: string; call_center: string | null } | null;
+  network?: string | null;
+  providers?: { hospitals: ProviderAccess | null; services: ProviderAccess | null };
+};
+
+export type ProviderKind = 'hospital' | 'service';
+
+export type Provider = {
+  id: number;
+  name: string;
+  type: string | null;
+  city: string;
+  district: string;
+  address: string;
+  phone: string | null;
+  brands: string | null;
+  networks: string | null;
+  lat: number | null;
+  lng: number | null;
+};
+
+export type ProviderList = {
+  items: Provider[];
+  cities: string[];
+  districts: string[];
+  pagination: Pagination;
+  updated_at: string | null;
 };
 
 export type InstallmentStatus = 'paid' | 'due' | 'planned' | 'overdue';

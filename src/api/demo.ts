@@ -10,6 +10,9 @@
  */
 import type {
   AppNotification,
+  Provider,
+  ProviderKind,
+  ProviderList,
   CustomerDocument,
   Home,
   Installment,
@@ -38,6 +41,15 @@ const isoTime = (offsetDays: number, hh: number, mm: number) => {
   d.setHours(hh, mm, 0, 0);
   return d.toISOString();
 };
+const DEMO_PROVIDERS: Record<ProviderKind, Provider[]> = {
+  hospital: [
+    { id: 1, name: 'Örnek Hastanesi Kadıköy', type: 'Hastane', city: 'İstanbul', district: 'Kadıköy', address: 'Örnek Cad. No:1', phone: '+902160000000', brands: null, networks: 'Altın, Platin', lat: 40.99, lng: 29.03 },
+    { id: 2, name: 'Örnek Tıp Merkezi Ataşehir', type: 'Tıp Merkezi', city: 'İstanbul', district: 'Ataşehir', address: 'Deneme Sok. No:5', phone: '+902160000001', brands: null, networks: 'Altın', lat: null, lng: null },
+    { id: 3, name: 'Örnek Hastanesi Çankaya', type: 'Hastane', city: 'Ankara', district: 'Çankaya', address: 'Örnek Bulvarı No:10', phone: '+903120000000', brands: null, networks: null, lat: null, lng: null },
+  ],
+  service: [],
+};
+
 const DOC_LABEL: Record<string, string> = { ruhsat: 'Ruhsat', kimlik: 'Kimlik', ehliyet: 'Ehliyet', tapu: 'Tapu', police: 'Poliçe', diger: 'Belge' };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -99,8 +111,16 @@ function detail(id: number): PolicyDetail {
     ],
     DSK: [{ name: 'Deprem teminatı', value: '₺640.000' }],
   };
+  const isHealth = p.type_code === 'TSS';
+  const isKasko = p.type_code === 'KSK';
   return {
     ...p,
+    insurer: { name: p.company, call_center: p.company === 'TCIP' ? null : '+908500000000' },
+    network: isHealth ? 'Altın Network' : null,
+    providers: {
+      hospitals: isHealth ? { source: 'list', url: null, count: DEMO_PROVIDERS.hospital.length } : null,
+      services: isKasko ? { source: 'url', url: 'https://anadolubirliksigorta.com.tr', count: null } : null,
+    },
     coverages: coverages[p.type_code] ?? [],
     documents: [{ id: p.id * 10, name: `${p.type} Poliçesi.pdf`, kind: 'policy', size: 182000 }],
     renewal_requested: renewalRequested.has(id),
@@ -196,6 +216,22 @@ export async function demoRequest<T>(method: string, rawPath: string, body?: unk
     return r(list);
   }
   if (seg[0] === 'policies' && seg.length === 2) return r(detail(Number(seg[1])));
+  if (seg[0] === 'policies' && seg[2] === 'providers') {
+    detail(Number(seg[1])); // sahiplik / 404
+    const kind = (params.get('kind') === 'service' ? 'service' : 'hospital') as ProviderKind;
+    const city = params.get('city') ?? '';
+    const district = params.get('district') ?? '';
+    const q = (params.get('q') ?? '').toLocaleLowerCase('tr-TR');
+    const all = DEMO_PROVIDERS[kind];
+    const items = all.filter((x) => (!city || x.city === city) && (!district || x.district === district) && (!q || x.name.toLocaleLowerCase('tr-TR').includes(q)));
+    return r({
+      items,
+      cities: [...new Set(all.map((x) => x.city))].sort((a, b) => a.localeCompare(b, 'tr')),
+      districts: city ? [...new Set(all.filter((x) => x.city === city).map((x) => x.district))].sort((a, b) => a.localeCompare(b, 'tr')) : [],
+      pagination: { total: items.length, page: 1, per_page: 30, total_pages: 1 },
+      updated_at: isoTime(-2, 10, 0),
+    } satisfies ProviderList);
+  }
   if (seg[0] === 'policies' && seg[2] === 'renewal-request' && method === 'POST') {
     renewalRequested.add(Number(seg[1]));
     return r({ request_id: ++requestSeq });

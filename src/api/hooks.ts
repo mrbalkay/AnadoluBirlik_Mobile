@@ -1,5 +1,5 @@
 /** Ekranların veri kancaları — tek yerde, sorgu anahtarlarıyla birlikte. */
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api, uploadDocument } from './client';
 import type {
@@ -11,6 +11,8 @@ import type {
   Payments,
   PolicyDetail,
   PolicySummary,
+  ProviderKind,
+  ProviderList,
   QuotePrefill,
   QuoteProduct,
   QuoteResult,
@@ -142,5 +144,24 @@ export function useQuoteRequest() {
     mutationFn: (v: { type: string; note: string; document_ids: number[] }) =>
       api<{ request_id: number }>('POST', 'quote/request', v),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.messages }),
+  });
+}
+
+export function useProviders(policyId: number, kind: ProviderKind, f: { city: string; district: string; q: string }, enabled: boolean) {
+  const q = f.q.trim();
+  return useInfiniteQuery({
+    queryKey: ['providers', policyId, kind, f.city, f.district, q],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) => {
+      const qs = new URLSearchParams({ kind, page: String(pageParam) });
+      if (f.city) qs.set('city', f.city);
+      if (f.district) qs.set('district', f.district);
+      if (q) qs.set('q', q);
+      return api<ProviderList>('GET', `policies/${policyId}/providers?${qs.toString()}`);
+    },
+    getNextPageParam: (last) => (last.pagination.page < last.pagination.total_pages ? last.pagination.page + 1 : undefined),
+    enabled,
+    placeholderData: keepPreviousData,
+    staleTime: 10 * 60_000,
   });
 }
