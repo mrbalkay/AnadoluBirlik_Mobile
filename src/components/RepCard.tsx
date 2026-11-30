@@ -1,36 +1,42 @@
 /** Ana sayfanın en önemli parçası: temsilci + tek dokunuşla Ara / WhatsApp / Mesaj. */
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Representative } from '../api/types';
 import { colors } from '../theme';
 import { callRep, whatsappRep } from '../utils/contact';
-import { initials } from '../utils/format';
 import { Icon, type IconName } from './Icon';
 import { T } from './ui';
 
+/**
+ * Temsilci fotoğrafı; yoksa (ya da yüklenemezse) lacivert daire içinde
+ * AnadoluBirlik logosu — boş bir baş harf dairesi kurumsal görünmüyordu.
+ */
 export function Avatar({ rep, size = 52, ring }: { rep: Representative; size?: number; ring?: string }) {
+  const [broken, setBroken] = useState(false);
+  const photo = rep.photo_url && !broken ? rep.photo_url : null;
   return (
     <View
+      accessible
+      accessibilityLabel={photo ? rep.name : 'AnadoluBirlik Sigorta'}
       style={{
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: '#E8E1D2',
+        backgroundColor: photo ? '#E8E1D2' : colors.navy,
         alignItems: 'center',
         justifyContent: 'center',
-        borderWidth: ring ? 2 : 0,
-        borderColor: ring,
+        borderWidth: 2,
+        borderColor: ring ?? colors.gold,
         overflow: 'hidden',
       }}
     >
-      {rep.photo_url ? (
-        <Image source={{ uri: rep.photo_url }} style={{ width: size, height: size }} contentFit="cover" />
+      {photo ? (
+        <Image source={{ uri: photo }} style={{ width: size, height: size }} contentFit="cover" onError={() => setBroken(true)} />
       ) : (
-        <T weight="extrabold" size={size * 0.35}>
-          {initials(rep.name)}
-        </T>
+        <Image source={require('../../assets/logo-mark.png')} style={{ width: size * 0.62, height: size * 0.57 }} contentFit="contain" />
       )}
     </View>
   );

@@ -29,6 +29,7 @@ import type {
   Representative,
   Settings,
 } from './types';
+import { demoProfile } from './demoProfile';
 
 const iso = (offsetDays: number) => {
   const d = new Date();
@@ -313,6 +314,9 @@ export async function demoRequest<T>(method: string, rawPath: string, body?: unk
     settings = { ...settings, ...(b as Partial<Settings>) };
     return r(settings);
   }
+
+  const prof = demoProfile(method, path, b);
+  if (prof !== undefined) return r(prof);
 
   demoError('Bu işlem demo hesabında desteklenmiyor.', 404);
 }

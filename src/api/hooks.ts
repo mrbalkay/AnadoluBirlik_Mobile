@@ -11,6 +11,10 @@ import type {
   Payments,
   PolicyDetail,
   PolicySummary,
+  Profile,
+  ProfileContact,
+  ConsentChannel,
+  RequestSection,
   ProviderKind,
   ProviderList,
   QuotePrefill,
@@ -30,6 +34,7 @@ export const keys = {
   quotePrefill: (type: string) => ['quote', 'prefill', type] as const,
   settings: ['settings'] as const,
   documents: ['documents'] as const,
+  profile: ['profile'] as const,
 };
 
 export const useHome = () => useQuery({ queryKey: keys.home, queryFn: () => api<Home>('GET', 'home') });
@@ -165,3 +170,36 @@ export function useProviders(policyId: number, kind: ProviderKind, f: { city: st
     staleTime: 10 * 60_000,
   });
 }
+
+// ── Müşteri bilgileri ─────────────────────────────────────────────────────
+export const useProfile = () => useQuery({ queryKey: keys.profile, queryFn: () => api<Profile>('GET', 'profile') });
+
+/** PUT yanıtı profilin kendisi; tedbiren {profile} sarmalı da kabul edilir */
+const unwrap = (r: Profile | { profile: Profile }): Profile => ('profile' in r ? r.profile : r);
+
+function useProfileMutation<V>(fn: (v: V) => Promise<Profile>) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: (p) => {
+      qc.setQueryData(keys.profile, p);
+      qc.invalidateQueries({ queryKey: keys.home });
+    },
+  });
+}
+
+export const useSaveContact = () =>
+  useProfileMutation((c: Partial<ProfileContact>) => api<Profile | { profile: Profile }>('PUT', 'profile/contact', c).then(unwrap));
+
+export const useSaveConsents = () =>
+  useProfileMutation((c: Partial<Record<ConsentChannel, boolean>>) => api<Profile | { profile: Profile }>('PUT', 'profile/consents', c).then(unwrap));
+
+export const useProfileRequest = () =>
+  useProfileMutation(async (v: { section: RequestSection; data: unknown; note?: string }) =>
+    (await api<{ request_id: number; profile: Profile }>('POST', 'profile/requests', v)).profile);
+
+export const useCancelRequest = () =>
+  useProfileMutation(async (id: number) => {
+    await api<null>('DELETE', `profile/requests/${id}`);
+    return api<Profile>('GET', 'profile');
+  });

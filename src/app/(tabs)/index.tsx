@@ -11,11 +11,33 @@ import { colors } from '../../theme';
 import { useStatusBar } from '../../utils/useStatusBar';
 import { formatDate, formatShortDate, formatTL, greeting } from '../../utils/format';
 
-function Quick({ label, icon, onPress }: { label: string; icon: IconName; onPress: () => void }) {
+/** Teklif Al / Belgelerim: geniş, temanın iki ana rengiyle */
+function Primary({ label, sub, icon, bg, fg, chip, onPress }: { label: string; sub: string; icon: IconName; bg: string; fg: string; chip: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.primary, { backgroundColor: bg }, pressed && { opacity: 0.85 }]}>
+      <View style={[styles.chip, { backgroundColor: chip }]}>
+        <Icon name={icon} size={20} color={fg === '#FFFFFF' ? colors.gold : colors.navy} />
+      </View>
+      <View style={{ gap: 1 }}>
+        <T weight="extrabold" size={15} color={fg}>
+          {label}
+        </T>
+        <T weight="semibold" size={11} color={fg === '#FFFFFF' ? colors.onNavyMuted : colors.navy} style={{ opacity: fg === '#FFFFFF' ? 1 : 0.75 }}>
+          {sub}
+        </T>
+      </View>
+    </Pressable>
+  );
+}
+
+/** Müşterinin kendi bilgileri: beyaz kart, renkli ikon dairesi */
+function Quick({ label, icon, tint, color, onPress }: { label: string; icon: IconName; tint: string; color: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.quick, pressed && { opacity: 0.8 }]}>
-      <Icon name={icon} size={22} />
-      <T weight="bold" size={12}>
+      <View style={[styles.chip, { backgroundColor: tint }]}>
+        <Icon name={icon} size={20} color={color} />
+      </View>
+      <T weight="bold" size={12} numberOfLines={1}>
         {label}
       </T>
     </Pressable>
@@ -139,9 +161,23 @@ export default function HomeScreen() {
         </View>
 
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Quick label="Teklif Al" icon="plusCircle" onPress={() => router.push('/quote')} />
-          <Quick label="Hasar Bildir" icon="warning" onPress={() => router.push('/representative')} />
-          <Quick label="Belgelerim" icon="folder" onPress={() => router.push('/documents')} />
+          <Primary label="Teklif Al" sub="Hızlı fiyat" icon="plusCircle" bg={colors.navy} fg="#FFFFFF" chip="rgba(200,161,90,0.22)" onPress={() => router.push('/quote')} />
+          <Primary label="Belgelerim" sub="Ruhsat, kimlik…" icon="folder" bg={colors.gold} fg={colors.navy} chip="rgba(11,31,58,0.12)" onPress={() => router.push('/documents')} />
+        </View>
+
+        <View style={{ gap: 10 }}>
+          <T weight="extrabold" size={12} color={colors.goldText} style={{ letterSpacing: 1.2, paddingHorizontal: 4 }}>
+            BİLGİLERİM
+          </T>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Quick label="Ailem" icon="users" tint={colors.sand} color={colors.goldText} onPress={() => router.push('/profile/family')} />
+            <Quick label="Araçlarım" icon="car" tint={colors.infoBg} color={colors.navyRaised} onPress={() => router.push('/profile/vehicles')} />
+            <Quick label="Konutlarım" icon="home" tint="#EFE9F7" color="#5B3E8F" onPress={() => router.push('/profile/homes')} />
+          </View>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Quick label="Bilgilerim" icon="user" tint={colors.okBg} color={colors.okText} onPress={() => router.push('/profile')} />
+            <Quick label="İzinlerim" icon="shield" tint={colors.warnBg} color={colors.warnText} onPress={() => router.push('/profile/consents')} />
+          </View>
         </View>
       </View>
     </ScrollView>
@@ -177,5 +213,7 @@ const styles = StyleSheet.create({
   days: { width: 44, height: 44, borderRadius: 12, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   pill: { height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colors.navy, justifyContent: 'center' },
   stat: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 16, gap: 10 },
-  quick: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 16, paddingVertical: 14, alignItems: 'center', gap: 8 },
+  quick: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: colors.sandBorder, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center', gap: 7 },
+  primary: { flex: 1, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 68 },
+  chip: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
 });

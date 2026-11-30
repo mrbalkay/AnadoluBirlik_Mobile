@@ -8,7 +8,7 @@ const hidden = Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibility
 export type IconName =
   | 'home' | 'doc' | 'plus' | 'card' | 'headset' | 'bell' | 'phone' | 'whatsapp' | 'mail'
   | 'chevronRight' | 'chevronLeft' | 'search' | 'warning' | 'folder' | 'download' | 'refresh'
-  | 'share' | 'check' | 'clock' | 'calendar' | 'send' | 'clip' | 'faceid' | 'logout' | 'plusCircle' | 'docCheck' | 'camera' | 'image' | 'upload' | 'trash' | 'pin' | 'hospital' | 'wrench';
+  | 'share' | 'check' | 'clock' | 'calendar' | 'send' | 'clip' | 'faceid' | 'logout' | 'plusCircle' | 'docCheck' | 'camera' | 'image' | 'upload' | 'trash' | 'pin' | 'hospital' | 'wrench' | 'users' | 'car' | 'user' | 'shield' | 'pencil' | 'heart';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number };
 
@@ -87,6 +87,18 @@ function render(name: IconName, p: Record<string, unknown>) {
       return (<><Rect {...p} x="4" y="3" width="16" height="18" rx="2" /><Path {...p} d="M12 7v6M9 10h6M9 21v-4h6v4" /></>);
     case 'wrench':
       return <Path {...p} d="M14.7 6.3a4 4 0 00-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 005.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z" />;
+    case 'users':
+      return (<><Circle {...p} cx="9" cy="7" r="4" /><Path {...p} d="M2 21v-1a6 6 0 0112 0v1M16 3.1a4 4 0 010 7.8M22 21v-1a5 5 0 00-4-4.9" /></>);
+    case 'car':
+      return <Path {...p} d="M5 17h14M3 13l2-6h14l2 6v4H3zM7 17v2M17 17v2M6.5 13.5h.01M17.5 13.5h.01" />;
+    case 'user':
+      return (<><Circle {...p} cx="12" cy="8" r="4" /><Path {...p} d="M4 21a8 8 0 0116 0" /></>);
+    case 'shield':
+      return <Path {...p} d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4" />;
+    case 'heart':
+      return <Path {...p} d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z" />;
+    case 'pencil':
+      return <Path {...p} d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" />;
     case 'logout':
       return <Path {...p} d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />;
   }

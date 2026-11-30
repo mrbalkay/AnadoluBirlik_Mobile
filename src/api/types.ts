@@ -171,3 +171,30 @@ export type CustomerDocument = {
 
 /** Yüklenecek yerel dosya (kamera, galeri ya da dosya seçici) */
 export type LocalFile = { uri: string; name: string; mime: string; size?: number | null };
+
+// ── Müşteri bilgileri (2026-11-30, karma onay) ───────────────────────────
+export type Gender = 'male' | 'female' | null;
+export type ProfileContact = { phone: string | null; email: string | null; address: string | null; city: string | null; district: string | null; occupation: string | null };
+export type ProfileIdentity = { first_name: string; last_name: string; tc_identity: string | null; birth_date: string | null; gender: Gender };
+export type ProfilePerson = { name: string; tc_identity: string | null; birth_date: string | null; gender: Gender };
+export type ProfilePet = { name: string; type: string | null; breed: string | null; age: string | null };
+export type ProfileVehicle = { plate: string; brand_model: string | null; model_year: string | null; type: string | null; document_serial: string | null; sasi_no: string | null; motor_no: string | null };
+export type ProfileHome = { uavt_code: string | null; has_dask: 0 | 1; dask_expiry: string | null; has_konut: 0 | 1; konut_expiry: string | null };
+export type ConsentChannel = 'sms' | 'whatsapp' | 'email' | 'call';
+export type ProfileConsents = {
+  kvkk: { given: boolean; at: string | null; channel: string | null; text_url: string };
+  channels: Record<ConsentChannel, boolean>;
+};
+export type RequestSection = 'identity' | 'spouse' | 'children' | 'pets' | 'vehicles' | 'homes';
+export type PendingRequest = { id: number; created_at: string; data: unknown };
+export type Profile = {
+  contact: ProfileContact;
+  identity: ProfileIdentity;
+  spouse: ProfilePerson | null;
+  children: ProfilePerson[];
+  pets: ProfilePet[];
+  vehicles: ProfileVehicle[];
+  homes: ProfileHome[];
+  consents: ProfileConsents;
+  pending: Partial<Record<RequestSection, PendingRequest | null>>;
+};
