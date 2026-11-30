@@ -200,6 +200,7 @@ export const useProfileRequest = () =>
 
 export const useCancelRequest = () =>
   useProfileMutation(async (id: number) => {
-    await api<null>('DELETE', `profile/requests/${id}`);
-    return api<Profile>('GET', 'profile');
+    // CRM güncel profili döner; demo null döner → yeniden oku
+    const r = await api<Profile | null>('DELETE', `profile/requests/${id}`);
+    return r ?? api<Profile>('GET', 'profile');
   });

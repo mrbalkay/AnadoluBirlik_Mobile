@@ -253,3 +253,21 @@ Provider = {
 ```
 
 Hata: poliçe müşterinin değilse 404; o poliçe için liste yoksa `items: []`.
+
+## Müşteri bilgileri (2026-11-30)
+
+Karma onay: `contact` ve `consents` anında yazılır; `identity`, `spouse`, `children`, `pets`, `vehicles`, `homes` temsilci onayına gider. Her değişiklik `crm_customer_change_requests`'e yazılır ve Patron'a bildirilir. Ayrıntı: `docs/superpowers/specs/2026-11-30-musteri-bilgileri-design.md`.
+
+| Uç | Gövde | `data` |
+|---|---|---|
+| `GET profile` | — | `Profile` (contact, identity, spouse, children, pets, vehicles, homes, consents, pending) |
+| `PUT profile/contact` | phone, email, address, city, district, occupation (kısmi) | `Profile` · "Bilgileriniz güncellendi." |
+| `PUT profile/consents` | `{sms?, whatsapp?, email?, call?}` | `Profile` · "İzin tercihleriniz kaydedildi." |
+| `POST profile/requests` | `{section, data, note?}` — liste bölümlerinde bölümün tamamı; `spouse` için `data:null` = kaldır | `{request_id, profile}` |
+| `DELETE profile/requests/{id}` | — | `Profile` · "Talebiniz geri çekildi." (404 `not_found`) |
+
+- TC numaraları maskeli döner (`123******90`). İstemci değişmeyen TC'yi maskeli hâliyle geri gönderir; sunucu eski kayıttan gerçek değeri bulur. 11 hane = yeni TC; `null`/`""` = TC yok.
+- Bölüm başına tek bekleyen talep; yenisi eskisini `superseded` yapar.
+- 422 kodları: `invalid_email`, `invalid_phone`, `duplicate_phone`, `duplicate_email`, `invalid_city`, `invalid_section`, `nothing_changed`, `invalid_tc`, `duplicate_tc`, `invalid_date`, `invalid_gender`, `missing_field`, `invalid_age`, `invalid_model_year`, `too_many_items`, `invalid_data`, `invalid_consents`.
+- Şema güncellenmemişse 503 `schema_outdated` ("Bu özellik için CRM şema güncellemesi gerekiyor.").
+- Onay/ret sonucu müşteriye push (`kind: general`): "Bilgi değişikliğiniz onaylandı" / "…reddedildi" + not.
