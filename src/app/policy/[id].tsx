@@ -1,4 +1,3 @@
-import { File } from 'expo-file-system';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import * as WebBrowser from 'expo-web-browser';
@@ -14,6 +13,7 @@ import { Button, Card, ErrorView, Loading, Row, T, Watermark } from '../../compo
 import { colors } from '../../theme';
 import { useStatusBar } from '../../utils/useStatusBar';
 import { callRep } from '../../utils/contact';
+import { openLocalFile } from '../../utils/openFile';
 import { formatDate, formatTL } from '../../utils/format';
 
 export default function PolicyDetailScreen() {
@@ -38,8 +38,7 @@ export default function PolicyDetailScreen() {
     setDownloading(true);
     try {
       const file = await downloadDocument(p.id, doc.id, doc.name);
-      if (await File.canPreview(file)) await File.preview(file, { title: doc.name });
-      else await Share.share({ url: file.uri, title: doc.name });
+      await openLocalFile(file, doc.name, 'application/pdf');
     } catch (e) {
       Alert.alert('Belge açılamadı', e instanceof ApiError ? e.message : 'Lütfen tekrar deneyin.');
     } finally {

@@ -1,7 +1,6 @@
-import { File } from 'expo-file-system';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, FlatList, Pressable, RefreshControl, Share, StyleSheet, View } from 'react-native';
+import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ApiError, downloadCustomerDocument } from '../api/client';
@@ -12,6 +11,7 @@ import { Icon } from '../components/Icon';
 import { Badge, Button, EmptyView, ErrorView, Loading, T, Watermark } from '../components/ui';
 import { colors } from '../theme';
 import { relativeTime } from '../utils/format';
+import { mimeFor, openLocalFile } from '../utils/openFile';
 import { useStatusBar } from '../utils/useStatusBar';
 
 export default function DocumentsScreen() {
@@ -26,8 +26,7 @@ export default function DocumentsScreen() {
     setOpening(d.id);
     try {
       const f = await downloadCustomerDocument(d.id, d.title);
-      if (await File.canPreview(f)) await File.preview(f, { title: d.title });
-      else await Share.share({ url: f.uri, title: d.title });
+      await openLocalFile(f, d.title, mimeFor(d.title, d.mime));
     } catch (e) {
       Alert.alert('Belge açılamadı', e instanceof ApiError ? e.message : 'Lütfen tekrar deneyin.');
     } finally {

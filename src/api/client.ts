@@ -11,6 +11,7 @@ import Constants from 'expo-constants';
 import { File, Paths } from 'expo-file-system';
 
 import { demoRequest } from './demo';
+import { safeFileName } from '../utils/openFile';
 
 export class ApiError extends Error {
   status: number;
@@ -119,7 +120,7 @@ export async function downloadDocument(policyId: number, docId: number, name: st
   if (mode === 'demo') {
     throw new ApiError('Demo hesabında örnek belge bulunmuyor.', 0);
   }
-  const safe = name.replace(/[^\p{L}\p{N}._-]+/gu, '_').slice(0, 80) || 'belge';
+  const safe = safeFileName(name);
   const target = new File(Paths.cache, `${policyId}-${docId}-${safe}${safe.toLowerCase().endsWith('.pdf') ? '' : '.pdf'}`);
   try {
     return await File.downloadFileAsync(`${API_BASE_URL}/policies/${policyId}/documents/${docId}`, target, {
@@ -180,7 +181,7 @@ export async function uploadDocument(file: { uri: string; name: string; mime: st
 /** Yüklenmiş belgeyi indirip yerel dosya olarak döner (önizleme için) */
 export async function downloadCustomerDocument(id: number, name: string): Promise<File> {
   if (mode === 'demo') throw new ApiError('Demo hesabında belge önizlemesi yok.', 0);
-  const safe = name.replace(/[^\p{L}\p{N}._-]+/gu, '_').slice(0, 80) || 'belge';
+  const safe = safeFileName(name);
   const target = new File(Paths.cache, `doc-${id}-${safe}`);
   try {
     return await File.downloadFileAsync(`${API_BASE_URL}/documents/${id}`, target, {
