@@ -200,3 +200,56 @@ CustomerDocument = {
   bu talebi de kapsar.
 - Hata kodları: `file_too_large` (413), `unsupported_type` (415),
   `invalid_doc_type` (422), `too_many_uploads` (429, saatte 30).
+
+## Sigorta şirketi çağrı merkezi ve anlaşmalı kurumlar (2026-11-30)
+
+Poliçe detayında üç yeni düğme: **Çağrı Merkezi** (her poliçe, numara
+tanımlıysa), **Anlaşmalı Hastaneler** (TSS ve ÖSS), **Anlaşmalı Servisler**
+(kasko). Hangi düğmenin görüneceğine CRM karar verir; uygulama bu alanlar
+yoksa (eski CRM) düğmeleri göstermez.
+
+`GET policies/{id}` yanıtına eklenen alanlar:
+
+```
+insurer: {
+  name,                    // "Mapfre Sigorta"
+  call_center: string|null // E.164 ya da kısa numara: "+908502222222" / "444 1 999"
+} | null,
+network: string|null,      // sağlık poliçesinin network'ü: "Altın Network"
+providers: {
+  hospitals: ProviderAccess | null,   // yalnız TSS / ÖSS poliçelerinde
+  services:  ProviderAccess | null    // yalnız kasko poliçelerinde
+}
+
+ProviderAccess = {
+  source: "list" | "url",  // list: CRM'de yüklü liste; url: şirketin sayfası
+  url: string|null,        // source=url ise şirketin "anlaşmalı kurumlar" sayfası
+  count: number|null       // source=list ise (network'e göre süzülmüş) kayıt sayısı
+}
+```
+
+`GET policies/{id}/providers?kind=hospital|service&city=&district=&q=&page=1`
+(yalnız `source: "list"` iken; o poliçenin şirketi ve — hastanede — network'ü
+ile süzülür):
+
+```
+{
+  items: Provider[],
+  cities: string[],            // seçilebilir iller (bu poliçe için)
+  districts: string[],         // seçili ilin ilçeleri (city verildiyse)
+  pagination: {total, page, per_page, total_pages},
+  updated_at: string|null      // listenin CRM'e son yüklenme zamanı
+}
+
+Provider = {
+  id, name,
+  type: string|null,           // "Hastane", "Tıp Merkezi", "Yetkili Servis", "Özel Servis", "Cam"…
+  city, district, address,
+  phone: string|null,
+  brands: string|null,         // servislerde: "Renault, Dacia"
+  networks: string|null,       // hastanede: "Altın, Platin"
+  lat: number|null, lng: number|null
+}
+```
+
+Hata: poliçe müşterinin değilse 404; o poliçe için liste yoksa `items: []`.
