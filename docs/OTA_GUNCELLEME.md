@@ -13,7 +13,7 @@ GitHub Actions "OTA — Güncelleme yayınla"
 CRM
   GET /api/app-updates/manifest   ← telefonlar (expo-platform, expo-runtime-version)
   GET /api/app-updates/assets/{updateId}/{yol}
-  Firma Yönetimi → Uygulama Güncellemeleri (Patron): liste, yayından kaldır, yükleme anahtarı
+  Firma Yönetimi → Mobil Güncellemeler (Patron): liste, yayından kaldır, yükleme anahtarı
 Uygulama
   açılışta denetler → indirir → alt bar "Uygulama güncellemesi var · Yeniden Başlat"
 ```
@@ -52,7 +52,7 @@ Uygulama
 
    - `certs/certificate.pem` → **herkese açık** sertifika: depoya `certs/ota-certificate.pem` adıyla eklenir (uygulamanın içine gömülür).
    - `ota-keys/private-key.pem` → **gizli**: GitHub sırrı `OTA_PRIVATE_KEY` olarak eklenir; depoya ASLA eklenmez, sohbete yapıştırılmaz.
-2. **Yükleme anahtarı:** CRM → Firma Yönetimi → Uygulama Güncellemeleri →
+2. **Yükleme anahtarı:** CRM → Firma Yönetimi → Mobil Güncellemeler →
    "Yükleme anahtarı üret" → GitHub sırrı `OTA_UPLOAD_TOKEN`.
 3. GitHub değişkeni `OTA_SERVER_URL` = `https://crm.anadolubirliksigorta.com.tr`
    (Settings → Variables).
