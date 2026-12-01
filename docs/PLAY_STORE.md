@@ -1,0 +1,138 @@
+# Google Play'e gönderim
+
+Hazırlayan: Mehmet BALKAY · 2026-12-01
+
+Derleme GitHub Actions'ta yapılır (Expo derleme hizmeti kullanılmaz): **Actions → "Android — Google Play" → Run workflow**.
+Çıktı imzalı bir **AAB** dosyasıdır; hizmet hesabı tanımlıysa Play'e otomatik de gönderilir.
+
+## 1. Bir kez yapılacaklar
+
+### 1.1 Yükleme anahtarı sırları (GitHub)
+Settings → Secrets and variables → Actions → New repository secret:
+
+| Sır | Değer |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | `ANDROID_KEYSTORE_BASE64.txt` dosyasının içeriğinin tamamı |
+| `ANDROID_KEYSTORE_PASSWORD` | `ANAHTAR_BILGILERI.txt` içindeki şifre |
+| `ANDROID_KEY_ALIAS` | `anadolubirlik-upload` |
+| `ANDROID_KEY_PASSWORD` | `ANAHTAR_BILGILERI.txt` içindeki şifre |
+
+`upload-keystore.jks` ve `ANAHTAR_BILGILERI.txt` güvenli bir yerde saklanmalıdır. Google Play Uygulama İmzalama açık
+olduğu için anahtar kaybolursa Play Console'dan yükleme anahtarı sıfırlama istenebilir, ama bu günler sürer.
+Aynı sırlar "Android — APK" iş akışında da kullanılır (APK'lar da kalıcı anahtarla imzalanır).
+
+### 1.2 Play Console'da uygulamayı oluştur
+1. https://play.google.com/console → **Uygulama oluştur**
+   - Uygulama adı: **AnadoluBirlik Sigorta** · Varsayılan dil: **Türkçe – tr-TR**
+   - Uygulama · **Ücretsiz**
+2. Kontrol paneli → **Uygulamanızı ayarlayın** maddeleri (aşağıdaki 3. bölümdeki metinlerle).
+3. **Test → Dahili test → Yeni sürüm oluştur** → GitHub'daki çalıştırma sayfasından indirilen `.aab` dosyasını yükle.
+   (Yeni bir uygulamanın ilk paketi Google kuralı gereği elle yüklenir.)
+4. "Play Uygulama İmzalama" önerildiğinde **kabul et** (Google imzalar; bizim anahtar yalnız yükleme anahtarıdır).
+
+> Kişisel (bireysel) geliştirici hesabı 2023 sonrası açıldıysa, üretime çıkmadan önce **Kapalı test**te en az
+> 12 test kullanıcısıyla 14 gün test zorunludur. Kurumsal (şirket) hesaplarda bu şart yoktur.
+
+### 1.3 Otomatik gönderim (isteğe bağlı, ilk elle yüklemeden sonra)
+1. Google Cloud Console → yeni proje → **Google Play Android Developer API**'yi etkinleştir.
+2. IAM → Hizmet hesapları → hesap oluştur → **Anahtarlar → JSON anahtar oluştur** (dosya iner).
+3. Play Console → **Kullanıcılar ve izinler → Yeni kullanıcı davet et** → hizmet hesabının e-postası →
+   Uygulama: AnadoluBirlik Sigorta → izinler: **Sürümleri test kanallarına yayınlama**, **Sürüm yönetimi**.
+4. GitHub sırrı `PLAY_SERVICE_ACCOUNT_JSON` = JSON dosyasının içeriği.
+
+Bundan sonra her çalıştırma AAB'yi seçilen kanala (internal / alpha / beta / production) kendisi gönderir.
+
+## 2. Her sürümde
+Actions → **Android — Google Play** → Run workflow → kanal ve sürüm notu. Sürüm kodu = 100 + çalıştırma numarası.
+JavaScript değişiklikleri için mağaza sürümü gerekmez: **OTA** (docs/OTA_GUNCELLEME.md) yeterlidir. Yeni yerel modül,
+izin ya da simge değişikliğinde yeni AAB gerekir.
+
+## 3. Mağaza girişi metinleri
+
+**Uygulama adı (30):** AnadoluBirlik Sigorta
+
+**Kısa açıklama (80):** Poliçeleriniz, ödemeleriniz ve temsilciniz tek uygulamada.
+
+**Tam açıklama:**
+```
+AnadoluBirlik Sigorta müşterilerine özel mobil uygulama.
+
+Tüm poliçeleriniz tek ekranda
+• Kasko, trafik, sağlık, konut, DASK ve diğer poliçelerinizi görün
+• Poliçe PDF'inizi açın, paylaşın
+• Başlangıç ve bitiş tarihlerini, teminatları inceleyin
+
+Hiçbir yenilemeyi kaçırmayın
+• Poliçeniz bitmeden 15 gün önce bildirim
+• Taksit ve ödeme hatırlatmaları
+• Tek dokunuşla yenileme talebi
+
+Temsilciniz bir dokunuş uzağınızda
+• Temsilcinizi arayın, WhatsApp'tan yazın ya da uygulama içinden mesaj gönderin
+• Hasar anında hızlı destek
+
+Ödemeleriniz
+• Taksit takvimi, kalan borç ve ödenenler
+
+Teklif ve belgeler
+• Kasko, trafik, sağlık, konut ve DASK için teklif isteyin
+• Ruhsat, kimlik gibi belgelerinizi fotoğrafla gönderin
+
+Poliçe detayında
+• Sigorta şirketinizin çağrı merkezine tek dokunuşla ulaşın
+• Anlaşmalı hastaneleri ve servisleri görün
+
+Bilgileriniz
+• Aile bireylerinizi, araçlarınızı ve konutlarınızı güncel tutun
+• İletişim izinlerinizi yönetin
+
+Uygulamaya giriş, temsilcinizin size ilettiği müşteri portalı bilgileriyle yapılır.
+Face ID / parmak izi ile güvenli giriş desteklenir.
+```
+
+**Kategori:** Finans · **Etiketler:** Sigorta
+**E-posta:** [İLETİŞİM E-POSTASI] · **Web sitesi:** https://anadolubirliksigorta.com.tr
+**Gizlilik politikası:** https://anadolubirliksigorta.com.tr/kvkk
+
+**Görseller** (`store/play/`): `icon-512.png`, `feature-graphic-1024x500.png`, `screenshots/*.png` (1082×1922, 8 adet).
+
+## 4. Uygulama içeriği beyanları
+
+| Bölüm | Yanıt |
+|---|---|
+| Uygulama erişimi | Bazı işlevler kısıtlı → giriş bilgisi: `demo@anadolubirliksigorta.com.tr` / `Demo2026` ("Demo hesabı; örnek verilerle tüm ekranlar açılır") |
+| Reklamlar | Uygulamada reklam yok |
+| İçerik derecelendirmesi | Anket: kategori "Yardımcı program, verimlilik, iletişim veya diğer"; şiddet/cinsellik/kumar yok → **Herkes / 3+** |
+| Hedef kitle | 18 yaş ve üzeri |
+| Haber uygulaması | Hayır |
+| Devlet uygulaması | Hayır |
+| Finansal özellikler | Sigorta (poliçe görüntüleme, teklif talebi); uygulama içinde ödeme alınmaz |
+| Sağlık | Sağlık uygulaması değil (yalnız sağlık sigortası poliçesi gösterilir) |
+
+### Veri güvenliği (Data safety)
+- Veriler aktarım sırasında şifrelenir: **Evet** (HTTPS).
+- Kullanıcı veri silinmesini isteyebilir: **Evet** — temsilci / KVKK başvurusu (https://anadolubirliksigorta.com.tr/kvkk).
+- Hesap uygulamada oluşturulmaz (temsilci açar); hesap silme bağlantısı istenirse KVKK sayfası verilir.
+- Üçüncü taraflarla paylaşım: **Hayır** (veriler acentenin kendi CRM'inde tutulur; reklam/analitik SDK'sı yok).
+
+| Veri türü | Toplanır | Amaç | Zorunlu |
+|---|---|---|---|
+| Ad | Evet | Uygulama işlevselliği, hesap yönetimi | Evet |
+| E-posta adresi | Evet | Hesap yönetimi, iletişim | Evet |
+| Telefon numarası | Evet | Hesap yönetimi, iletişim | Evet |
+| Adres | Evet | Uygulama işlevselliği (teklif) | Hayır |
+| Diğer kimlik bilgileri (T.C. kimlik no, doğum tarihi) | Evet | Uygulama işlevselliği (poliçe/teklif) | Hayır |
+| Satın alma geçmişi (poliçe, taksit) | Evet | Uygulama işlevselliği | Evet |
+| Fotoğraflar / Dosyalar ve belgeler | Evet (kullanıcı yüklediğinde) | Uygulama işlevselliği (teklif belgeleri) | Hayır |
+| Mesajlar (uygulama içi mesajlar) | Evet | Müşteri desteği | Hayır |
+| Cihaz veya diğer kimlikler (bildirim jetonu) | Evet | Bildirimler | Hayır |
+
+## 5. İzinler
+Uygulama yalnız şu izinleri ister: internet, kamera (belge fotoğrafı), biyometrik (Face ID / parmak izi), titreşim,
+bildirim. Mikrofon, ekran üstü pencere ve medya okuma izinleri `app.json → android.blockedPermissions` ile kaldırıldı
+(galeri, Android'in sistem fotoğraf seçicisiyle izin istemeden açılır).
+
+## 6. Bilinen eksik: Android bildirimleri
+CRM bildirimleri şu an yalnız Apple'a (APNs) gidiyor. Android'de push bildirimi için Firebase Cloud Messaging
+(Firebase projesi, `google-services.json` ve CRM'de FCM gönderici) kurulmalıdır. O zamana kadar Android'de
+bildirimler uygulama içindeki **Bildirimler** ekranında görünür, telefona anlık düşmez.
