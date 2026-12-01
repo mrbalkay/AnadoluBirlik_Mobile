@@ -91,7 +91,7 @@ Face ID / parmak izi ile güvenli giriş desteklenir.
 ```
 
 **Kategori:** Finans · **Etiketler:** Sigorta
-**E-posta:** [İLETİŞİM E-POSTASI] · **Web sitesi:** https://anadolubirliksigorta.com.tr
+**E-posta:** mehmet@balkay.net · **Web sitesi:** https://anadolubirliksigorta.com.tr
 **Gizlilik politikası:** https://anadolubirliksigorta.com.tr/kvkk
 
 **Görseller** (`store/play/`): `icon-512.png`, `feature-graphic-1024x500.png`, `screenshots/*.png` (1082×1922, 8 adet).
@@ -132,7 +132,15 @@ Uygulama yalnız şu izinleri ister: internet, kamera (belge fotoğrafı), biyom
 bildirim. Mikrofon, ekran üstü pencere ve medya okuma izinleri `app.json → android.blockedPermissions` ile kaldırıldı
 (galeri, Android'in sistem fotoğraf seçicisiyle izin istemeden açılır).
 
-## 6. Bilinen eksik: Android bildirimleri
-CRM bildirimleri şu an yalnız Apple'a (APNs) gidiyor. Android'de push bildirimi için Firebase Cloud Messaging
-(Firebase projesi, `google-services.json` ve CRM'de FCM gönderici) kurulmalıdır. O zamana kadar Android'de
-bildirimler uygulama içindeki **Bildirimler** ekranında görünür, telefona anlık düşmez.
+## 6. Android bildirimleri (Firebase Cloud Messaging)
+CRM bildirimleri iOS'ta Apple'a (APNs), Android'de Google'a (FCM HTTP v1) doğrudan gönderilir; Expo Push kullanılmaz.
+
+- **Firebase projesi:** `anadolubirlik-sigorta`, Android uygulaması
+  `com.anadolubirliksigorta.mobil`.
+- **Uygulama:** depodaki `google-services.json` (Firebase'in herkese açık istemci yapılandırması; gizli değildir)
+  derlemede `app.config.ts` ile eklenir. Dosya yoksa derleme çalışır ama Android bildirim jetonu alamaz.
+- **CRM:** Firma Yönetimi → Müşteri Bildirimleri → **Android (Firebase)** bölümüne Firebase hizmet hesabı JSON
+  anahtarı yapıştırılır ve etkinleştirilir. Mesajlar yalnız veri iletisidir: `data.title`, `data.message`,
+  `data.body` = `{"kind","screen","id"}` JSON metni, `channelId: default`; uygulama dokunulan bildirimi ilgili ekrana açar.
+- Bildirim simgesi: `assets/notification-icon.png` (beyaz siluet), renk `#C8A15A`.
+- Bu ayarlar yerel (native) olduğu için Android'de yeni AAB/APK gerekir; OTA yetmez.

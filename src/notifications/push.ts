@@ -1,6 +1,7 @@
 /**
- * Push bildirimleri — CRM doğrudan Apple'a (APNs) gönderir; Expo Push yok.
- * Uygulama yalnız izin ister, cihazın APNs token'ını ve ortamını
+ * Push bildirimleri — CRM doğrudan Apple'a (APNs) ve Google'a (Firebase Cloud
+ * Messaging) gönderir; Expo Push yok. Uygulama yalnız izin ister, cihazın
+ * APNs / FCM token'ını ve ortamını
  * (production/development) CRM'e kaydeder ve dokunulan bildirimi ilgili
  * ekrana yönlendirir. Aynı bildirim CRM'de uygulama içi listeye ve müşteri
  * portalına da yazılır.
@@ -96,14 +97,25 @@ export function openTarget(screen: TargetScreen | undefined, id?: number | null)
 }
 
 /**
- * APNs yükünde hedef alanları `aps`'in yanında, üst düzeydedir
- * ({aps, kind, screen, id}). iOS'ta tam yük trigger.payload'dadır;
- * güvence için content.data da okunur.
+ * Hedef alanları ({kind, screen, id}):
+ *  - iOS (APNs): `aps`'in yanında, üst düzeyde → trigger.payload
+ *  - Android (FCM, yalnız veri iletisi): data.body JSON metni → content.data;
+ *    güvence için trigger.remoteMessage.data.body da çözülür.
  */
 export function targetFromResponse(response: Notifications.NotificationResponse) {
   const req = response.notification.request;
-  const trigger = req.trigger as { type?: string; payload?: Record<string, unknown> } | null;
+  const trigger = req.trigger as { type?: string; payload?: Record<string, unknown>; remoteMessage?: { data?: Record<string, string> } } | null;
+  let fcm: Record<string, unknown> = {};
+  const raw = trigger?.remoteMessage?.data?.body;
+  if (typeof raw === 'string') {
+    try {
+      fcm = JSON.parse(raw) as Record<string, unknown>;
+    } catch {
+      fcm = {};
+    }
+  }
   const data = {
+    ...fcm,
     ...((req.content.data ?? {}) as Record<string, unknown>),
     ...(trigger?.payload ?? {}),
   } as { screen?: TargetScreen; id?: number | string | null };

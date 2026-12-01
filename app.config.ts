@@ -16,13 +16,22 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 const OTA_SERVER_URL = (process.env.OTA_SERVER_URL || 'https://crm.anadolubirliksigorta.com.tr').replace(/\/+$/, '');
 const CERT = 'certs/ota-certificate.pem';
+// Android bildirimleri (Firebase Cloud Messaging): Firebase'in herkese açık
+// istemci yapılandırması. Dosya yoksa derleme yine çalışır, yalnız Android
+// cihaz bildirim jetonu alamaz. Ayrıntı: docs/PLAY_STORE.md
+const GOOGLE_SERVICES = 'google-services.json';
 
 export default ({ config }: ConfigContext): ExpoConfig => {
   const hasCert = fs.existsSync(path.join(__dirname, CERT));
+  const hasFirebase = fs.existsSync(path.join(__dirname, GOOGLE_SERVICES));
 
   return {
     ...(config as ExpoConfig),
     runtimeVersion: { policy: 'appVersion' },
+    android: {
+      ...(config.android ?? {}),
+      ...(hasFirebase ? { googleServicesFile: `./${GOOGLE_SERVICES}` } : {}),
+    },
     updates: {
       enabled: hasCert,
       url: `${OTA_SERVER_URL}/api/app-updates/manifest`,
@@ -40,6 +49,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     extra: {
       ...(config.extra ?? {}),
       otaEnabled: hasCert,
+      androidPushEnabled: hasFirebase,
     },
   };
 };
