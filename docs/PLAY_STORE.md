@@ -33,12 +33,12 @@ Aynı sırlar "Android — APK" iş akışında da kullanılır (APK'lar da kal�
 > Kişisel (bireysel) geliştirici hesabı 2023 sonrası açıldıysa, üretime çıkmadan önce **Kapalı test**te en az
 > 12 test kullanıcısıyla 14 gün test zorunludur. Kurumsal (şirket) hesaplarda bu şart yoktur.
 
-### 1.3 Otomatik gönderim (isteğe bağlı, ilk elle yüklemeden sonra)
-1. Google Cloud Console → yeni proje → **Google Play Android Developer API**'yi etkinleştir.
-2. IAM → Hizmet hesapları → hesap oluştur → **Anahtarlar → JSON anahtar oluştur** (dosya iner).
-3. Play Console → **Kullanıcılar ve izinler → Yeni kullanıcı davet et** → hizmet hesabının e-postası →
-   Uygulama: AnadoluBirlik Sigorta → izinler: **Sürümleri test kanallarına yayınlama**, **Sürüm yönetimi**.
-4. GitHub sırrı `PLAY_SERVICE_ACCOUNT_JSON` = JSON dosyasının içeriği.
+### 1.3 Otomatik gönderim (ilk elle yüklemeden sonra)
+Google Cloud projesi `anadolubirlik-sigorta` içinde hizmet hesabı hazır:
+**play-publisher@anadolubirlik-sigorta.iam.gserviceaccount.com** (Google Play Android Developer API etkin).
+1. Play Console → **Kullanıcılar ve izinler → Yeni kullanıcı davet et** → yukarıdaki e-posta →
+   Uygulama: AnadoluBirlik Sigorta → **Yönetici (tüm izinler)** ya da en az **Sürüm yönetimi** izinleri.
+2. GitHub sırrı `PLAY_SERVICE_ACCOUNT_JSON` = `play-publisher.json` dosyasının içeriği.
 
 Bundan sonra her çalıştırma AAB'yi seçilen kanala (internal / alpha / beta / production) kendisi gönderir.
 
@@ -139,8 +139,9 @@ CRM bildirimleri iOS'ta Apple'a (APNs), Android'de Google'a (FCM HTTP v1) doğru
   `com.anadolubirliksigorta.mobil`.
 - **Uygulama:** depodaki `google-services.json` (Firebase'in herkese açık istemci yapılandırması; gizli değildir)
   derlemede `app.config.ts` ile eklenir. Dosya yoksa derleme çalışır ama Android bildirim jetonu alamaz.
-- **CRM:** Firma Yönetimi → Müşteri Bildirimleri → **Android (Firebase)** bölümüne Firebase hizmet hesabı JSON
-  anahtarı yapıştırılır ve etkinleştirilir. Mesajlar yalnız veri iletisidir: `data.title`, `data.message`,
+- **CRM:** Firma Yönetimi → Müşteri Bildirimleri → **Android (Firebase)** bölümüne `firebase-crm-fcm.json`
+  (hizmet hesabı crm-fcm@anadolubirlik-sigorta.iam.gserviceaccount.com, rol: Firebase Cloud Messaging API Admin)
+  yapıştırılır ve etkinleştirilir. Mesajlar yalnız veri iletisidir: `data.title`, `data.message`,
   `data.body` = `{"kind","screen","id"}` JSON metni, `channelId: default`; uygulama dokunulan bildirimi ilgili ekrana açar.
 - Bildirim simgesi: `assets/notification-icon.png` (beyaz siluet), renk `#C8A15A`.
 - Bu ayarlar yerel (native) olduğu için Android'de yeni AAB/APK gerekir; OTA yetmez.
