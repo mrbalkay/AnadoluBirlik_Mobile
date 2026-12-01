@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "288095103246",
+    "project_id": "anadolubirlik-sigorta",
+    "storage_bucket": "anadolubirlik-sigorta.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:288095103246:android:1fc7f3209d76a269788f5f",
+        "android_client_info": {
+          "package_name": "com.anadolubirliksigorta.mobil"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAb-uEsYE4eF7gVgHBPA8udJNaUouZIndU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
