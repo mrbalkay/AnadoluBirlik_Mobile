@@ -27,6 +27,10 @@ on:
         description: 'Sürüm notu (Türkçe, isteğe bağlı)'
         required: false
         default: ''
+      upload:
+        description: "Google Play'e otomatik gönder (hizmet hesabı tanımlıysa)"
+        type: boolean
+        default: true
 
 concurrency:
   group: android-play
@@ -131,6 +135,10 @@ jobs:
           PLAY_TRACK: ${{ inputs.track }}
           PLAY_NOTES: ${{ inputs.notes }}
         run: |
+          if [ "${{ inputs.upload }}" = "false" ]; then
+            echo "::notice::Otomatik gönderim kapalı; AAB yalnız indirilebilir çıktı olarak hazırlandı."
+            exit 0
+          fi
           if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
             echo "::notice::PLAY_SERVICE_ACCOUNT_JSON tanımlı değil; AAB'yi çalıştırma sayfasından indirip Play Console'a elle yükleyin."
             exit 0
