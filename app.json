@@ -24,7 +24,7 @@
       }
     },
     "android": {
-      "package": "com.anadolubirliksigorta.mobil",
+      "package": "com.anadolubirliksigorta.app",
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#0B1F3A",

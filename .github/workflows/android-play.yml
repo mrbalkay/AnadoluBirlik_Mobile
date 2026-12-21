@@ -127,7 +127,7 @@ jobs:
       - name: Google Play'e gönder (hizmet hesabı varsa)
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          PLAY_PACKAGE: com.anadolubirliksigorta.mobil
+          PLAY_PACKAGE: com.anadolubirliksigorta.app
           PLAY_TRACK: ${{ inputs.track }}
           PLAY_NOTES: ${{ inputs.notes }}
         run: |

@@ -21,9 +21,25 @@ const CERT = 'certs/ota-certificate.pem';
 // cihaz bildirim jetonu alamaz. Ayrıntı: docs/PLAY_STORE.md
 const GOOGLE_SERVICES = 'google-services.json';
 
+/**
+ * google-services.json var mı ve bu Android paket adını içeriyor mu?
+ * İçermiyorsa Gradle derlemesi "No matching client found" ile durur; o hâlde
+ * dosya hiç eklenmez (derleme sürer, yalnız Android bildirim jetonu alınamaz).
+ */
+function firebaseHasPackage(pkg: string | undefined): boolean {
+  const file = path.join(__dirname, GOOGLE_SERVICES);
+  if (!pkg || !fs.existsSync(file)) return false;
+  try {
+    const j = JSON.parse(fs.readFileSync(file, 'utf8')) as { client?: { client_info?: { android_client_info?: { package_name?: string } } }[] };
+    return (j.client ?? []).some((c) => c.client_info?.android_client_info?.package_name === pkg);
+  } catch {
+    return false;
+  }
+}
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   const hasCert = fs.existsSync(path.join(__dirname, CERT));
-  const hasFirebase = fs.existsSync(path.join(__dirname, GOOGLE_SERVICES));
+  const hasFirebase = firebaseHasPackage(config.android?.package);
 
   return {
     ...(config as ExpoConfig),

@@ -4,7 +4,7 @@
  *
  * Kullanım (GitHub Actions):
  *   PLAY_SERVICE_ACCOUNT_JSON  hizmet hesabı anahtarı (JSON metni ya da base64)
- *   PLAY_PACKAGE               com.anadolubirliksigorta.mobil
+ *   PLAY_PACKAGE               com.anadolubirliksigorta.app
  *   PLAY_TRACK                 internal | alpha | beta | production
  *   PLAY_STATUS                completed | draft
  *   PLAY_NOTES                 Türkçe sürüm notu (isteğe bağlı)
@@ -90,7 +90,7 @@ async function call(tok, method, url, body, headers = {}) {
 async function main() {
   const aab = process.argv[2];
   if (!aab || !fs.existsSync(aab)) fail(`AAB bulunamadı: ${aab}`);
-  const pkg = process.env.PLAY_PACKAGE || 'com.anadolubirliksigorta.mobil';
+  const pkg = process.env.PLAY_PACKAGE || 'com.anadolubirliksigorta.app';
   const track = process.env.PLAY_TRACK || 'internal';
   let status = process.env.PLAY_STATUS || 'completed';
   const notes = (process.env.PLAY_NOTES || '').trim();

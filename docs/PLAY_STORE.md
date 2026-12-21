@@ -1,6 +1,10 @@
 # Google Play'e gönderim
 
-Hazırlayan: Mehmet BALKAY · 2026-12-01
+Hazırlayan: Mehmet BALKAY · 2026-12-01 (güncelleme 2026-12-21)
+
+> **Android paket adı: `com.anadolubirliksigorta.app`** — uygulama Anadolu Birlik Play geliştirici hesabında
+> yayınlanır. İlk denemedeki `com.anadolubirliksigorta.mobil` eski hesapta kaldı ve artık kullanılmaz
+> (Google bir paket adını tek hesapta tutar). iOS paket kimliği değişmedi.
 
 Derleme GitHub Actions'ta yapılır (Expo derleme hizmeti kullanılmaz): **Actions → "Android — Google Play" → Run workflow**.
 Çıktı imzalı bir **AAB** dosyasıdır; hizmet hesabı tanımlıysa Play'e otomatik de gönderilir.
@@ -136,7 +140,7 @@ bildirim. Mikrofon, ekran üstü pencere ve medya okuma izinleri `app.json → a
 CRM bildirimleri iOS'ta Apple'a (APNs), Android'de Google'a (FCM HTTP v1) doğrudan gönderilir; Expo Push kullanılmaz.
 
 - **Firebase projesi:** `anadolubirlik-sigorta`, Android uygulaması
-  `com.anadolubirliksigorta.mobil`.
+  `com.anadolubirliksigorta.app` (iOS paket kimliği `com.anadolubirliksigorta.mobil` olarak kalır).
 - **Uygulama:** depodaki `google-services.json` (Firebase'in herkese açık istemci yapılandırması; gizli değildir)
   derlemede `app.config.ts` ile eklenir. Dosya yoksa derleme çalışır ama Android bildirim jetonu alamaz.
 - **CRM:** Firma Yönetimi → Müşteri Bildirimleri → **Android (Firebase)** bölümüne `firebase-crm-fcm.json`
