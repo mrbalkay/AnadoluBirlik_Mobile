@@ -103,7 +103,7 @@ export default function AraclarimScreen() {
             <ItemCard
               icon="car"
               tint={colors.infoBg}
-              color={colors.navyRaised}
+              color={colors.blue}
               title={v.plate}
               meta={[v.brand_model, v.model_year, v.type, pol ? `${pol.type} · ${pol.days_left} gün` : null].filter(Boolean).join(' · ') || 'Araç bilgisi eksik'}
               onEdit={pending ? undefined : () => setEdit(i)}
@@ -111,7 +111,7 @@ export default function AraclarimScreen() {
             />
             {p.dates ? (
               <Pressable accessibilityRole="button" accessibilityLabel={`${v.plate} muayene tarihi`} onPress={() => setInsp({ plate: v.plate, initial: { date: p.dates?.inspections.find((x) => norm(x.plate) === norm(v.plate))?.date ?? null } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 }}>
-                <Icon name="calendar" size={16} color={colors.navyRaised} />
+                <Icon name="calendar" size={16} color={colors.blue} />
                 <T size={12} color={inspection(v.plate, v.model_year).known ? colors.muted : colors.warnText} style={{ flex: 1 }}>
                   {inspection(v.plate, v.model_year).label}
                 </T>

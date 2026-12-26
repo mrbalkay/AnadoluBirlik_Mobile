@@ -97,7 +97,7 @@ export default function HomeScreen() {
             <Icon name="bell" size={22} color="#FFFFFF" strokeWidth={1.8} />
             {data.unread_notifications > 0 ? (
               <View style={styles.badge}>
-                <T weight="extrabold" size={11} color={colors.navy}>
+                <T weight="extrabold" size={11} color={colors.text}>
                   {data.unread_notifications > 9 ? '9+' : data.unread_notifications}
                 </T>
               </View>
@@ -242,8 +242,8 @@ export default function HomeScreen() {
           </T>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <Quick label="Ailem" icon="users" tint={colors.sand} color={colors.goldText} onPress={() => router.push('/profile/family')} />
-            <Quick label="Araçlarım" icon="car" tint={colors.infoBg} color={colors.navyRaised} onPress={() => router.push('/profile/vehicles')} />
-            <Quick label="Konutlarım" icon="home" tint="#EFE9F7" color="#5B3E8F" onPress={() => router.push('/profile/homes')} />
+            <Quick label="Araçlarım" icon="car" tint={colors.infoBg} color={colors.blue} onPress={() => router.push('/profile/vehicles')} />
+            <Quick label="Konutlarım" icon="home" tint={colors.tintPurple} color={colors.purple} onPress={() => router.push('/profile/homes')} />
           </View>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <Quick label="Bilgilerim" icon="user" tint={colors.okBg} color={colors.okText} onPress={() => router.push('/profile')} />
@@ -281,15 +281,15 @@ const styles = StyleSheet.create({
   },
   body: { paddingHorizontal: 16, marginTop: -64, gap: 16 },
   expiring: { backgroundColor: colors.warnBg, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  days: { width: 44, height: 44, borderRadius: 12, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  days: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   pill: { height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colors.navy, justifyContent: 'center' },
-  stat: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 16, gap: 10 },
-  quick: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: colors.sandBorder, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center', gap: 7 },
+  stat: { flex: 1, backgroundColor: colors.card, borderRadius: 18, padding: 16, gap: 10 },
+  quick: { flex: 1, backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.sandBorder, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center', gap: 7 },
   warnBtn: { flex: 1, height: 52, borderRadius: 16, borderWidth: 1.5, borderColor: colors.warnText, backgroundColor: colors.warnBg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  sosBtn: { flex: 1, height: 52, borderRadius: 16, backgroundColor: '#B3261E', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  sosBtn: { flex: 1, height: 52, borderRadius: 16, backgroundColor: colors.sos, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   renewal: { backgroundColor: colors.okBg, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  karne: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 14 },
-  upcoming: { backgroundColor: '#FFFFFF', borderRadius: 18, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4 },
+  karne: { backgroundColor: colors.card, borderRadius: 18, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  upcoming: { backgroundColor: colors.card, borderRadius: 18, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4 },
   primary: { flex: 1, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 68 },
   chip: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
 });

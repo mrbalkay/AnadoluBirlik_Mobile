@@ -86,7 +86,7 @@ export default function AcilDurumScreen() {
           {[...insurers.entries()].map(([name, phone], i) => (
             <Pressable key={name} accessibilityRole="button" onPress={() => void tel(phone)} style={[styles.row, i < insurers.size - 1 && styles.divider]}>
               <View style={styles.chip}>
-                <Icon name="car" size={20} color={colors.navyRaised} />
+                <Icon name="car" size={20} color={colors.blue} />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <T weight="extrabold" size={15}>
@@ -118,9 +118,9 @@ export default function AcilDurumScreen() {
 }
 
 const styles = StyleSheet.create({
-  big: { backgroundColor: '#B3261E', borderRadius: 20, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  big: { backgroundColor: colors.sos, borderRadius: 20, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 },
   grid: { flexDirection: 'row', gap: 10 },
-  line: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 16, paddingVertical: 14, alignItems: 'center', gap: 2 },
+  line: { flex: 1, backgroundColor: colors.card, borderRadius: 16, paddingVertical: 14, alignItems: 'center', gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
   chip: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.infoBg, alignItems: 'center', justifyContent: 'center' },

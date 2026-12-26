@@ -1,6 +1,8 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
+import * as Updates from 'expo-updates';
 import * as WebBrowser from 'expo-web-browser';
+import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,6 +12,7 @@ import { useAuth } from '../auth/AuthContext';
 import { Icon } from '../components/Icon';
 import { Button, Card, Row, T, Watermark } from '../components/ui';
 import { colors } from '../theme';
+import { getAppearancePref, setAppearancePref, type AppearancePref } from '../utils/appearance';
 import { useStatusBar } from '../utils/useStatusBar';
 import { formatDate } from '../utils/format';
 
@@ -20,6 +23,16 @@ export default function AccountScreen() {
   const insets = useSafeAreaInsets();
   const { customer, signOut, biometricAvailable, biometricEnabled, setBiometric } = useAuth();
   const settings = useSettings();
+  const [appearance, setAppearance] = useState<AppearancePref>(getAppearancePref());
+  const chooseAppearance = (k: AppearancePref) => {
+    if (k === appearance) return;
+    setAppearancePref(k);
+    setAppearance(k);
+    Alert.alert('Görünüm değişti', 'Yeni görünüm için uygulama yeniden başlatılsın mı?', [
+      { text: 'Sonra', style: 'cancel' },
+      { text: 'Yeniden başlat', onPress: () => void Updates.reloadAsync().catch(() => undefined) },
+    ]);
+  };
   const save = useSaveSettings();
 
   const confirmLogout = () =>
@@ -64,8 +77,8 @@ export default function AccountScreen() {
                 accessibilityLabelledBy="lbl-bio"
                 value={biometricEnabled}
                 onValueChange={(v) => void setBiometric(v)}
-                trackColor={{ true: colors.navy, false: '#D6D0C3' }}
-                ios_backgroundColor="#D6D0C3"
+                trackColor={{ true: colors.navy, false: colors.track }}
+                ios_backgroundColor={colors.track}
               />
             </View>
           ) : null}
@@ -77,8 +90,8 @@ export default function AccountScreen() {
               accessibilityLabelledBy="lbl-inst"
               value={settings.data?.installment_reminder ?? true}
               onValueChange={(v) => save.mutate({ installment_reminder: v })}
-              trackColor={{ true: colors.navy, false: '#D6D0C3' }}
-              ios_backgroundColor="#D6D0C3"
+              trackColor={{ true: colors.navy, false: colors.track }}
+              ios_backgroundColor={colors.track}
               disabled={!settings.data}
             />
           </View>
@@ -96,8 +109,8 @@ export default function AccountScreen() {
                 accessibilityLabelledBy="lbl-life"
                 value={settings.data.life_reminders}
                 onValueChange={(v) => save.mutate({ life_reminders: v })}
-                trackColor={{ true: colors.navy, false: '#D6D0C3' }}
-                ios_backgroundColor="#D6D0C3"
+                trackColor={{ true: colors.navy, false: colors.track }}
+                ios_backgroundColor={colors.track}
               />
             </View>
           ) : null}
@@ -115,8 +128,8 @@ export default function AccountScreen() {
                 accessibilityLabelledBy="lbl-weather"
                 value={settings.data.weather_alerts}
                 onValueChange={(v) => save.mutate({ weather_alerts: v })}
-                trackColor={{ true: colors.navy, false: '#D6D0C3' }}
-                ios_backgroundColor="#D6D0C3"
+                trackColor={{ true: colors.navy, false: colors.track }}
+                ios_backgroundColor={colors.track}
               />
             </View>
           ) : null}
@@ -130,6 +143,33 @@ export default function AccountScreen() {
             Hatırlatmalar
           </T>
         </Pressable>
+
+        <Card style={{ gap: 10 }}>
+          <T weight="bold" size={14}>
+            Görünüm
+          </T>
+          <View style={{ flexDirection: 'row', gap: 8 }} accessibilityRole="radiogroup">
+            {(['system', 'light', 'dark'] as const).map((k) => {
+              const on = appearance === k;
+              return (
+                <Pressable
+                  key={k}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: on }}
+                  onPress={() => chooseAppearance(k)}
+                  style={[styles.seg, on && styles.segOn]}
+                >
+                  <T weight="bold" size={13} color={on ? '#FFFFFF' : colors.text}>
+                    {k === 'system' ? 'Sistem' : k === 'light' ? 'Açık' : 'Koyu'}
+                  </T>
+                </Pressable>
+              );
+            })}
+          </View>
+          <T size={12} color={colors.muted}>
+            Değişiklik uygulama yeniden başlayınca uygulanır.
+          </T>
+        </Card>
 
         <Pressable accessibilityRole="button" onPress={() => router.push('/coverage')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
           <T weight="bold" size={13} color={colors.goldText}>
@@ -184,6 +224,8 @@ export default function AccountScreen() {
 }
 
 const styles = StyleSheet.create({
-  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  seg: { flex: 1, height: 40, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  segOn: { backgroundColor: colors.navy, borderColor: colors.navy },
+  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
 });

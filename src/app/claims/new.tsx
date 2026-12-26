@@ -54,8 +54,8 @@ const maskTime = (v: string) => {
 function Choice({ label, icon, on, onPress }: { label: string; icon?: IconName; on: boolean; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={onPress} style={[styles.choice, on && styles.choiceOn]}>
-      {icon ? <Icon name={icon} size={18} color={on ? colors.gold : colors.navy} /> : null}
-      <T weight="bold" size={14} color={on ? '#FFFFFF' : colors.navy}>
+      {icon ? <Icon name={icon} size={18} color={on ? colors.gold : colors.text} /> : null}
+      <T weight="bold" size={14} color={on ? '#FFFFFF' : colors.text}>
         {label}
       </T>
     </Pressable>
@@ -191,7 +191,7 @@ export default function HasarBildirScreen() {
             eligible.map((p) => (
               <Pressable key={p.id} accessibilityRole="radio" accessibilityState={{ selected: p.id === policyId }} onPress={() => setPolicyId(p.id)} style={[styles.policy, p.id === policyId && styles.policyOn]}>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <T weight="extrabold" size={15} color={p.id === policyId ? '#FFFFFF' : colors.navy}>
+                  <T weight="extrabold" size={15} color={p.id === policyId ? '#FFFFFF' : colors.text}>
                     {p.type} · {p.company}
                   </T>
                   <T size={12} color={p.id === policyId ? colors.onNavyMuted : colors.muted}>
@@ -216,7 +216,7 @@ export default function HasarBildirScreen() {
             <T weight="bold" size={15} style={{ flex: 1 }}>
               Yaralı var mı?
             </T>
-            <Switch value={injured} onValueChange={setInjured} trackColor={{ true: colors.warnBar, false: '#D7D2C6' }} thumbColor="#FFFFFF" accessibilityLabel="Yaralı var mı" />
+            <Switch value={injured} onValueChange={setInjured} trackColor={{ true: colors.warnBar, false: colors.track }} thumbColor="#FFFFFF" accessibilityLabel="Yaralı var mı" />
           </View>
         </View>
       ) : null}
@@ -226,16 +226,16 @@ export default function HasarBildirScreen() {
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ flex: 1, gap: 6 }}>
               <Label>Tarih</Label>
-              <TextInput accessibilityLabel="Olay tarihi" value={date} onChangeText={(t) => setDate(maskDate(t))} keyboardType="number-pad" maxLength={10} placeholder="GG.AA.YYYY" placeholderTextColor="#8E9BB0" style={styles.input} />
+              <TextInput accessibilityLabel="Olay tarihi" value={date} onChangeText={(t) => setDate(maskDate(t))} keyboardType="number-pad" maxLength={10} placeholder="GG.AA.YYYY" placeholderTextColor={colors.placeholder} style={styles.input} />
             </View>
             <View style={{ width: 110, gap: 6 }}>
               <Label>Saat</Label>
-              <TextInput accessibilityLabel="Olay saati" value={time} onChangeText={(t) => setTime(maskTime(t))} keyboardType="number-pad" maxLength={5} placeholder="SS:DD" placeholderTextColor="#8E9BB0" style={styles.input} />
+              <TextInput accessibilityLabel="Olay saati" value={time} onChangeText={(t) => setTime(maskTime(t))} keyboardType="number-pad" maxLength={5} placeholder="SS:DD" placeholderTextColor={colors.placeholder} style={styles.input} />
             </View>
           </View>
           <View style={{ gap: 6 }}>
             <Label>Olay yeri</Label>
-            <TextInput accessibilityLabel="Olay yeri" value={place} onChangeText={setPlace} placeholder="Mahalle, cadde, il / ilçe" placeholderTextColor="#8E9BB0" style={[styles.input, { height: 76, paddingTop: 12, textAlignVertical: 'top' }]} multiline />
+            <TextInput accessibilityLabel="Olay yeri" value={place} onChangeText={setPlace} placeholder="Mahalle, cadde, il / ilçe" placeholderTextColor={colors.placeholder} style={[styles.input, { height: 76, paddingTop: 12, textAlignVertical: 'top' }]} multiline />
           </View>
           {locationAvailable() ? (
             <Button label={spot ? 'Konum eklendi · yenile' : 'Konumumu ekle'} icon="mapPin" variant="sand" height={46} loading={locating} onPress={() => void locate()} />
@@ -253,7 +253,7 @@ export default function HasarBildirScreen() {
               onChangeText={setDescription}
               multiline
               placeholder="Olayı kısaca anlatın: nasıl oldu, araçta / evde neresi hasar gördü?"
-              placeholderTextColor="#8E9BB0"
+              placeholderTextColor={colors.placeholder}
               style={[styles.input, { height: 130, paddingTop: 12, textAlignVertical: 'top' }]}
             />
           </View>
@@ -263,12 +263,12 @@ export default function HasarBildirScreen() {
                 <T weight="bold" size={15} style={{ flex: 1 }}>
                   Karşı taraf var mı?
                 </T>
-                <Switch value={otherParty} onValueChange={setOtherParty} trackColor={{ true: colors.navy, false: '#D7D2C6' }} thumbColor="#FFFFFF" accessibilityLabel="Karşı taraf var mı" />
+                <Switch value={otherParty} onValueChange={setOtherParty} trackColor={{ true: colors.navy, false: colors.track }} thumbColor="#FFFFFF" accessibilityLabel="Karşı taraf var mı" />
               </View>
               {otherParty ? (
                 <View style={{ gap: 6 }}>
                   <Label>Karşı aracın plakası</Label>
-                  <TextInput accessibilityLabel="Karşı aracın plakası" value={otherPlate} onChangeText={setOtherPlate} autoCapitalize="characters" placeholder="34 ABC 123" placeholderTextColor="#8E9BB0" style={styles.input} maxLength={12} />
+                  <TextInput accessibilityLabel="Karşı aracın plakası" value={otherPlate} onChangeText={setOtherPlate} autoCapitalize="characters" placeholder="34 ABC 123" placeholderTextColor={colors.placeholder} style={styles.input} maxLength={12} />
                 </View>
               ) : null}
               <Label>Tutanak</Label>
@@ -325,13 +325,13 @@ const styles = StyleSheet.create({
   progress: { flexDirection: 'row', gap: 6 },
   bar: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.sandBorder },
   barOn: { backgroundColor: colors.navy },
-  emergency: { backgroundColor: '#B3261E', borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  policy: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: colors.sandBorder },
+  emergency: { backgroundColor: colors.sos, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  policy: { backgroundColor: colors.card, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: colors.sandBorder },
   policyOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  choice: { minHeight: 46, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: '#E0DACD', backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', gap: 8 },
+  choice: { minHeight: 46, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center', gap: 8 },
   choiceOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  switchRow: { backgroundColor: '#FFFFFF', borderRadius: 16, paddingHorizontal: 14, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  input: { minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: '#E0DACD', backgroundColor: '#FFFFFF', paddingHorizontal: 14, fontFamily: fonts.medium, fontSize: 16, color: colors.navy },
-  file: { backgroundColor: '#FFFFFF', borderRadius: 14, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  switchRow: { backgroundColor: colors.card, borderRadius: 16, paddingHorizontal: 14, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  input: { minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 14, fontFamily: fonts.medium, fontSize: 16, color: colors.text },
+  file: { backgroundColor: colors.card, borderRadius: 14, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

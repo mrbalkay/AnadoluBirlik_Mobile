@@ -139,9 +139,9 @@ export default function YenilemeScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFFFFF', borderRadius: 20, padding: 16, gap: 12 },
+  card: { backgroundColor: colors.card, borderRadius: 20, padding: 16, gap: 12 },
   offer: { borderRadius: 16, borderWidth: 1.5, borderColor: colors.sandBorder, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  offerOn: { borderColor: colors.navy, backgroundColor: '#F6F8FB' },
+  offerOn: { borderColor: colors.navy, backgroundColor: colors.selectedBg },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.sandBorder, alignItems: 'center', justifyContent: 'center' },
   radioOn: { borderColor: colors.navy },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.navy },

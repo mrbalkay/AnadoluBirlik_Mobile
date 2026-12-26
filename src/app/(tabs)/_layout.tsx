@@ -28,7 +28,7 @@ function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
         if (!meta) return null;
         const focused = state.index === i;
         const center = route.name === 'quote';
-        const color = focused ? colors.navy : colors.muted;
+        const color = focused ? colors.text : colors.muted;
         const onPress = () => {
           const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
           if (!focused && !e.defaultPrevented) navigateToTab(route.key);
@@ -77,7 +77,7 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
     borderTopWidth: 1,
     borderTopColor: colors.sandBorder,
     paddingTop: 8,

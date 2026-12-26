@@ -80,7 +80,7 @@ export function SurveyPrompt({ enabled }: { enabled: boolean }) {
               value={comment}
               onChangeText={setComment}
               placeholder={score && score <= 3 ? 'Neyi daha iyi yapabilirdik?' : 'Eklemek istediğiniz bir şey var mı? (isteğe bağlı)'}
-              placeholderTextColor="#8E9BB0"
+              placeholderTextColor={colors.placeholder}
               multiline
               style={styles.input}
             />
@@ -101,5 +101,5 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(11,31,58,0.45)' },
   sheet: { backgroundColor: colors.ivory, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, gap: 14 },
   stars: { flexDirection: 'row', justifyContent: 'center', gap: 10, paddingVertical: 4 },
-  input: { minHeight: 80, borderRadius: 14, borderWidth: 1, borderColor: '#E0DACD', backgroundColor: '#FFFFFF', padding: 12, textAlignVertical: 'top', fontFamily: fonts.medium, fontSize: 15, color: colors.navy },
+  input: { minHeight: 80, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, padding: 12, textAlignVertical: 'top', fontFamily: fonts.medium, fontSize: 15, color: colors.text },
 });

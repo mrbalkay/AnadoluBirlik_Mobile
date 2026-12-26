@@ -39,7 +39,7 @@ function Option({ icon, label, onPress, disabled }: { icon: IconName; label: str
   return (
     <Pressable accessibilityRole="button" onPress={onPress} disabled={disabled} style={({ pressed }) => [styles.option, pressed && { opacity: 0.8 }]}>
       <View style={styles.optIcon}>
-        <Icon name={icon} size={22} color={colors.navy} />
+        <Icon name={icon} size={22} color={colors.text} />
       </View>
       <T weight="bold" size={15}>
         {label}
@@ -93,7 +93,7 @@ export function DocumentSheet({ visible, initialType = 'ruhsat', onClose, onPick
                 onPress={() => setType(d.id)}
                 style={[styles.type, on && styles.typeOn]}
               >
-                <T weight="bold" size={13} color={on ? '#FFFFFF' : colors.navy}>
+                <T weight="bold" size={13} color={on ? '#FFFFFF' : colors.text}>
                   {d.label}
                 </T>
               </Pressable>
@@ -103,7 +103,7 @@ export function DocumentSheet({ visible, initialType = 'ruhsat', onClose, onPick
         </>
         )}
         {busy ? (
-          <ActivityIndicator color={colors.navy} style={{ marginVertical: 24 }} />
+          <ActivityIndicator color={colors.text} style={{ marginVertical: 24 }} />
         ) : (
           <View style={{ gap: 8 }}>
             <Option disabled={busy} icon="camera" label="Fotoğraf çek" onPress={() => void run(() => fromCamera(type))} />
@@ -122,10 +122,10 @@ export function DocumentSheet({ visible, initialType = 'ruhsat', onClose, onPick
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(11,31,58,0.45)' },
   sheet: { backgroundColor: colors.ivory, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, gap: 12 },
-  grip: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: '#D6CFBF', marginBottom: 4 },
+  grip: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colors.border, marginBottom: 4 },
   types: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  type: { height: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1, borderColor: '#E0DACD', backgroundColor: '#FFFFFF', justifyContent: 'center' },
+  type: { height: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, justifyContent: 'center' },
   typeOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  option: { height: 56, borderRadius: 16, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14 },
+  option: { height: 56, borderRadius: 16, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14 },
   optIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
 });

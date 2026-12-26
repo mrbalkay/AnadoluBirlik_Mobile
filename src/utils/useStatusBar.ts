@@ -7,10 +7,13 @@ import { useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback } from 'react';
 
+import { isDark } from '../theme';
+
 export function useStatusBar(style: 'light' | 'dark') {
   useFocusEffect(
     useCallback(() => {
-      setStatusBarStyle(style, true);
+      // Koyu temada zemin her yerde koyu: saat ve pil hep açık renk
+      setStatusBarStyle(isDark ? 'light' : style, true);
     }, [style]),
   );
 }

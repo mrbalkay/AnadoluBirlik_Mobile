@@ -40,7 +40,7 @@ const btnColors: Record<BtnVariant, { bg: string; fg: string; border?: string }>
   navy: { bg: colors.navy, fg: '#FFFFFF' },
   gold: { bg: colors.gold, fg: colors.navy },
   ghost: { bg: 'transparent', fg: '#FFFFFF', border: 'rgba(255,255,255,0.2)' },
-  sand: { bg: colors.sand, fg: colors.navy },
+  sand: { bg: colors.sand, fg: colors.text },
   outlineWarn: { bg: 'transparent', fg: colors.warnText, border: colors.warnText },
   whatsapp: { bg: colors.whatsapp, fg: '#FFFFFF' },
 };
@@ -112,7 +112,7 @@ const tones: Record<Tone, { bg: string; fg: string }> = {
   warn: { bg: colors.warnBg, fg: colors.warnText },
   ok: { bg: colors.okBg, fg: colors.okText },
   neutral: { bg: colors.divider, fg: colors.muted },
-  info: { bg: colors.infoBg, fg: colors.navy },
+  info: { bg: colors.infoBg, fg: colors.text },
 };
 
 export function Badge({ label, tone = 'neutral' }: { label: string; tone?: Tone }) {
@@ -142,7 +142,7 @@ export function Row({ label, value, last }: { label: string; value: string; last
 export function Loading() {
   return (
     <View style={styles.center}>
-      <ActivityIndicator color={colors.navy} />
+      <ActivityIndicator color={colors.text} />
     </View>
   );
 }
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
   empty: {
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: '#D6CFBF',
+    borderColor: colors.border,
     borderRadius: radius.lg,
     alignItems: 'center',
     justifyContent: 'center',

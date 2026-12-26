@@ -186,7 +186,7 @@ export default function QuoteScreen() {
                       onPress={() => pick(p.code)}
                       style={[styles.type, on && styles.typeOn, !p.enabled && { opacity: 0.45 }]}
                     >
-                      <T weight="extrabold" size={14} color={on ? '#FFFFFF' : colors.navy} numberOfLines={1}>
+                      <T weight="extrabold" size={14} color={on ? '#FFFFFF' : colors.text} numberOfLines={1}>
                         {p.label}
                       </T>
                       <T weight="semibold" size={11} color={on ? colors.gold : colors.muted} numberOfLines={2} style={{ lineHeight: 15 }}>
@@ -243,7 +243,7 @@ export default function QuoteScreen() {
                           value={extra.birth_date ?? ''}
                           onChangeText={(v) => setExtra((x) => ({ ...x, birth_date: v }))}
                           placeholder="GG.AA.YYYY"
-                          placeholderTextColor="#8E9BB0"
+                          placeholderTextColor={colors.placeholder}
                           keyboardType="numbers-and-punctuation"
                           maxLength={10}
                           style={styles.input}
@@ -258,7 +258,7 @@ export default function QuoteScreen() {
                           value={extra.tc ?? ''}
                           onChangeText={(v) => setExtra((x) => ({ ...x, tc: v.replace(/\D/g, '') }))}
                           placeholder="11 hane"
-                          placeholderTextColor="#8E9BB0"
+                          placeholderTextColor={colors.placeholder}
                           keyboardType="number-pad"
                           maxLength={11}
                           style={styles.input}
@@ -279,7 +279,7 @@ export default function QuoteScreen() {
                                 onPress={() => setExtra((x) => ({ ...x, gender: g }))}
                                 style={[styles.chip, on && styles.typeOn]}
                               >
-                                <T weight="bold" size={13} color={on ? '#FFFFFF' : colors.navy}>{GENDER[g]}</T>
+                                <T weight="bold" size={13} color={on ? '#FFFFFF' : colors.text}>{GENDER[g]}</T>
                               </Pressable>
                             );
                           })}
@@ -392,7 +392,7 @@ export default function QuoteScreen() {
                     value={note}
                     onChangeText={setNote}
                     placeholder="Notunuz (isteğe bağlı)"
-                    placeholderTextColor="#8E9BB0"
+                    placeholderTextColor={colors.placeholder}
                     multiline
                     maxLength={500}
                     style={[styles.input, { height: 72, paddingTop: 12, textAlignVertical: 'top' }]}
@@ -472,19 +472,19 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     justifyContent: 'center',
     gap: 3,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.sandBorder,
   },
   typeOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  attached: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#F8F6F1', borderRadius: 12, paddingHorizontal: 12, height: 44 },
+  attached: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.sand, borderRadius: 12, paddingHorizontal: 12, height: 44 },
   chip: {
     flex: 1,
     height: 44,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.sandBorder,
   },
@@ -492,15 +492,15 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E0DACD',
-    backgroundColor: '#F8F6F1',
+    borderColor: colors.border,
+    backgroundColor: colors.sand,
     paddingHorizontal: 14,
     fontFamily: fonts.medium,
     fontSize: 15,
-    color: colors.navy,
+    color: colors.text,
   },
   offer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
     borderRadius: 16,
     paddingVertical: 12,
     paddingHorizontal: 14,

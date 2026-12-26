@@ -138,7 +138,7 @@ export default function PolicyDetailScreen() {
             iconColor={colors.goldText}
             variant="sand"
             height={52}
-            style={{ flex: 1, backgroundColor: '#FFFFFF' }}
+            style={{ flex: 1, backgroundColor: colors.card }}
             onPress={openPdf}
             loading={downloading}
             disabled={!doc}
@@ -278,5 +278,5 @@ const styles = StyleSheet.create({
   dateBox: { flex: 1, borderRadius: 14, padding: 12, gap: 4 },
   svc: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 10 },
   svcDivider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
-  svcIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: '#F4EDDF', alignItems: 'center', justifyContent: 'center' },
+  svcIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.tintGold, alignItems: 'center', justifyContent: 'center' },
 });

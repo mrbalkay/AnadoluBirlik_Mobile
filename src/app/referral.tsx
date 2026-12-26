@@ -60,5 +60,5 @@ export default function DavetScreen() {
 const styles = StyleSheet.create({
   hero: { backgroundColor: colors.navy, borderRadius: 22, padding: 20, alignItems: 'center', gap: 12 },
   chip: { width: 60, height: 60, borderRadius: 30, backgroundColor: 'rgba(200,161,90,0.18)', alignItems: 'center', justifyContent: 'center' },
-  stat: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 16, gap: 4 },
+  stat: { flex: 1, backgroundColor: colors.card, borderRadius: 18, padding: 16, gap: 4 },
 });

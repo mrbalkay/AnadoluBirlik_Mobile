@@ -135,7 +135,7 @@ export default function HasarDetayScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFFFFF', borderRadius: 20, padding: 16, gap: 16 },
+  card: { backgroundColor: colors.card, borderRadius: 20, padding: 16, gap: 16 },
   doc: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, minHeight: 48 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
   event: { flexDirection: 'row', gap: 12, paddingVertical: 12 },

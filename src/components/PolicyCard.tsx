@@ -6,7 +6,7 @@ import { colors } from '../theme';
 import { elapsedPercent, formatDate } from '../utils/format';
 import { Badge, PressableCard, T, type Tone } from './ui';
 
-const tint: Record<string, string> = { KSK: '#FFF4E5', TRF: '#FFF4E5', TSS: '#E9F2EC', KNT: '#EAF0F8', DSK: '#EFEBE2' };
+const tint: Record<string, string> = { KSK: colors.warnBg, TRF: colors.warnBg, TSS: colors.okBg, KNT: colors.infoBg, DSK: colors.divider };
 
 export function policyBadge(p: PolicySummary): { label: string; tone: Tone } {
   switch (p.status) {
@@ -24,7 +24,7 @@ export function policyBadge(p: PolicySummary): { label: string; tone: Tone } {
 export function PolicyCard({ p }: { p: PolicySummary }) {
   const b = policyBadge(p);
   const pct = p.status === 'past' || p.status === 'cancelled' ? 100 : elapsedPercent(p.start_date, p.end_date);
-  const bar = p.status === 'expiring' ? colors.warnBar : p.status === 'active' ? colors.navy : '#B9B3A6';
+  const bar = p.status === 'expiring' ? colors.warnBar : p.status === 'active' ? colors.navy : colors.track;
   return (
     <PressableCard
       accessibilityRole="button"

@@ -50,11 +50,11 @@ export default function PoliciesScreen() {
                 borderRadius: 19,
                 justifyContent: 'center',
                 borderWidth: 1,
-                borderColor: on ? colors.navy : '#E0DACD',
-                backgroundColor: on ? colors.navy : '#FFFFFF',
+                borderColor: on ? colors.navy : colors.border,
+                backgroundColor: on ? colors.navy : colors.card,
               }}
             >
-              <T weight="bold" size={13} color={on ? '#FFFFFF' : colors.navy}>
+              <T weight="bold" size={13} color={on ? '#FFFFFF' : colors.text}>
                 {f.label}
               </T>
             </Pressable>

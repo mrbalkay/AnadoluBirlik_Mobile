@@ -78,7 +78,7 @@ export function UpdateBar() {
           disabled={restarting}
           style={({ pressed }) => [styles.btn, (pressed || restarting) && { opacity: 0.8 }]}
         >
-          <T weight="extrabold" size={13} color={colors.navy}>
+          <T weight="extrabold" size={13} color={colors.text}>
             {restarting ? 'Açılıyor…' : 'Yeniden Başlat'}
           </T>
         </Pressable>

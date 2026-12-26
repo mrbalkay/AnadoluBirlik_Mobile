@@ -32,7 +32,7 @@ export default function HatirlatmalarScreen() {
     <ProfileScreen title="Hatırlatmalar" sub="Poliçe, taksit, muayene, MTV ve belge tarihlerinizi sizin yerinize takip ediyoruz." refreshing={isRefetching} onRefresh={() => void refetch()}>
       {missingDocs ? (
         <Pressable accessibilityRole="button" onPress={() => router.push('/profile')} style={styles.cta}>
-          <Icon name="idcard" size={22} color={colors.navy} />
+          <Icon name="idcard" size={22} color={colors.text} />
           <View style={{ flex: 1, gap: 2 }}>
             <T weight="extrabold" size={14}>
               Ehliyet ve pasaport tarihinizi ekleyin

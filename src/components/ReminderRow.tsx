@@ -10,12 +10,12 @@ import { T } from './ui';
 
 export const REMINDER_LOOK: Record<ReminderKind, { icon: IconName; bg: string; fg: string }> = {
   policy_expiry: { icon: 'doc', bg: colors.warnBg, fg: colors.warnText },
-  installment: { icon: 'card', bg: '#F4EDDF', fg: colors.goldText },
-  inspection: { icon: 'car', bg: colors.infoBg, fg: colors.navyRaised },
+  installment: { icon: 'card', bg: colors.tintGold, fg: colors.goldText },
+  inspection: { icon: 'car', bg: colors.infoBg, fg: colors.blue },
   mtv: { icon: 'receipt', bg: colors.okBg, fg: colors.okText },
-  license: { icon: 'idcard', bg: '#EFE9F7', fg: '#5B3E8F' },
-  passport: { icon: 'passport', bg: '#EFE9F7', fg: '#5B3E8F' },
-  winter_tire: { icon: 'tire', bg: '#E6F0FA', fg: '#1D5A8E' },
+  license: { icon: 'idcard', bg: colors.tintPurple, fg: colors.purple },
+  passport: { icon: 'passport', bg: colors.tintPurple, fg: colors.purple },
+  winter_tire: { icon: 'tire', bg: colors.tintBlue, fg: colors.blue },
 };
 
 export function dueLabel(days: number) {
@@ -69,7 +69,7 @@ export function ReminderRow({ r, compact }: { r: Reminder; compact?: boolean }) 
         </T>
       </View>
       <View style={{ alignItems: 'flex-end', gap: 2 }}>
-        <T weight="extrabold" size={13} color={urgent ? colors.warnText : colors.navy}>
+        <T weight="extrabold" size={13} color={urgent ? colors.warnText : colors.text}>
           {dueLabel(r.days_left)}
         </T>
         <T size={11} color={colors.muted}>
@@ -81,7 +81,7 @@ export function ReminderRow({ r, compact }: { r: Reminder; compact?: boolean }) 
 }
 
 const styles = StyleSheet.create({
-  row: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  row: { backgroundColor: colors.card, borderRadius: 16, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
   rowCompact: { borderRadius: 0, paddingHorizontal: 0, paddingVertical: 10, backgroundColor: 'transparent' },
   chip: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
 });

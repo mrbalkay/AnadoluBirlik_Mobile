@@ -16,8 +16,8 @@ import { colors } from '../theme';
 
 const LOOK: Record<CoverageItem['status'], { icon: IconName; bg: string; fg: string; label: string }> = {
   missing: { icon: 'warning', bg: colors.warnBg, fg: colors.warnText, label: 'Eksik' },
-  expiring: { icon: 'clock', bg: '#F4EDDF', fg: colors.goldText, label: 'Yenileme' },
-  suggested: { icon: 'plusCircle', bg: colors.infoBg, fg: colors.navyRaised, label: 'Önerilir' },
+  expiring: { icon: 'clock', bg: colors.tintGold, fg: colors.goldText, label: 'Yenileme' },
+  suggested: { icon: 'plusCircle', bg: colors.infoBg, fg: colors.blue, label: 'Önerilir' },
   ok: { icon: 'check', bg: colors.okBg, fg: colors.okText, label: 'Tamam' },
 };
 
@@ -118,8 +118,8 @@ export default function KarneScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { backgroundColor: '#FFFFFF', borderRadius: 20, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 16 },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 14, gap: 12 },
+  hero: { backgroundColor: colors.card, borderRadius: 20, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 16 },
+  card: { backgroundColor: colors.card, borderRadius: 18, padding: 14, gap: 12 },
   chip: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   tag: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
 });

@@ -41,10 +41,10 @@ export function ClaimSteps({ status }: { status: string }) {
           <View key={s.id} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', width: '100%' }}>
               <View style={{ flex: 1, height: 3, backgroundColor: i === 0 ? 'transparent' : done ? colors.navy : colors.divider }} />
-              <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: done ? colors.navy : '#FFFFFF', borderWidth: 2, borderColor: done ? colors.navy : colors.sandBorder }} />
+              <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: done ? colors.navy : colors.card, borderWidth: 2, borderColor: done ? colors.navy : colors.sandBorder }} />
               <View style={{ flex: 1, height: 3, backgroundColor: i === STEPS.length - 1 ? 'transparent' : i < at ? colors.navy : colors.divider }} />
             </View>
-            <T weight={i === at ? 'extrabold' : 'semibold'} size={11} color={done ? colors.navy : colors.muted}>
+            <T weight={i === at ? 'extrabold' : 'semibold'} size={11} color={done ? colors.text : colors.muted}>
               {s.label}
             </T>
           </View>
