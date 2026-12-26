@@ -91,6 +91,9 @@ export function openTarget(screen: TargetScreen | undefined, id?: number | null)
     case 'quote':
       router.push('/quote');
       break;
+    case 'reminders':
+      router.push('/reminders');
+      break;
     default:
       router.push('/notifications');
   }

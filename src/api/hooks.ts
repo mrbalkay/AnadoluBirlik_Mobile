@@ -12,6 +12,7 @@ import type {
   PolicyDetail,
   PolicySummary,
   Profile,
+  Reminder,
   ProfileContact,
   ConsentChannel,
   RequestSection,
@@ -35,6 +36,7 @@ export const keys = {
   settings: ['settings'] as const,
   documents: ['documents'] as const,
   profile: ['profile'] as const,
+  reminders: ['reminders'] as const,
 };
 
 export const useHome = () => useQuery({ queryKey: keys.home, queryFn: () => api<Home>('GET', 'home') });
@@ -204,3 +206,20 @@ export const useCancelRequest = () =>
     const r = await api<Profile | null>('DELETE', `profile/requests/${id}`);
     return r ?? api<Profile>('GET', 'profile');
   });
+
+// ── Hatırlatmalar ─────────────────────────────────────────────────────────
+export const useReminders = () => useQuery({ queryKey: keys.reminders, queryFn: () => api<Reminder[]>('GET', 'reminders') });
+
+/** Ehliyet / pasaport / muayene tarihleri — anında kaydedilir, hatırlatmalar yenilenir */
+export function useSaveDates() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (d: { license_expiry?: string | null; passport_expiry?: string | null; inspections?: Record<string, string | null> }) =>
+      api<Profile | { profile: Profile }>('PUT', 'profile/dates', d).then(unwrap),
+    onSuccess: (p) => {
+      qc.setQueryData(keys.profile, p);
+      qc.invalidateQueries({ queryKey: keys.reminders });
+    },
+  });
+}
+

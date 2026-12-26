@@ -48,9 +48,11 @@ export default function AccountScreen() {
             <Row label="Doğum tarihi" value={formatDate(customer.birth_date)} last />
           </Card>
         ) : null}
-        <T size={12} color={colors.muted} style={{ paddingHorizontal: 4, lineHeight: 18 }}>
-          Bilgilerinizde değişiklik için temsilcinize mesaj gönderebilirsiniz.
-        </T>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/profile')} style={{ paddingVertical: 4, paddingHorizontal: 4 }}>
+          <T weight="bold" size={13} color={colors.goldText}>
+            Bilgilerimi düzenle
+          </T>
+        </Pressable>
 
         <Card style={{ gap: 14 }}>
           {biometricAvailable ? (
@@ -80,10 +82,54 @@ export default function AccountScreen() {
               disabled={!settings.data}
             />
           </View>
+          {settings.data?.life_reminders !== undefined ? (
+            <View style={styles.toggle}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <T weight="bold" size={14} nativeID="lbl-life">
+                  Hatırlatmalar
+                </T>
+                <T size={12} color={colors.muted}>
+                  Muayene, MTV, ehliyet ve pasaport tarihleri
+                </T>
+              </View>
+              <Switch
+                accessibilityLabelledBy="lbl-life"
+                value={settings.data.life_reminders}
+                onValueChange={(v) => save.mutate({ life_reminders: v })}
+                trackColor={{ true: colors.navy, false: '#D6D0C3' }}
+                ios_backgroundColor="#D6D0C3"
+              />
+            </View>
+          ) : null}
+          {settings.data?.weather_alerts !== undefined ? (
+            <View style={styles.toggle}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <T weight="bold" size={14} nativeID="lbl-weather">
+                  Hava ve afet uyarıları
+                </T>
+                <T size={12} color={colors.muted}>
+                  Dolu, sel, fırtına ve kar uyarıları
+                </T>
+              </View>
+              <Switch
+                accessibilityLabelledBy="lbl-weather"
+                value={settings.data.weather_alerts}
+                onValueChange={(v) => save.mutate({ weather_alerts: v })}
+                trackColor={{ true: colors.navy, false: '#D6D0C3' }}
+                ios_backgroundColor="#D6D0C3"
+              />
+            </View>
+          ) : null}
           <T size={12} color={colors.muted} style={{ lineHeight: 18 }}>
             Poliçe bitişinden {settings.data?.policy_reminder_days ?? 15} gün önce her zaman bildirim alırsınız.
           </T>
         </Card>
+
+        <Pressable accessibilityRole="button" onPress={() => router.push('/reminders')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
+          <T weight="bold" size={13} color={colors.goldText}>
+            Hatırlatmalar
+          </T>
+        </Pressable>
 
         <Pressable accessibilityRole="button" onPress={() => router.push('/documents')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
           <T weight="bold" size={13} color={colors.goldText}>

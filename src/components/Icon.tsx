@@ -8,7 +8,7 @@ const hidden = Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibility
 export type IconName =
   | 'home' | 'doc' | 'plus' | 'card' | 'headset' | 'bell' | 'phone' | 'whatsapp' | 'mail'
   | 'chevronRight' | 'chevronLeft' | 'search' | 'warning' | 'folder' | 'download' | 'refresh'
-  | 'share' | 'check' | 'clock' | 'calendar' | 'send' | 'clip' | 'faceid' | 'logout' | 'plusCircle' | 'docCheck' | 'camera' | 'image' | 'upload' | 'trash' | 'pin' | 'hospital' | 'wrench' | 'users' | 'car' | 'user' | 'shield' | 'pencil' | 'heart';
+  | 'share' | 'check' | 'clock' | 'calendar' | 'send' | 'clip' | 'faceid' | 'logout' | 'plusCircle' | 'docCheck' | 'camera' | 'image' | 'upload' | 'trash' | 'pin' | 'hospital' | 'wrench' | 'users' | 'car' | 'user' | 'shield' | 'pencil' | 'heart' | 'cloud' | 'tire' | 'receipt' | 'passport' | 'idcard';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number };
 
@@ -97,6 +97,16 @@ function render(name: IconName, p: Record<string, unknown>) {
       return <Path {...p} d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4" />;
     case 'heart':
       return <Path {...p} d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z" />;
+    case 'cloud':
+      return (<><Path {...p} d="M17.5 18a4.5 4.5 0 00.4-9A6 6 0 006.3 10.2 4 4 0 007 18z" /><Path {...p} d="M9 21l1-2M13 21l1-2" /></>);
+    case 'tire':
+      return (<><Circle {...p} cx="12" cy="12" r="9" /><Circle {...p} cx="12" cy="12" r="3.5" /><Path {...p} d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21" /></>);
+    case 'receipt':
+      return <Path {...p} d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4" />;
+    case 'passport':
+      return (<><Rect {...p} x="5" y="2" width="14" height="20" rx="2" /><Circle {...p} cx="12" cy="10" r="3" /><Path {...p} d="M9 17h6" /></>);
+    case 'idcard':
+      return (<><Rect {...p} x="2" y="5" width="20" height="14" rx="2" /><Circle {...p} cx="8" cy="12" r="2.5" /><Path {...p} d="M13 10h5M13 14h4" /></>);
     case 'pencil':
       return <Path {...p} d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" />;
     case 'logout':

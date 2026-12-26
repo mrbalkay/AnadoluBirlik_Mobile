@@ -4,7 +4,7 @@
  * Demo hesabında bekleyen talep 0 sn sonra kendiliğinden onaylanmaz; ekran
  * "Onay bekliyor" durumunu göstermelidir.
  */
-import type { ConsentChannel, PendingRequest, Profile, ProfileContact, RequestSection } from './types';
+import type { ConsentChannel, PendingRequest, Profile, ProfileContact, ProfileDates, RequestSection } from './types';
 
 const SECTIONS: RequestSection[] = ['identity', 'spouse', 'children', 'pets', 'vehicles', 'homes'];
 const CONTACT_KEYS: (keyof ProfileContact)[] = ['phone', 'email', 'address', 'city', 'district', 'occupation'];
@@ -28,8 +28,17 @@ function initial(): Profile {
       channels: { sms: true, whatsapp: true, email: false, call: false },
     },
     pending: {},
+    dates: { license_expiry: null, passport_expiry: null, inspections: [] },
   };
 }
+
+/** Hatırlatmaların hesabı için güncel profil (demo.ts okur) */
+export function demoProfileState(): Profile {
+  return profile;
+}
+
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const normPlate = (p: string) => p.replace(/\s/g, '').toLocaleUpperCase('tr-TR');
 
 let profile = initial();
 let seq = 100;
@@ -75,6 +84,31 @@ export function demoProfile(method: string, path: string, b: Record<string, unkn
     const req: PendingRequest = { id: ++seq, created_at: new Date().toISOString(), data: b.data ?? null };
     profile = { ...profile, pending: { ...profile.pending, [section]: req } };
     return { request_id: req.id, profile: clone(profile) };
+  }
+
+  if (path === 'profile/dates' && method === 'PUT') {
+    const d: ProfileDates = { ...(profile.dates ?? { license_expiry: null, passport_expiry: null, inspections: [] }) };
+    for (const k of ['license_expiry', 'passport_expiry'] as const) {
+      if (k in b) {
+        const v = b[k] as string | null;
+        if (v !== null && !ISO.test(String(v))) fail('Geçerli bir tarih girin.');
+        d[k] = v;
+      }
+    }
+    if (b.inspections && typeof b.inspections === 'object') {
+      const list = [...d.inspections];
+      for (const [plate, date] of Object.entries(b.inspections as Record<string, string | null>)) {
+        const v = profile.vehicles.find((x) => normPlate(x.plate) === normPlate(plate));
+        if (!v) fail('Bu plaka araçlarınızda yok.');
+        if (date !== null && !ISO.test(String(date))) fail('Geçerli bir tarih girin.');
+        const i = list.findIndex((x) => normPlate(x.plate) === normPlate(plate));
+        if (i >= 0) list.splice(i, 1);
+        if (date) list.push({ plate: v.plate, date });
+      }
+      d.inspections = list;
+    }
+    profile = { ...profile, dates: d };
+    return clone(profile);
   }
 
   const m = /^profile\/requests\/(\d+)$/.exec(path);

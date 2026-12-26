@@ -29,7 +29,8 @@ import type {
   Representative,
   Settings,
 } from './types';
-import { demoProfile } from './demoProfile';
+import { demoProfile, demoProfileState } from './demoProfile';
+import { demoReminders } from './demoReminders';
 
 const iso = (offsetDays: number) => {
   const d = new Date();
@@ -139,6 +140,7 @@ function installments(): Installment[] {
 }
 
 let notifications: AppNotification[] = [
+  { id: 6, kind: 'weather_alert', title: 'Yarın İstanbul\'da dolu bekleniyor', body: 'Aracınızı mümkünse kapalı alana alın. Hasar olursa temsilcinize uygulamadan ulaşabilirsiniz.', created_at: isoTime(0, 17, 30), read: false, target: { screen: null, id: null } },
   { id: 5, kind: 'policy_expiring', title: 'Poliçeniz 15 gün içinde bitiyor', body: '34 ABC 123 Kasko ve Trafik poliçeleriniz sona eriyor. Temsilciniz yenileme teklifinizi hazırlıyor.', created_at: isoTime(0, 9, 0), read: false, target: { screen: 'policy', id: 101 } },
   { id: 4, kind: 'rep_reply', title: 'Ayşe Yılmaz yanıtladı', body: '"Elif Hanım, yenileme için 3 şirketten fiyat aldım, uygun olanı birlikte seçelim."', created_at: isoTime(0, 8, 42), read: false, target: { screen: 'messages', id: null } },
   { id: 3, kind: 'payment_received', title: 'Ödemeniz alındı', body: 'TSS 9. taksit · ₺1.550,00 · Teşekkür ederiz.', created_at: isoTime(-3, 10, 15), read: false, target: { screen: 'payments', id: null } },
@@ -157,7 +159,7 @@ let documents: CustomerDocument[] = [
 ];
 let docSeq = 900;
 
-let settings: Settings = { installment_reminder: true, reminder_days: 3, policy_reminder_days: 15 };
+let settings: Settings = { installment_reminder: true, reminder_days: 3, policy_reminder_days: 15, life_reminders: true, weather_alerts: true };
 const renewalRequested = new Set<number>();
 let requestSeq = 500;
 
@@ -314,6 +316,8 @@ export async function demoRequest<T>(method: string, rawPath: string, body?: unk
     settings = { ...settings, ...(b as Partial<Settings>) };
     return r(settings);
   }
+
+  if (path === 'reminders' && method === 'GET') return r(demoReminders(demoProfileState(), policies(), installments()));
 
   const prof = demoProfile(method, path, b);
   if (prof !== undefined) return r(prof);

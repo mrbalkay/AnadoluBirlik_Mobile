@@ -1,13 +1,15 @@
 /** Araçlarım — plaka, ruhsat ve araç bilgileri; değişiklik temsilci onayıyla. */
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 
-import { usePolicies, useProfile } from '../../api/hooks';
+import { usePolicies, useProfile, useSaveDates } from '../../api/hooks';
 import type { ProfileVehicle } from '../../api/types';
-import { AddButton, FormSheet, ItemCard, PendingBanner, ProfileScreen, type FormField, type FormValues } from '../../components/profile';
-import { Button, ErrorView, Loading } from '../../components/ui';
+import { Icon } from '../../components/Icon';
+import { AddButton, FormSheet, ItemCard, PendingBanner, ProfileScreen, isoToTr, type FormField, type FormValues } from '../../components/profile';
+import { Button, ErrorView, Loading, T } from '../../components/ui';
 import { colors } from '../../theme';
+import { estimateInspection } from '../../utils/inspection';
 import { confirmRemove, useSectionRequest } from '../../utils/useProfileSave';
 
 const FIELDS: FormField[] = [
@@ -34,6 +36,10 @@ export default function AraclarimScreen() {
   const policies = usePolicies('active');
   const { send, withdraw, sending, cancelling, error: reqErr, setError } = useSectionRequest();
   const [edit, setEdit] = useState<number | 'new' | null>(null);
+  const saveDates = useSaveDates();
+  // Açılışta sabitlenir: FormSheet her yeni `initial` nesnesinde alanları sıfırlar
+  const [insp, setInsp] = useState<{ plate: string; initial: FormValues } | null>(null);
+  const [inspErr, setInspErr] = useState<string | null>(null);
 
   if (isLoading) return <Loading />;
   if (error || !p) return <ErrorView message={(error as Error)?.message ?? 'Bilgiler alınamadı.'} onRetry={refetch} />;
@@ -42,6 +48,26 @@ export default function AraclarimScreen() {
   const close = () => {
     setEdit(null);
     setError(null);
+  };
+  const inspection = (plate: string, modelYear: string | null) => {
+    const known = p.dates?.inspections.find((x) => norm(x.plate) === norm(plate))?.date ?? null;
+    if (known) return { known: true, label: `Muayene: ${isoToTr(known)}` };
+    const y = Number(modelYear);
+    return { known: false, label: y > 1950 ? `Muayene: tahmini ${isoToTr(estimateInspection(y))}` : 'Muayene tarihi girilmemiş' };
+  };
+  const saveInspection = (v: FormValues) => {
+    if (!insp) return;
+    setInspErr(null);
+    saveDates.mutate(
+      { inspections: { [insp.plate]: (v.date as string | null) ?? null } },
+      {
+        onSuccess: () => {
+          setInsp(null);
+          Alert.alert('Kaydedildi', 'Muayeneden 30, 7 ve 1 gün önce size hatırlatacağız.');
+        },
+        onError: (e) => setInspErr((e as Error).message),
+      },
+    );
   };
   const policyFor = (plate: string) => policies.data?.find((x) => norm(x.subject).includes(norm(plate)));
 
@@ -73,8 +99,8 @@ export default function AraclarimScreen() {
         {p.vehicles.map((v, i) => {
           const pol = policyFor(v.plate);
           return (
+            <View key={`${v.plate}-${i}`} style={{ gap: 6 }}>
             <ItemCard
-              key={`${v.plate}-${i}`}
               icon="car"
               tint={colors.infoBg}
               color={colors.navyRaised}
@@ -83,12 +109,38 @@ export default function AraclarimScreen() {
               onEdit={pending ? undefined : () => setEdit(i)}
               onRemove={pending ? undefined : () => confirmRemove(v.plate, () => void send('vehicles', p.vehicles.filter((_, j) => j !== i)))}
             />
+            {p.dates ? (
+              <Pressable accessibilityRole="button" accessibilityLabel={`${v.plate} muayene tarihi`} onPress={() => setInsp({ plate: v.plate, initial: { date: p.dates?.inspections.find((x) => norm(x.plate) === norm(v.plate))?.date ?? null } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 }}>
+                <Icon name="calendar" size={16} color={colors.navyRaised} />
+                <T size={12} color={inspection(v.plate, v.model_year).known ? colors.muted : colors.warnText} style={{ flex: 1 }}>
+                  {inspection(v.plate, v.model_year).label}
+                </T>
+                <T weight="bold" size={12} color={colors.goldText}>
+                  {inspection(v.plate, v.model_year).known ? 'Değiştir' : 'Tarihi gir'}
+                </T>
+              </Pressable>
+            ) : null}
+            </View>
           );
         })}
         <AddButton label="Araç ekle" onPress={() => setEdit('new')} disabled={!!pending} />
       </View>
       <Button label="Ruhsat fotoğrafı ekle" variant="sand" icon="camera" onPress={() => router.push('/documents')} />
 
+      {insp ? (
+        <FormSheet
+          visible
+          title={`${insp.plate} muayene tarihi`}
+          note="Ruhsatınızdaki son muayene geçerlilik tarihini girin. Silmek için boş bırakıp kaydedin."
+          fields={[{ key: 'date', label: 'Muayene geçerlilik tarihi', kind: 'date' }]}
+          initial={insp.initial}
+          submitLabel="Kaydet"
+          saving={saveDates.isPending}
+          error={inspErr}
+          onClose={() => setInsp(null)}
+          onSubmit={saveInspection}
+        />
+      ) : null}
       {edit !== null ? (
         <FormSheet
           visible

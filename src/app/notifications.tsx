@@ -17,6 +17,8 @@ const look: Record<NotificationKind, { icon: IconName; bg: string; fg: string }>
   payment_received: { icon: 'check', bg: colors.okBg, fg: colors.okText },
   rep_reply: { icon: 'mail', bg: colors.infoBg, fg: colors.navy },
   quote_ready: { icon: 'docCheck', bg: colors.infoBg, fg: colors.navy },
+  weather_alert: { icon: 'cloud', bg: '#E6F0FA', fg: '#1D5A8E' },
+  reminder: { icon: 'calendar', bg: '#EFE9F7', fg: '#5B3E8F' },
   general: { icon: 'bell', bg: colors.sand, fg: colors.navy },
 };
 

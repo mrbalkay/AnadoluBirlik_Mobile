@@ -221,10 +221,12 @@ export function FormSheet({
   const insets = useSafeAreaInsets();
   const [vals, setVals] = useState<FormValues>(() => toForm(fields, initial));
   const [localErr, setLocalErr] = useState<string | null>(null);
-  const [lastInitial, setLastInitial] = useState(initial);
-  if (lastInitial !== initial) {
-    // Pencere başka bir öğe için açıldığında alanları yenile
-    setLastInitial(initial);
+  // İçeriğe göre karşılaştır: üst bileşen her çizimde yeni bir `{}` verse de yazılanlar silinmesin;
+  // pencere başka bir öğe için açıldığında (içerik değişince) alanlar yenilenir.
+  const initialKey = JSON.stringify(initial);
+  const [lastKey, setLastKey] = useState(initialKey);
+  if (lastKey !== initialKey) {
+    setLastKey(initialKey);
     setVals(toForm(fields, initial));
     setLocalErr(null);
   }

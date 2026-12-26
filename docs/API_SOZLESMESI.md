@@ -271,3 +271,19 @@ Karma onay: `contact` ve `consents` anında yazılır; `identity`, `spouse`, `ch
 - 422 kodları: `invalid_email`, `invalid_phone`, `duplicate_phone`, `duplicate_email`, `invalid_city`, `invalid_section`, `nothing_changed`, `invalid_tc`, `duplicate_tc`, `invalid_date`, `invalid_gender`, `missing_field`, `invalid_age`, `invalid_model_year`, `too_many_items`, `invalid_data`, `invalid_consents`.
 - Şema güncellenmemişse 503 `schema_outdated` ("Bu özellik için CRM şema güncellemesi gerekiyor.").
 - Onay/ret sonucu müşteriye push (`kind: general`): "Bilgi değişikliğiniz onaylandı" / "…reddedildi" + not.
+
+## Hatırlatmalar ve belge tarihleri (2026-12-26)
+
+Ayrıntı: `docs/superpowers/specs/2026-12-26-asama1-uyarilar-hatirlatmalar.md`.
+
+| Uç | Gövde | `data` |
+|---|---|---|
+| `GET reminders` | — | `Reminder[]` — `{id, kind, title, subtitle, date, days_left, estimated, action: {screen, id}}`, bugünden +180 güne, tarihe göre |
+| `GET profile` | — | `Profile` + `dates: {license_expiry, passport_expiry, inspections: [{plate, date}]}` |
+| `PUT profile/dates` | `{license_expiry?, passport_expiry?, inspections?: {"<plaka>": "YYYY-MM-DD" \| null}}` | `Profile` · "Tarihleriniz kaydedildi." (422 `invalid_date`, `unknown_plate`) |
+| `GET/PUT settings` | `+ life_reminders: bool, weather_alerts: bool` | `Settings` |
+
+- `kind`: `policy_expiry`, `installment`, `inspection` (girilmemişse model yılından tahmin, `estimated: true`), `mtv`, `license`, `passport`, `winter_tire`.
+- `action.screen`: `policy`, `payments`, `vehicles`, `profile` ya da `null`.
+- Bildirim türleri: `weather_alert` (hava ve afet uyarısı, `screen: null`), `reminder` (`screen: 'reminders'`).
+- Eski CRM'de bu uçlar yoksa uygulama "Yaklaşanlar" kartını ve tarih bölümlerini göstermez.

@@ -104,9 +104,11 @@ export type NotificationKind =
   | 'payment_received'
   | 'rep_reply'
   | 'quote_ready'
+  | 'weather_alert'
+  | 'reminder'
   | 'general';
 
-export type TargetScreen = 'policy' | 'payments' | 'messages' | 'quote' | null;
+export type TargetScreen = 'policy' | 'payments' | 'messages' | 'quote' | 'reminders' | null;
 
 export type AppNotification = {
   id: number;
@@ -153,6 +155,10 @@ export type Settings = {
   installment_reminder: boolean;
   reminder_days: number;
   policy_reminder_days: number;
+  /** Muayene, MTV, ehliyet/pasaport hatırlatmaları (2026-12-26; eski CRM'de yok) */
+  life_reminders?: boolean;
+  /** Hava ve afet uyarıları (2026-12-26; eski CRM'de yok) */
+  weather_alerts?: boolean;
 };
 
 export type LoginResult = { token: string; customer: Customer };
@@ -197,4 +203,25 @@ export type Profile = {
   homes: ProfileHome[];
   consents: ProfileConsents;
   pending: Partial<Record<RequestSection, PendingRequest | null>>;
+  /** Belge ve muayene tarihleri (2026-12-26; eski CRM'de yok) */
+  dates?: ProfileDates;
+};
+
+export type ProfileDates = {
+  license_expiry: string | null;
+  passport_expiry: string | null;
+  inspections: { plate: string; date: string }[];
+};
+
+// ── Hatırlatmalar (2026-12-26) ────────────────────────────────────────────
+export type ReminderKind = 'policy_expiry' | 'installment' | 'inspection' | 'mtv' | 'license' | 'passport' | 'winter_tire';
+export type Reminder = {
+  id: string;
+  kind: ReminderKind;
+  title: string;
+  subtitle: string | null;
+  date: string;
+  days_left: number;
+  estimated: boolean;
+  action: { screen: 'policy' | 'payments' | 'vehicles' | 'profile' | null; id: number | null };
 };

@@ -3,8 +3,9 @@ import { router } from 'expo-router';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useHome } from '../../api/hooks';
+import { useHome, useReminders } from '../../api/hooks';
 import { Icon, type IconName } from '../../components/Icon';
+import { ReminderRow } from '../../components/ReminderRow';
 import { RepCard } from '../../components/RepCard';
 import { ErrorView, Loading, T, Watermark } from '../../components/ui';
 import { colors } from '../../theme';
@@ -48,6 +49,9 @@ export default function HomeScreen() {
   useStatusBar('light');
   const insets = useSafeAreaInsets();
   const { data, isLoading, error, refetch, isRefetching } = useHome();
+  // Eski CRM'de uç yoksa kart hiç görünmez
+  const reminders = useReminders();
+  const upcoming = (reminders.data ?? []).filter((r) => r.kind !== 'policy_expiry' || !data?.expiring.some((e) => e.id === r.action.id)).slice(0, 3);
 
   if (isLoading) return <Loading />;
   if (error || !data) return <ErrorView message={(error as Error)?.message ?? 'Bilgiler alınamadı.'} onRetry={refetch} />;
@@ -160,6 +164,24 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
+        {upcoming.length ? (
+          <View style={styles.upcoming}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <T weight="extrabold" size={12} color={colors.goldText} style={{ letterSpacing: 1.2 }}>
+                YAKLAŞANLAR
+              </T>
+              <Pressable accessibilityRole="button" accessibilityLabel="Tüm hatırlatmalar" onPress={() => router.push('/reminders')} hitSlop={10}>
+                <T weight="bold" size={12} color={colors.goldText}>
+                  Tümü
+                </T>
+              </Pressable>
+            </View>
+            {upcoming.map((r) => (
+              <ReminderRow key={r.id} r={r} compact />
+            ))}
+          </View>
+        ) : null}
+
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Primary label="Teklif Al" sub="Hızlı fiyat" icon="plusCircle" bg={colors.navy} fg="#FFFFFF" chip="rgba(200,161,90,0.22)" onPress={() => router.push('/quote')} />
           <Primary label="Belgelerim" sub="Ruhsat, kimlik…" icon="folder" bg={colors.gold} fg={colors.navy} chip="rgba(11,31,58,0.12)" onPress={() => router.push('/documents')} />
@@ -214,6 +236,7 @@ const styles = StyleSheet.create({
   pill: { height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colors.navy, justifyContent: 'center' },
   stat: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 16, gap: 10 },
   quick: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: colors.sandBorder, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center', gap: 7 },
+  upcoming: { backgroundColor: '#FFFFFF', borderRadius: 18, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4 },
   primary: { flex: 1, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 68 },
   chip: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
 });
