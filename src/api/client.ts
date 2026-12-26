@@ -11,7 +11,7 @@ import Constants from 'expo-constants';
 import { File, Paths } from 'expo-file-system';
 
 import { demoRequest } from './demo';
-import { safeFileName } from '../utils/openFile';
+import { safeFileName, withExtension } from '../utils/openFile';
 
 export class ApiError extends Error {
   status: number;
@@ -179,9 +179,9 @@ export async function uploadDocument(file: { uri: string; name: string; mime: st
 }
 
 /** Yüklenmiş belgeyi indirip yerel dosya olarak döner (önizleme için) */
-export async function downloadCustomerDocument(id: number, name: string): Promise<File> {
+export async function downloadCustomerDocument(id: number, name: string, mime: string): Promise<File> {
   if (mode === 'demo') throw new ApiError('Demo hesabında belge önizlemesi yok.', 0);
-  const safe = safeFileName(name);
+  const safe = withExtension(safeFileName(name), mime);
   const target = new File(Paths.cache, `doc-${id}-${safe}`);
   try {
     return await File.downloadFileAsync(`${API_BASE_URL}/documents/${id}`, target, {

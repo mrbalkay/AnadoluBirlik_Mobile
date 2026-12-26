@@ -46,8 +46,9 @@ export default function HasarDetayScreen() {
 
   const open = async (d: { id: number; title: string; mime: string }) => {
     try {
-      const f = await downloadCustomerDocument(d.id, d.title);
-      await openLocalFile(f, d.title, mimeFor(d.title, d.mime));
+      const mime = mimeFor(d.title, d.mime);
+      const f = await downloadCustomerDocument(d.id, d.title, mime);
+      await openLocalFile(f, d.title, mime);
     } catch (e) {
       Alert.alert('Belge açılamadı', e instanceof ApiError ? e.message : 'Lütfen tekrar deneyin.');
     }

@@ -33,6 +33,35 @@ export function mimeFor(name: string, given?: string | null): string {
   return 'application/pdf';
 }
 
+const EXT: Record<string, string> = {
+  'application/pdf': 'pdf',
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/png': 'png',
+  'image/heic': 'heic',
+  'image/heif': 'heif',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'text/plain': 'txt',
+  'application/msword': 'doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+  'application/vnd.ms-excel': 'xls',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+};
+
+/**
+ * Önbellek dosya adı uzantıyla bitsin. iOS Quick Look türü yalnız
+ * uzantıdan anlar: "Ruhsat" gibi uzantısız bir ad "önizlenemiyor"
+ * sayılır. Ad zaten bilinen bir uzantıyla bitiyorsa dokunulmaz.
+ */
+export function withExtension(name: string, mime: string): string {
+  const ext = EXT[mime.toLowerCase()] ?? 'pdf';
+  const cur = name.toLowerCase().split('.').pop() ?? '';
+  if (name.includes('.') && Object.values(EXT).includes(cur)) return name;
+  if (cur === 'jpeg') return name;
+  return `${name}.${ext}`;
+}
+
 export async function openLocalFile(file: File, title: string, mime: string): Promise<void> {
   if (await File.canPreview(file, { mimeType: mime })) {
     await File.preview(file, { title, mimeType: mime });
