@@ -12,6 +12,9 @@ import type {
   PolicyDetail,
   PolicySummary,
   Profile,
+  ClaimDetail,
+  ClaimSummary,
+  NewClaim,
   Reminder,
   ProfileContact,
   ConsentChannel,
@@ -37,6 +40,8 @@ export const keys = {
   documents: ['documents'] as const,
   profile: ['profile'] as const,
   reminders: ['reminders'] as const,
+  claims: ['claims'] as const,
+  claim: (id: number) => ['claim', id] as const,
 };
 
 export const useHome = () => useQuery({ queryKey: keys.home, queryFn: () => api<Home>('GET', 'home') });
@@ -223,3 +228,29 @@ export function useSaveDates() {
   });
 }
 
+
+// ── Hasar dosyaları ───────────────────────────────────────────────────────
+export const useClaims = () => useQuery({ queryKey: keys.claims, queryFn: () => api<ClaimSummary[]>('GET', 'claims') });
+
+export const useClaim = (id: number) =>
+  useQuery({ queryKey: keys.claim(id), queryFn: () => api<ClaimDetail>('GET', `claims/${id}`), enabled: id > 0 });
+
+export function useCreateClaim() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (c: NewClaim) => api<ClaimDetail>('POST', 'claims', c),
+    onSuccess: (d) => {
+      qc.setQueryData(keys.claim(d.id), d);
+      qc.invalidateQueries({ queryKey: keys.claims });
+      qc.invalidateQueries({ queryKey: keys.documents });
+    },
+  });
+}
+
+export function useAttachClaimDocs(id: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (document_ids: number[]) => api<ClaimDetail>('POST', `claims/${id}/documents`, { document_ids }),
+    onSuccess: (d) => qc.setQueryData(keys.claim(id), d),
+  });
+}

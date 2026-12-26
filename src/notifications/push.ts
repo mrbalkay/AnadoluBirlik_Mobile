@@ -94,6 +94,10 @@ export function openTarget(screen: TargetScreen | undefined, id?: number | null)
     case 'reminders':
       router.push('/reminders');
       break;
+    case 'claim':
+      if (id) router.push({ pathname: '/claims/[id]', params: { id: String(id) } });
+      else router.push('/claims');
+      break;
     default:
       router.push('/notifications');
   }

@@ -19,6 +19,7 @@ export const DOC_TYPES: { id: DocType; label: string }[] = [
   { id: 'ehliyet', label: 'Ehliyet' },
   { id: 'tapu', label: 'Tapu' },
   { id: 'police', label: 'Poliçe' },
+  { id: 'hasar', label: 'Hasar fotoğrafı' },
   { id: 'diger', label: 'Diğer' },
 ];
 
@@ -29,6 +30,9 @@ type Props = {
   initialType?: DocType;
   onClose: () => void;
   onPicked: (file: LocalFile, docType: DocType) => void;
+  /** Tür seçimi gizlenir, bu tür kullanılır (ör. hasar fotoğrafları) */
+  fixedType?: DocType;
+  title?: string;
 };
 
 function Option({ icon, label, onPress, disabled }: { icon: IconName; label: string; onPress: () => void; disabled: boolean }) {
@@ -44,9 +48,10 @@ function Option({ icon, label, onPress, disabled }: { icon: IconName; label: str
   );
 }
 
-export function DocumentSheet({ visible, initialType = 'ruhsat', onClose, onPicked }: Props) {
+export function DocumentSheet({ visible, initialType = 'ruhsat', onClose, onPicked, fixedType, title = 'Belge ekle' }: Props) {
   const insets = useSafeAreaInsets();
-  const [type, setType] = useState<DocType>(initialType);
+  const [picked, setType] = useState<DocType>(initialType);
+  const type = fixedType ?? picked;
   const [busy, setBusy] = useState(false);
 
   const run = async (fn: () => Promise<LocalFile | null>) => {
@@ -70,13 +75,15 @@ export function DocumentSheet({ visible, initialType = 'ruhsat', onClose, onPick
       <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
         <View style={styles.grip} />
         <T weight="extrabold" size={18} accessibilityRole="header">
-          Belge ekle
+          {title}
         </T>
+        {fixedType ? null : (
+        <>
         <T weight="semibold" size={12} color={colors.muted}>
           Belge türü
         </T>
         <View style={styles.types} accessibilityRole="radiogroup">
-          {DOC_TYPES.map((d) => {
+          {DOC_TYPES.filter((d) => d.id !== 'hasar').map((d) => {
             const on = d.id === type;
             return (
               <Pressable
@@ -93,6 +100,8 @@ export function DocumentSheet({ visible, initialType = 'ruhsat', onClose, onPick
             );
           })}
         </View>
+        </>
+        )}
         {busy ? (
           <ActivityIndicator color={colors.navy} style={{ marginVertical: 24 }} />
         ) : (

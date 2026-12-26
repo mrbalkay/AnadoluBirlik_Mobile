@@ -106,9 +106,10 @@ export type NotificationKind =
   | 'quote_ready'
   | 'weather_alert'
   | 'reminder'
+  | 'claim_update'
   | 'general';
 
-export type TargetScreen = 'policy' | 'payments' | 'messages' | 'quote' | 'reminders' | null;
+export type TargetScreen = 'policy' | 'payments' | 'messages' | 'quote' | 'reminders' | 'claim' | null;
 
 export type AppNotification = {
   id: number;
@@ -163,7 +164,7 @@ export type Settings = {
 
 export type LoginResult = { token: string; customer: Customer };
 
-export type DocType = 'ruhsat' | 'kimlik' | 'ehliyet' | 'tapu' | 'police' | 'diger';
+export type DocType = 'ruhsat' | 'kimlik' | 'ehliyet' | 'tapu' | 'police' | 'hasar' | 'diger';
 
 export type CustomerDocument = {
   id: number;
@@ -224,4 +225,53 @@ export type Reminder = {
   days_left: number;
   estimated: boolean;
   action: { screen: 'policy' | 'payments' | 'vehicles' | 'profile' | null; id: number | null };
+};
+
+// ── Hasar dosyaları (2026-12-26) ──────────────────────────────────────────
+export type ClaimType = 'accident' | 'theft' | 'fire' | 'natural_disaster' | 'damage' | 'other';
+export type ClaimStatus = 'pending' | 'in_progress' | 'approved' | 'rejected' | 'paid' | 'closed';
+export type ClaimSummary = {
+  id: number;
+  claim_number: string;
+  policy_id: number;
+  policy_type: string;
+  policy_number: string;
+  subject: string;
+  type: ClaimType | string;
+  type_label: string;
+  incident_date: string | null;
+  status: ClaimStatus | string;
+  status_label: string;
+  created_at: string;
+  updated_at: string;
+};
+export type ClaimDetail = ClaimSummary & {
+  description: string;
+  location: string | null;
+  lat: number | null;
+  lng: number | null;
+  injured: boolean;
+  other_party: boolean;
+  other_plate: string | null;
+  report_type: 'agreed' | 'police' | 'none' | null;
+  amount: number | null;
+  approved_amount: number | null;
+  paid_amount: number | null;
+  timeline: { at: string; status: string | null; status_label: string | null; note: string | null }[];
+  documents: { id: number; title: string; mime: string; size: number | null }[];
+};
+export type NewClaim = {
+  policy_id: number;
+  type: ClaimType;
+  incident_date: string;
+  incident_time?: string;
+  location: string;
+  lat?: number;
+  lng?: number;
+  description: string;
+  injured: boolean;
+  other_party: boolean;
+  other_plate?: string;
+  report_type?: 'agreed' | 'police' | 'none';
+  document_ids: number[];
 };

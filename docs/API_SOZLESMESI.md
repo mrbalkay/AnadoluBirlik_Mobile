@@ -287,3 +287,19 @@ Ayrıntı: `docs/superpowers/specs/2026-12-26-asama1-uyarilar-hatirlatmalar.md`.
 - `action.screen`: `policy`, `payments`, `vehicles`, `profile` ya da `null`.
 - Bildirim türleri: `weather_alert` (hava ve afet uyarısı, `screen: null`), `reminder` (`screen: 'reminders'`).
 - Eski CRM'de bu uçlar yoksa uygulama "Yaklaşanlar" kartını ve tarih bölümlerini göstermez.
+
+## Hasar dosyaları (2026-12-26)
+
+Ayrıntı: `docs/superpowers/specs/2026-12-26-asama2-hasar-acil-rehber.md`.
+
+| Uç | Gövde | `data` |
+|---|---|---|
+| `GET claims` | — | `ClaimSummary[]` |
+| `GET claims/{id}` | — | `ClaimDetail` (timeline, documents, tutarlar) |
+| `POST claims` | `{policy_id, type, incident_date, incident_time?, location, lat?, lng?, description, injured, other_party, other_plate?, report_type?, document_ids}` | `ClaimDetail` · "Hasar bildiriminiz alındı. Temsilciniz en kısa sürede sizi arayacak." |
+| `POST claims/{id}/documents` | `{document_ids}` | `ClaimDetail` |
+
+- `type`: `accident`, `theft`, `fire`, `natural_disaster`, `damage`, `other`; `status`: `pending`, `in_progress`, `approved`, `rejected`, `paid`, `closed`.
+- Belge türü `hasar` (`POST documents`). En çok 10 belge.
+- Durum değişince bildirim `kind: 'claim_update'`, `screen: 'claim'`, `id: <hasar id>`.
+- 422: `invalid_policy`, `invalid_type`, `invalid_date`, `missing_description`, `too_many_documents`.

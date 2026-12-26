@@ -81,7 +81,15 @@
         }
       ],
       "expo-document-picker",
-      "expo-updates"
+      "expo-updates",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Hasar bildiriminde ve acil durumda olay yerinizi temsilcinize iletmek için konumunuz kullanılır.",
+          "isAndroidBackgroundLocationEnabled": false,
+          "isIosBackgroundLocationEnabled": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

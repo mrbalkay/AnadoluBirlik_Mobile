@@ -187,6 +187,21 @@ export default function HomeScreen() {
           <Primary label="Belgelerim" sub="Ruhsat, kimlik…" icon="folder" bg={colors.gold} fg={colors.navy} chip="rgba(11,31,58,0.12)" onPress={() => router.push('/documents')} />
         </View>
 
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Hasar bildir" onPress={() => router.push('/claims')} style={({ pressed }) => [styles.warnBtn, pressed && { opacity: 0.85 }]}>
+            <Icon name="shieldAlert" size={20} color={colors.warnText} />
+            <T weight="extrabold" size={14} color={colors.warnText}>
+              Hasar bildir
+            </T>
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Acil durum" onPress={() => router.push('/emergency')} style={({ pressed }) => [styles.sosBtn, pressed && { opacity: 0.85 }]}>
+            <Icon name="siren" size={20} color="#FFFFFF" />
+            <T weight="extrabold" size={14} color="#FFFFFF">
+              Acil durum
+            </T>
+          </Pressable>
+        </View>
+
         <View style={{ gap: 10 }}>
           <T weight="extrabold" size={12} color={colors.goldText} style={{ letterSpacing: 1.2, paddingHorizontal: 4 }}>
             BİLGİLERİM
@@ -236,6 +251,8 @@ const styles = StyleSheet.create({
   pill: { height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colors.navy, justifyContent: 'center' },
   stat: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 16, gap: 10 },
   quick: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: colors.sandBorder, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center', gap: 7 },
+  warnBtn: { flex: 1, height: 52, borderRadius: 16, borderWidth: 1.5, borderColor: colors.warnText, backgroundColor: colors.warnBg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  sosBtn: { flex: 1, height: 52, borderRadius: 16, backgroundColor: '#B3261E', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   upcoming: { backgroundColor: '#FFFFFF', borderRadius: 18, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4 },
   primary: { flex: 1, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 68 },
   chip: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },

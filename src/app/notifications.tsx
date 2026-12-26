@@ -19,6 +19,7 @@ const look: Record<NotificationKind, { icon: IconName; bg: string; fg: string }>
   quote_ready: { icon: 'docCheck', bg: colors.infoBg, fg: colors.navy },
   weather_alert: { icon: 'cloud', bg: '#E6F0FA', fg: '#1D5A8E' },
   reminder: { icon: 'calendar', bg: '#EFE9F7', fg: '#5B3E8F' },
+  claim_update: { icon: 'shieldAlert', bg: colors.warnBg, fg: colors.warnText },
   general: { icon: 'bell', bg: colors.sand, fg: colors.navy },
 };
 

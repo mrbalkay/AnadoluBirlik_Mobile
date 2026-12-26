@@ -88,6 +88,12 @@ function Navigator() {
         <Stack.Screen name="profile/homes" />
         <Stack.Screen name="profile/consents" />
         <Stack.Screen name="reminders" />
+        <Stack.Screen name="claims/index" />
+        <Stack.Screen name="claims/new" />
+        <Stack.Screen name="claims/[id]" />
+        <Stack.Screen name="emergency" />
+        <Stack.Screen name="guides/index" />
+        <Stack.Screen name="guides/[slug]" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" options={{ contentStyle: { backgroundColor: colors.navy } }} />

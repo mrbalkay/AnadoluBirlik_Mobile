@@ -210,13 +210,21 @@ export default function PolicyDetailScreen() {
           </View>
         ) : null}
 
-        <Button
-          label="Hasar Bildir · Temsilciyi Ara"
-          icon="warning"
-          variant="outlineWarn"
-          height={52}
-          onPress={() => void callRep(home.data?.representative)}
-        />
+        {['TSS', 'OSS'].includes(p.type_code) ? (
+          <Button label="Temsilciyi Ara" icon="phone" variant="outlineWarn" height={52} onPress={() => void callRep(home.data?.representative)} />
+        ) : (
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Button
+              label="Hasar Bildir"
+              icon="shieldAlert"
+              variant="outlineWarn"
+              height={52}
+              style={{ flex: 1 }}
+              onPress={() => router.push({ pathname: '/claims/new', params: { policy: String(p.id) } })}
+            />
+            <Button label="Acil durum" icon="siren" variant="sand" height={52} style={{ flex: 1 }} onPress={() => router.push('/emergency')} />
+          </View>
+        )}
       </ScrollView>
       {sheet ? (
         <ProvidersSheet

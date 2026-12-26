@@ -131,6 +131,18 @@ export default function AccountScreen() {
           </T>
         </Pressable>
 
+        <Pressable accessibilityRole="button" onPress={() => router.push('/claims')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
+          <T weight="bold" size={13} color={colors.goldText}>
+            Hasarlarım
+          </T>
+        </Pressable>
+
+        <Pressable accessibilityRole="button" onPress={() => router.push('/guides')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
+          <T weight="bold" size={13} color={colors.goldText}>
+            Rehberler
+          </T>
+        </Pressable>
+
         <Pressable accessibilityRole="button" onPress={() => router.push('/documents')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
           <T weight="bold" size={13} color={colors.goldText}>
             Belgelerim
