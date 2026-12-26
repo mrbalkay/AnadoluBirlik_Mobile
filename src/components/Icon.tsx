@@ -8,7 +8,7 @@ const hidden = Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibility
 export type IconName =
   | 'home' | 'doc' | 'plus' | 'card' | 'headset' | 'bell' | 'phone' | 'whatsapp' | 'mail'
   | 'chevronRight' | 'chevronLeft' | 'search' | 'warning' | 'folder' | 'download' | 'refresh'
-  | 'share' | 'check' | 'clock' | 'calendar' | 'send' | 'clip' | 'faceid' | 'logout' | 'plusCircle' | 'docCheck' | 'camera' | 'image' | 'upload' | 'trash' | 'pin' | 'hospital' | 'wrench' | 'users' | 'car' | 'user' | 'shield' | 'pencil' | 'heart' | 'cloud' | 'tire' | 'receipt' | 'passport' | 'idcard' | 'shieldAlert' | 'siren' | 'book' | 'mapPin';
+  | 'share' | 'check' | 'clock' | 'calendar' | 'send' | 'clip' | 'faceid' | 'logout' | 'plusCircle' | 'docCheck' | 'camera' | 'image' | 'upload' | 'trash' | 'pin' | 'hospital' | 'wrench' | 'users' | 'car' | 'user' | 'shield' | 'pencil' | 'heart' | 'cloud' | 'tire' | 'receipt' | 'passport' | 'idcard' | 'shieldAlert' | 'siren' | 'book' | 'mapPin' | 'star' | 'gift' | 'award';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number };
 
@@ -115,6 +115,12 @@ function render(name: IconName, p: Record<string, unknown>) {
       return <Path {...p} d="M4 4.5A2.5 2.5 0 016.5 2H20v17H6.5A2.5 2.5 0 004 21.5zM4 19.5A2.5 2.5 0 016.5 17H20M8 7h8M8 11h6" />;
     case 'mapPin':
       return (<><Path {...p} d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z" /><Circle {...p} cx="12" cy="9.5" r="2.5" /></>);
+    case 'star':
+      return <Path {...p} d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z" />;
+    case 'gift':
+      return <Path {...p} d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z" />;
+    case 'award':
+      return (<><Circle {...p} cx="12" cy="9" r="6" /><Path {...p} d="M8.2 13.9L7 22l5-3 5 3-1.2-8.1" /></>);
     case 'pencil':
       return <Path {...p} d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" />;
     case 'logout':

@@ -107,9 +107,11 @@ export type NotificationKind =
   | 'weather_alert'
   | 'reminder'
   | 'claim_update'
+  | 'renewal_offer'
+  | 'survey'
   | 'general';
 
-export type TargetScreen = 'policy' | 'payments' | 'messages' | 'quote' | 'reminders' | 'claim' | null;
+export type TargetScreen = 'policy' | 'payments' | 'messages' | 'quote' | 'reminders' | 'claim' | 'renewal' | 'survey' | null;
 
 export type AppNotification = {
   id: number;
@@ -275,3 +277,35 @@ export type NewClaim = {
   report_type?: 'agreed' | 'police' | 'none';
   document_ids: number[];
 };
+
+// ── Aşama 3: karne, yenileme, anket, davet (2026-12-26) ───────────────────
+export type CoverageItem = {
+  id: string;
+  status: 'missing' | 'suggested' | 'expiring' | 'ok';
+  product: string;
+  title: string;
+  reason: string;
+  for: string | null;
+  mandatory: boolean;
+  policy_id: number | null;
+};
+export type CoverageReport = { score: number | null; summary: string; items: CoverageItem[] };
+
+export type RenewalOffer = { index: number; company: string; premium: number; note: string | null; recommended: boolean };
+export type Renewal = {
+  id: number;
+  policy_id: number;
+  policy_type: string;
+  subject: string;
+  end_date: string;
+  current: { company: string; premium: number | null } | null;
+  offers: RenewalOffer[];
+  valid_until: string | null;
+  status: 'waiting' | 'accepted' | 'declined' | 'expired';
+  accepted_index: number | null;
+  created_at: string;
+};
+
+export type Survey = { id: number; context: 'claim' | 'renewal' | 'welcome'; title: string; question: string };
+
+export type Referral = { code: string; link: string; message: string; invited: number; converted: number };

@@ -3,10 +3,11 @@ import { router } from 'expo-router';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useHome, useReminders } from '../../api/hooks';
+import { useCoverage, useHome, useReminders, useRenewals } from '../../api/hooks';
 import { Icon, type IconName } from '../../components/Icon';
 import { ReminderRow } from '../../components/ReminderRow';
 import { RepCard } from '../../components/RepCard';
+import { ScoreRing } from '../../components/ScoreRing';
 import { ErrorView, Loading, T, Watermark } from '../../components/ui';
 import { colors } from '../../theme';
 import { useStatusBar } from '../../utils/useStatusBar';
@@ -51,6 +52,9 @@ export default function HomeScreen() {
   const { data, isLoading, error, refetch, isRefetching } = useHome();
   // Eski CRM'de uç yoksa kart hiç görünmez
   const reminders = useReminders();
+  const coverage = useCoverage();
+  const renewals = useRenewals();
+  const waitingRenewal = (renewals.data ?? []).find((r) => r.status === 'waiting');
   const upcoming = (reminders.data ?? []).filter((r) => r.kind !== 'policy_expiry' || !data?.expiring.some((e) => e.id === r.action.id)).slice(0, 3);
 
   if (isLoading) return <Loading />;
@@ -164,6 +168,21 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
+        {waitingRenewal ? (
+          <Pressable accessibilityRole="button" onPress={() => router.push('/renewals')} style={({ pressed }) => [styles.renewal, pressed && { opacity: 0.85 }]}>
+            <Icon name="refresh" size={22} color={colors.okText} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <T weight="extrabold" size={14}>
+                {waitingRenewal.policy_type} yenileme teklifiniz hazır
+              </T>
+              <T size={12} color={colors.muted}>
+                {waitingRenewal.offers.length} seçenek · tek dokunuşla onaylayın
+              </T>
+            </View>
+            <Icon name="chevronRight" size={18} color={colors.muted} />
+          </Pressable>
+        ) : null}
+
         {upcoming.length ? (
           <View style={styles.upcoming}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -186,6 +205,21 @@ export default function HomeScreen() {
           <Primary label="Teklif Al" sub="Hızlı fiyat" icon="plusCircle" bg={colors.navy} fg="#FFFFFF" chip="rgba(200,161,90,0.22)" onPress={() => router.push('/quote')} />
           <Primary label="Belgelerim" sub="Ruhsat, kimlik…" icon="folder" bg={colors.gold} fg={colors.navy} chip="rgba(11,31,58,0.12)" onPress={() => router.push('/documents')} />
         </View>
+
+        {coverage.data && coverage.data.score !== null ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="Sigorta karnem" onPress={() => router.push('/coverage')} style={({ pressed }) => [styles.karne, pressed && { opacity: 0.85 }]}>
+            <ScoreRing score={coverage.data.score} size={64} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <T weight="extrabold" size={15}>
+                Sigorta karnem
+              </T>
+              <T size={12} color={colors.muted} numberOfLines={2}>
+                {coverage.data.summary}
+              </T>
+            </View>
+            <Icon name="chevronRight" size={18} color={colors.muted} />
+          </Pressable>
+        ) : null}
 
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Pressable accessibilityRole="button" accessibilityLabel="Hasar bildir" onPress={() => router.push('/claims')} style={({ pressed }) => [styles.warnBtn, pressed && { opacity: 0.85 }]}>
@@ -253,6 +287,8 @@ const styles = StyleSheet.create({
   quick: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: colors.sandBorder, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center', gap: 7 },
   warnBtn: { flex: 1, height: 52, borderRadius: 16, borderWidth: 1.5, borderColor: colors.warnText, backgroundColor: colors.warnBg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   sosBtn: { flex: 1, height: 52, borderRadius: 16, backgroundColor: '#B3261E', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  renewal: { backgroundColor: colors.okBg, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  karne: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 14 },
   upcoming: { backgroundColor: '#FFFFFF', borderRadius: 18, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4 },
   primary: { flex: 1, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 68 },
   chip: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },

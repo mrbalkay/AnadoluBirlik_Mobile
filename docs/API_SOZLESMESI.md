@@ -303,3 +303,20 @@ Ayrıntı: `docs/superpowers/specs/2026-12-26-asama2-hasar-acil-rehber.md`.
 - Belge türü `hasar` (`POST documents`). En çok 10 belge.
 - Durum değişince bildirim `kind: 'claim_update'`, `screen: 'claim'`, `id: <hasar id>`.
 - 422: `invalid_policy`, `invalid_type`, `invalid_date`, `missing_description`, `too_many_documents`.
+
+## Sigorta karnesi, yenileme teklifleri, anket, davet (2026-12-26)
+
+Ayrıntı: `docs/superpowers/specs/2026-12-26-asama3-karne-yenileme-anket-davet.md`.
+
+| Uç | Gövde | `data` |
+|---|---|---|
+| `GET coverage-report` | — | `{score, summary, items: [{id, status, product, title, reason, for, mandatory, policy_id}]}` |
+| `GET renewals` | — | `Renewal[]` |
+| `POST renewals/{id}/accept` | `{offer_index}` | `Renewal` (409 karar verilmiş) |
+| `POST renewals/{id}/decline` | `{reason?}` | `Renewal` |
+| `GET surveys/pending` | — | `[{id, context, title, question}]` |
+| `POST surveys/{id}` | `{score: 1..5, comment?}` | `{ask_store_review}` |
+| `GET referral` | — | `{code, link, message, invited, converted}` |
+
+- Bildirimler: `renewal_offer` (`screen: 'renewal'`), `survey` (`screen: 'survey'`).
+- Karneden teklif isteği mevcut `quote/request` ile, not "Sigorta karnesinden: …".

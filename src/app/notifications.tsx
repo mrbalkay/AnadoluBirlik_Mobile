@@ -20,6 +20,8 @@ const look: Record<NotificationKind, { icon: IconName; bg: string; fg: string }>
   weather_alert: { icon: 'cloud', bg: '#E6F0FA', fg: '#1D5A8E' },
   reminder: { icon: 'calendar', bg: '#EFE9F7', fg: '#5B3E8F' },
   claim_update: { icon: 'shieldAlert', bg: colors.warnBg, fg: colors.warnText },
+  renewal_offer: { icon: 'refresh', bg: colors.okBg, fg: colors.okText },
+  survey: { icon: 'star', bg: '#F4EDDF', fg: colors.goldText },
   general: { icon: 'bell', bg: colors.sand, fg: colors.navy },
 };
 

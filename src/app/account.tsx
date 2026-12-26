@@ -131,6 +131,24 @@ export default function AccountScreen() {
           </T>
         </Pressable>
 
+        <Pressable accessibilityRole="button" onPress={() => router.push('/coverage')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
+          <T weight="bold" size={13} color={colors.goldText}>
+            Sigorta karnem
+          </T>
+        </Pressable>
+
+        <Pressable accessibilityRole="button" onPress={() => router.push('/renewals')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
+          <T weight="bold" size={13} color={colors.goldText}>
+            Yenileme tekliflerim
+          </T>
+        </Pressable>
+
+        <Pressable accessibilityRole="button" onPress={() => router.push('/referral')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
+          <T weight="bold" size={13} color={colors.goldText}>
+            Arkadaşını davet et
+          </T>
+        </Pressable>
+
         <Pressable accessibilityRole="button" onPress={() => router.push('/claims')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
           <T weight="bold" size={13} color={colors.goldText}>
             Hasarlarım

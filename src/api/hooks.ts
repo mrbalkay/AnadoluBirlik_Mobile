@@ -12,6 +12,10 @@ import type {
   PolicyDetail,
   PolicySummary,
   Profile,
+  CoverageReport,
+  Referral,
+  Renewal,
+  Survey,
   ClaimDetail,
   ClaimSummary,
   NewClaim,
@@ -41,6 +45,10 @@ export const keys = {
   profile: ['profile'] as const,
   reminders: ['reminders'] as const,
   claims: ['claims'] as const,
+  coverage: ['coverage'] as const,
+  renewals: ['renewals'] as const,
+  surveys: ['surveys'] as const,
+  referral: ['referral'] as const,
   claim: (id: number) => ['claim', id] as const,
 };
 
@@ -254,3 +262,34 @@ export function useAttachClaimDocs(id: number) {
     onSuccess: (d) => qc.setQueryData(keys.claim(id), d),
   });
 }
+
+// ── Aşama 3 ───────────────────────────────────────────────────────────────
+export const useCoverage = () => useQuery({ queryKey: keys.coverage, queryFn: () => api<CoverageReport>('GET', 'coverage-report') });
+
+export const useRenewals = () => useQuery({ queryKey: keys.renewals, queryFn: () => api<Renewal[]>('GET', 'renewals') });
+
+export function useRenewalDecision() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: number; accept: boolean; offer_index?: number; reason?: string }) =>
+      api<Renewal>('POST', `renewals/${v.id}/${v.accept ? 'accept' : 'decline'}`, v.accept ? { offer_index: v.offer_index } : { reason: v.reason }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: keys.renewals });
+      qc.invalidateQueries({ queryKey: keys.messages });
+    },
+  });
+}
+
+export const usePendingSurveys = (enabled: boolean) =>
+  useQuery({ queryKey: keys.surveys, queryFn: () => api<Survey[]>('GET', 'surveys/pending'), enabled, retry: false, staleTime: 5 * 60_000 });
+
+export function useAnswerSurvey() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: number; score: number; comment?: string }) =>
+      api<{ ask_store_review: boolean }>('POST', `surveys/${v.id}`, { score: v.score, comment: v.comment }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.surveys }),
+  });
+}
+
+export const useReferral = () => useQuery({ queryKey: keys.referral, queryFn: () => api<Referral>('GET', 'referral') });
