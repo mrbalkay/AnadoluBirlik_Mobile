@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,6 +13,7 @@ import { ErrorView, Loading, T, Watermark } from '../../components/ui';
 import { colors } from '../../theme';
 import { dismissForToday, dismissedToday } from '../../utils/dayFlag';
 import { useStatusBar } from '../../utils/useStatusBar';
+import { updateWidget } from '../../widgets/register';
 import { formatDate, formatShortDate, formatTL, greeting } from '../../utils/format';
 
 /** Teklif Al / Belgelerim: geniş, temanın iki ana rengiyle */
@@ -57,6 +58,10 @@ export default function HomeScreen() {
   const reminders = useReminders();
   const coverage = useCoverage();
   const renewals = useRenewals();
+  // Android ana ekran widget'ı: veri geldikçe güncelle (yerel modül yoksa sessizce atlanır)
+  useEffect(() => {
+    if (data) updateWidget(data, reminders.data);
+  }, [data, reminders.data]);
   const waitingRenewal = (renewals.data ?? []).find((r) => r.status === 'waiting');
   const upcoming = (reminders.data ?? []).filter((r) => r.kind !== 'policy_expiry' || !data?.expiring.some((e) => e.id === r.action.id)).slice(0, 3);
 

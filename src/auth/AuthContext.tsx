@@ -12,6 +12,7 @@ import { Platform } from 'react-native';
 import { ApiError, DEMO_EMAIL, api, setSession, setUnauthorizedHandler } from '../api/client';
 import type { Customer, LoginResult } from '../api/types';
 import { registerForPush, unregisterPush } from '../notifications/push';
+import { clearWidgetData } from '../widgets/widgetData';
 import { storage } from './storage';
 
 const K = {
@@ -134,6 +135,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // Ağ yoksa da yerel oturum kapanmalı
     }
+    // Widget'ta bir önceki müşterinin tarihleri kalmasın
+    if (Platform.OS === 'android') clearWidgetData();
     await clearLocal();
   }, [clearLocal]);
 
