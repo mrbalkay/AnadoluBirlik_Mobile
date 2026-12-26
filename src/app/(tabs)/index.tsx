@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,6 +11,7 @@ import { RepCard } from '../../components/RepCard';
 import { ScoreRing } from '../../components/ScoreRing';
 import { ErrorView, Loading, T, Watermark } from '../../components/ui';
 import { colors } from '../../theme';
+import { dismissForToday, dismissedToday } from '../../utils/dayFlag';
 import { useStatusBar } from '../../utils/useStatusBar';
 import { formatDate, formatShortDate, formatTL, greeting } from '../../utils/format';
 
@@ -51,6 +53,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { data, isLoading, error, refetch, isRefetching } = useHome();
   // Eski CRM'de uç yoksa kart hiç görünmez
+  const [celebrationHidden, setCelebrationHidden] = useState(() => dismissedToday('celebration_dismissed'));
   const reminders = useReminders();
   const coverage = useCoverage();
   const renewals = useRenewals();
@@ -167,6 +170,35 @@ export default function HomeScreen() {
             </T>
           </Pressable>
         </View>
+
+        {data.celebration && !celebrationHidden ? (
+          <View style={styles.celebration}>
+            <View style={styles.gift}>
+              <Icon name="gift" size={24} color={colors.gold} />
+            </View>
+            <View style={{ flex: 1, gap: 4 }}>
+              <T weight="extrabold" size={16} color="#FFFFFF">
+                {data.celebration.title}
+              </T>
+              <T size={13} color={colors.onNavyMuted} style={{ lineHeight: 19 }}>
+                {data.celebration.message}
+              </T>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  dismissForToday('celebration_dismissed');
+                  setCelebrationHidden(true);
+                }}
+                hitSlop={8}
+                style={{ alignSelf: 'flex-start', marginTop: 4 }}
+              >
+                <T weight="extrabold" size={13} color={colors.gold}>
+                  Teşekkürler
+                </T>
+              </Pressable>
+            </View>
+          </View>
+        ) : null}
 
         {waitingRenewal ? (
           <Pressable accessibilityRole="button" onPress={() => router.push('/renewals')} style={({ pressed }) => [styles.renewal, pressed && { opacity: 0.85 }]}>
@@ -287,6 +319,8 @@ const styles = StyleSheet.create({
   quick: { flex: 1, backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.sandBorder, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center', gap: 7 },
   warnBtn: { flex: 1, height: 52, borderRadius: 16, borderWidth: 1.5, borderColor: colors.warnText, backgroundColor: colors.warnBg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   sosBtn: { flex: 1, height: 52, borderRadius: 16, backgroundColor: colors.sos, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  celebration: { backgroundColor: colors.navy, borderRadius: 18, padding: 16, flexDirection: 'row', gap: 14, borderWidth: 1, borderColor: colors.gold },
+  gift: { width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(200,161,90,0.18)', alignItems: 'center', justifyContent: 'center' },
   renewal: { backgroundColor: colors.okBg, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
   karne: { backgroundColor: colors.card, borderRadius: 18, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 14 },
   upcoming: { backgroundColor: colors.card, borderRadius: 18, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4 },

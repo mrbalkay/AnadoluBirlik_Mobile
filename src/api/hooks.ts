@@ -12,6 +12,7 @@ import type {
   PolicyDetail,
   PolicySummary,
   Profile,
+  PolicyCard,
   CoverageReport,
   Referral,
   Renewal,
@@ -293,3 +294,7 @@ export function useAnswerSurvey() {
 }
 
 export const useReferral = () => useQuery({ queryKey: keys.referral, queryFn: () => api<Referral>('GET', 'referral') });
+
+// ── Aşama 4 ───────────────────────────────────────────────────────────────
+export const usePolicyCard = (id: number) =>
+  useQuery({ queryKey: ['policy-card', id], queryFn: () => api<PolicyCard>('GET', `policies/${id}/card`), enabled: id > 0, staleTime: 60 * 60_000 });

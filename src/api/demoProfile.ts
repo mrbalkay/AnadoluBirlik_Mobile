@@ -20,7 +20,7 @@ function initial(): Profile {
     ],
     pets: [{ name: 'Pamuk', type: 'Kedi', breed: 'British Shorthair', age: '3' }],
     vehicles: [
-      { plate: '34 ABC 123', brand_model: 'Renault Clio', model_year: '2021', type: 'Otomobil', document_serial: 'GA123456', sasi_no: 'VF1R0000000004821', motor_no: 'H4M9910' },
+      { plate: '34 ABC 123', brand_model: 'Renault Clio', model_year: '2021', type: 'Otomobil', document_serial: 'GA123456', sasi_no: 'VF1R0000000004821', motor_no: 'H4M9910', kasko_value: { amount: 1385000, list_month: new Date().toISOString().slice(0, 7), match: 'RENAULT CLIO 1.0 TCe Touch' } },
     ],
     homes: [{ uavt_code: '1234567890', has_dask: 1, dask_expiry: '2027-01-10', has_konut: 0, konut_expiry: null }],
     consents: {

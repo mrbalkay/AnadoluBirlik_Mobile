@@ -109,6 +109,7 @@ export type NotificationKind =
   | 'claim_update'
   | 'renewal_offer'
   | 'survey'
+  | 'celebration'
   | 'general';
 
 export type TargetScreen = 'policy' | 'payments' | 'messages' | 'quote' | 'reminders' | 'claim' | 'renewal' | 'survey' | null;
@@ -144,6 +145,8 @@ export type Home = {
   expiring: PolicySummary[];
   next_installment: Installment | null;
   unread_notifications: number;
+  /** Doğum günü / müşteri yıldönümü (Aşama 4; eski CRM'de yok) */
+  celebration?: { kind: 'birthday' | 'anniversary'; title: string; message: string; years: number | null } | null;
 };
 
 export type QuoteProduct = { code: string; label: string; sub: string; enabled: boolean };
@@ -187,7 +190,17 @@ export type ProfileContact = { phone: string | null; email: string | null; addre
 export type ProfileIdentity = { first_name: string; last_name: string; tc_identity: string | null; birth_date: string | null; gender: Gender };
 export type ProfilePerson = { name: string; tc_identity: string | null; birth_date: string | null; gender: Gender };
 export type ProfilePet = { name: string; type: string | null; breed: string | null; age: string | null };
-export type ProfileVehicle = { plate: string; brand_model: string | null; model_year: string | null; type: string | null; document_serial: string | null; sasi_no: string | null; motor_no: string | null };
+export type ProfileVehicle = {
+  plate: string;
+  brand_model: string | null;
+  model_year: string | null;
+  type: string | null;
+  document_serial: string | null;
+  sasi_no: string | null;
+  motor_no: string | null;
+  /** TSB kasko değer listesinden (Aşama 4; salt okunur, talepte gönderilmez) */
+  kasko_value?: { amount: number; list_month: string; match: string } | null;
+};
 export type ProfileHome = { uavt_code: string | null; has_dask: 0 | 1; dask_expiry: string | null; has_konut: 0 | 1; konut_expiry: string | null };
 export type ConsentChannel = 'sms' | 'whatsapp' | 'email' | 'call';
 export type ProfileConsents = {
@@ -309,3 +322,16 @@ export type Renewal = {
 export type Survey = { id: number; context: 'claim' | 'renewal' | 'welcome'; title: string; question: string };
 
 export type Referral = { code: string; link: string; message: string; invited: number; converted: number };
+
+export type PolicyCard = {
+  policy_number: string;
+  company: string;
+  insured: string;
+  subject: string;
+  type: string;
+  start_date: string;
+  end_date: string;
+  call_center: string | null;
+  verify_url: string;
+  issued_at: string;
+};

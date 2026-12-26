@@ -320,3 +320,16 @@ Ayrıntı: `docs/superpowers/specs/2026-12-26-asama3-karne-yenileme-anket-davet.
 
 - Bildirimler: `renewal_offer` (`screen: 'renewal'`), `survey` (`screen: 'survey'`).
 - Karneden teklif isteği mevcut `quote/request` ile, not "Sigorta karnesinden: …".
+
+## Kutlamalar, kasko değeri, poliçe kartı (2026-12-26)
+
+Ayrıntı: `docs/superpowers/specs/2026-12-26-asama4-kisisel-dokunus.md`.
+
+| Uç | `data` |
+|---|---|
+| `GET home` | `+ celebration: {kind: 'birthday'\|'anniversary', title, message, years} \| null` |
+| `GET profile` | `vehicles[i].kasko_value: {amount, list_month: 'YYYY-MM', match} \| null` (salt okunur; uygulama talepte geri göndermez) |
+| `GET policies/{id}/card` | `{policy_number, company, insured, subject, type, start_date, end_date, call_center, verify_url, issued_at}` |
+
+- Bildirim türü `celebration` (`screen: null`).
+- `verify_url`: CRM'deki herkese açık doğrulama sayfası (`/dogrula/<token>`), kişisel veri göstermez.

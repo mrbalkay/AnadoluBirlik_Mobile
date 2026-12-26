@@ -3,12 +3,14 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
-import { usePolicies, useProfile, useSaveDates } from '../../api/hooks';
+import { useHome, usePolicies, usePolicy, useProfile, useSaveDates } from '../../api/hooks';
 import type { ProfileVehicle } from '../../api/types';
 import { Icon } from '../../components/Icon';
 import { AddButton, FormSheet, ItemCard, PendingBanner, ProfileScreen, isoToTr, type FormField, type FormValues } from '../../components/profile';
 import { Button, ErrorView, Loading, T } from '../../components/ui';
 import { colors } from '../../theme';
+import { whatsappRep } from '../../utils/contact';
+import { formatTL } from '../../utils/format';
 import { estimateInspection } from '../../utils/inspection';
 import { confirmRemove, useSectionRequest } from '../../utils/useProfileSave';
 
@@ -30,6 +32,47 @@ function normPlate(v: string) {
 }
 
 const norm = (p: string) => p.replace(/\s/g, '').toLocaleUpperCase('tr-TR');
+
+
+const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const monthLabel = (ym: string) => {
+  const [y, m] = ym.split('-').map(Number);
+  return m ? `${MONTHS[m - 1]} ${y}` : ym;
+};
+/** "₺1.250.000" → 1250000 */
+const money = (v: string) => Number(v.replace(/[^\d,]/g, '').replace(',', '.')) || 0;
+
+/** TSB kasko değeri; kasko poliçesindeki araç bedelinden %10+ yüksekse teminat uyarısı */
+function KaskoValue({ v, kaskoPolicyId }: { v: ProfileVehicle; kaskoPolicyId: number }) {
+  const policy = usePolicy(kaskoPolicyId);
+  const home = useHome();
+  const kv = v.kasko_value;
+  if (!kv) return null;
+  const insured = money(policy.data?.coverages.find((c) => /araç değeri|araç bedeli/i.test(c.name))?.value ?? '');
+  const low = insured > 0 && kv.amount > insured * 1.1;
+  return (
+    <View style={{ paddingHorizontal: 12, gap: 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Icon name="card" size={16} color={colors.goldText} />
+        <T size={12} color={colors.muted} style={{ flex: 1 }}>
+          Kasko değeri ≈ {formatTL(kv.amount)} · {monthLabel(kv.list_month)} listesi
+        </T>
+      </View>
+      {low ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => void whatsappRep(home.data?.representative, `Merhaba, ${v.plate} aracımın kasko değeri güncel listede ${formatTL(kv.amount)}; poliçemdeki araç bedelini güncellemek istiyorum.`)}
+          style={{ backgroundColor: colors.warnBg, borderRadius: 12, padding: 10, flexDirection: 'row', gap: 8, alignItems: 'center' }}
+        >
+          <Icon name="warning" size={16} color={colors.warnText} />
+          <T size={12} color={colors.warnText} style={{ flex: 1 }}>
+            Poliçenizdeki araç bedeli ({formatTL(insured)}) güncel değerin altında kalmış olabilir. Temsilcime sor
+          </T>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
 
 export default function AraclarimScreen() {
   const { data: p, isLoading, error, refetch, isRefetching } = useProfile();
@@ -109,6 +152,7 @@ export default function AraclarimScreen() {
               onEdit={pending ? undefined : () => setEdit(i)}
               onRemove={pending ? undefined : () => confirmRemove(v.plate, () => void send('vehicles', p.vehicles.filter((_, j) => j !== i)))}
             />
+            <KaskoValue v={v} kaskoPolicyId={policies.data?.find((x) => x.type_code === 'KSK' && norm(x.subject).includes(norm(v.plate)))?.id ?? 0} />
             {p.dates ? (
               <Pressable accessibilityRole="button" accessibilityLabel={`${v.plate} muayene tarihi`} onPress={() => setInsp({ plate: v.plate, initial: { date: p.dates?.inspections.find((x) => norm(x.plate) === norm(v.plate))?.date ?? null } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 }}>
                 <Icon name="calendar" size={16} color={colors.blue} />

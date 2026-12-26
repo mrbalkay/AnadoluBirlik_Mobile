@@ -210,6 +210,7 @@ export async function demoRequest<T>(method: string, rawPath: string, body?: unk
       expiring: list.filter((p) => p.status === 'expiring'),
       next_installment: inst.find((i) => i.status === 'due' || i.status === 'overdue') ?? inst.find((i) => i.status === 'planned') ?? null,
       unread_notifications: notifications.filter((n) => !n.read).length,
+      celebration: { kind: 'anniversary', title: 'Bizimle 3. yılınız', message: 'Üç yıldır bize güvendiğiniz için teşekkür ederiz, Elif Hanım. Temsilciniz Ayşe Yılmaz ve AnadoluBirlik ailesi olarak her zaman yanınızdayız.', years: 3 },
     } satisfies Home);
   }
 
@@ -317,6 +318,16 @@ export async function demoRequest<T>(method: string, rawPath: string, body?: unk
   if (path === 'settings' && method === 'PUT') {
     settings = { ...settings, ...(b as Partial<Settings>) };
     return r(settings);
+  }
+
+  const card = /^policies\/(\d+)\/card$/.exec(path);
+  if (card && method === 'GET') {
+    const d = detail(Number(card[1]));
+    return r({
+      policy_number: d.policy_number, company: d.company, insured: customer.full_name, subject: d.subject, type: d.type,
+      start_date: d.start_date, end_date: d.end_date, call_center: d.insurer?.call_center ?? null,
+      verify_url: `https://crm.anadolubirliksigorta.com.tr/dogrula/demo${d.id}`, issued_at: new Date().toISOString(),
+    });
   }
 
   if (path === 'reminders' && method === 'GET') return r(demoReminders(demoProfileState(), policies(), installments()));

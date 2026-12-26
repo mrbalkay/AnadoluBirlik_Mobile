@@ -131,6 +131,18 @@ export default function PolicyDetailScreen() {
       </View>
 
       <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: insets.bottom + 24 }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Dijital poliçe kartı"
+          onPress={() => router.push({ pathname: '/policy/card/[id]', params: { id: String(p.id) } })}
+          style={({ pressed }) => [styles.cardLink, pressed && { opacity: 0.85 }]}
+        >
+          <Icon name="idcard" size={20} color={colors.gold} />
+          <T weight="extrabold" size={14} color="#FFFFFF" style={{ flex: 1 }}>
+            Dijital poliçe kartı
+          </T>
+          <Icon name="chevronRight" size={18} color={colors.onNavyMuted} />
+        </Pressable>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Button
             label="Poliçe PDF"
@@ -264,6 +276,7 @@ function ServiceRow({ icon, title, sub, onPress, last }: { icon: IconName; title
 }
 
 const styles = StyleSheet.create({
+  cardLink: { backgroundColor: colors.navy, borderRadius: 16, paddingHorizontal: 14, height: 50, flexDirection: 'row', alignItems: 'center', gap: 10 },
   header: { backgroundColor: colors.navy, paddingHorizontal: 16, paddingBottom: 24, gap: 20, overflow: 'hidden' },
   round: {
     width: 44,

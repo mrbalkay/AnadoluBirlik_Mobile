@@ -98,6 +98,7 @@ function Navigator() {
         <Stack.Screen name="coverage" />
         <Stack.Screen name="renewals" />
         <Stack.Screen name="referral" />
+        <Stack.Screen name="policy/card/[id]" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" options={{ contentStyle: { backgroundColor: colors.navy } }} />
