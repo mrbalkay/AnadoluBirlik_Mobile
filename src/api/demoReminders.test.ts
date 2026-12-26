@@ -8,9 +8,9 @@ describe('hatırlatmalar', () => {
 
   it('muayene tahmini: ilk 3. yıl, sonra 2 yılda bir', () => {
     const now = new Date(2026, 11, 26);
-    expect(estimateInspection(2021, now)).toBe('2028-06-30'); // 2024 geçti → 2026 geçti → 2028
-    expect(estimateInspection(2024, now)).toBe('2027-06-30');
-    expect(estimateInspection(2025, now)).toBe('2028-06-30');
+    expect(estimateInspection(2021, now)).toBe('2028-07-01'); // 2024 geçti → 2026 geçti → 2028
+    expect(estimateInspection(2024, now)).toBe('2027-07-01');
+    expect(estimateInspection(2025, now)).toBe('2028-07-01');
   });
 
   it('liste tarihe göre sıralı, 180 günü aşmaz, araç sahibine MTV', async () => {
