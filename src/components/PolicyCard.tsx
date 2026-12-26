@@ -9,6 +9,7 @@ import { Badge, PressableCard, T, type Tone } from './ui';
 const tint: Record<string, string> = { KSK: colors.warnBg, TRF: colors.warnBg, TSS: colors.okBg, KNT: colors.infoBg, DSK: colors.divider };
 
 export function policyBadge(p: PolicySummary): { label: string; tone: Tone } {
+  if (p.vehicle_sold) return { label: 'Araç satıldı', tone: 'neutral' };
   switch (p.status) {
     case 'expiring':
       return { label: p.days_left === 0 ? 'Bugün bitiyor' : `${p.days_left} gün kaldı`, tone: 'warn' };

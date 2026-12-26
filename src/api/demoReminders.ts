@@ -39,13 +39,15 @@ export function demoReminders(p: Profile, policies: PolicySummary[], installment
     }
   }
   const dates = p.dates;
-  for (const v of p.vehicles) {
+  // Satılan araç için muayene / MTV / lastik hatırlatması yok
+  const vehicles = p.vehicles.filter((v) => !v.sold_at);
+  for (const v of vehicles) {
     const known = dates?.inspections.find((x) => x.plate.replace(/\s/g, '') === v.plate.replace(/\s/g, ''));
     const year = Number(v.model_year);
     const date = known?.date ?? (year > 1950 ? estimateInspection(year) : null);
     if (date) add({ id: `insp-${v.plate}`, kind: 'inspection', title: `${v.plate} muayenesi`, subtitle: known ? v.brand_model : 'Tahmini tarih · gerçek tarihi girin', date, estimated: !known, action: { screen: 'vehicles', id: null } });
   }
-  if (p.vehicles.length) {
+  if (vehicles.length) {
     const jan = next(1, 31);
     const jul = next(7, 31);
     const mtv = jan < jul ? jan : jul;

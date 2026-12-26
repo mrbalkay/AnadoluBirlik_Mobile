@@ -20,7 +20,7 @@ function initial(): Profile {
     ],
     pets: [{ name: 'Pamuk', type: 'Kedi', breed: 'British Shorthair', age: '3' }],
     vehicles: [
-      { plate: '34 ABC 123', brand_model: 'Renault Clio', model_year: '2021', type: 'Otomobil', document_serial: 'GA123456', sasi_no: 'VF1R0000000004821', motor_no: 'H4M9910', kasko_value: { amount: 1385000, list_month: new Date().toISOString().slice(0, 7), match: 'RENAULT CLIO 1.0 TCe Touch' } },
+      { plate: '34 ABC 123', brand_model: 'Renault Clio', model_year: '2021', type: 'Otomobil', document_serial: 'GA123456', sasi_no: 'VF1R0000000004821', motor_no: 'H4M9910', kasko_value: { amount: 1385000, list_month: new Date().toISOString().slice(0, 7), match: 'RENAULT CLIO 1.0 TCe Touch' }, sold_at: null },
     ],
     homes: [{ uavt_code: '1234567890', has_dask: 1, dask_expiry: '2027-01-10', has_konut: 0, konut_expiry: null }],
     consents: {
@@ -108,6 +108,27 @@ export function demoProfile(method: string, path: string, b: Record<string, unkn
       d.inspections = list;
     }
     profile = { ...profile, dates: d };
+    return clone(profile);
+  }
+
+  // Araç satıldı (2026-12-26) — satış CRM'de plaka anahtarıyla tutulur, anında uygulanır
+  if ((path === 'profile/vehicles/sold' || path === 'profile/vehicles/unsold') && method === 'POST') {
+    const plate = String(b.plate ?? '');
+    const i = profile.vehicles.findIndex((x) => normPlate(x.plate) === normPlate(plate));
+    if (!plate || i < 0) fail('Bu plaka araçlarınızda yok.');
+    const vehicles = [...profile.vehicles];
+    if (path === 'profile/vehicles/sold') {
+      const date = String(b.sold_at ?? '');
+      if (!ISO.test(date)) fail('Geçerli bir satış tarihi girin.');
+      if (date > new Date().toISOString().slice(0, 10)) fail('Satış tarihi bugünden sonra olamaz.');
+      if (vehicles[i].sold_at) fail('Bu araç zaten satıldı olarak işaretli.');
+      vehicles[i] = { ...vehicles[i], sold_at: date, kasko_value: null };
+    } else {
+      if (!vehicles[i].sold_at) fail('Bu araç satıldı olarak işaretli değil.');
+      const kasko = initial().vehicles.find((x) => normPlate(x.plate) === normPlate(plate))?.kasko_value ?? null;
+      vehicles[i] = { ...vehicles[i], sold_at: null, kasko_value: kasko };
+    }
+    profile = { ...profile, vehicles };
     return clone(profile);
   }
 

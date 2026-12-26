@@ -80,14 +80,26 @@ const rep: Representative = {
   online: true,
 };
 
+/** Satılan aracın trafik / kasko poliçesi geçmişe düşer (CRM ile aynı kural) */
+function withSold(list: PolicySummary[]): PolicySummary[] {
+  const sold = demoProfileState()
+    .vehicles.filter((v) => v.sold_at)
+    .map((v) => ({ key: v.plate.replace(/\s/g, '').toLocaleUpperCase('tr-TR'), at: v.sold_at as string }));
+  if (!sold.length) return list;
+  return list.map((p) => {
+    const s = sold.find((x) => p.subject.replace(/\s/g, '').toLocaleUpperCase('tr-TR').includes(x.key));
+    return s && (p.type_code === 'KSK' || p.type_code === 'TRF') && p.start_date <= s.at ? { ...p, status: 'past', vehicle_sold: true } : p;
+  });
+}
+
 function policies(): PolicySummary[] {
-  return [
+  return withSold([
     { id: 101, policy_number: '1200 4587 3321', type: 'Kasko', type_code: 'KSK', company: 'Türkiye Sigorta', subject: '34 ABC 123', start_date: iso(-350), end_date: iso(15), days_left: 15, status: 'expiring', premium: 22200, payment_type: 'Kredi kartı', installments: { paid: 11, total: 12, amount: 1850 } },
     { id: 102, policy_number: '1200 4587 3322', type: 'Trafik', type_code: 'TRF', company: 'Türkiye Sigorta', subject: '34 ABC 123', start_date: iso(-350), end_date: iso(15), days_left: 15, status: 'expiring', premium: 6400, payment_type: 'Peşin', installments: null },
     { id: 103, policy_number: 'TSS-778120', type: 'Tamamlayıcı Sağlık', type_code: 'TSS', company: 'Anadolu Hayat', subject: 'Aile · 3 kişi', start_date: iso(-270), end_date: iso(95), days_left: 95, status: 'active', premium: 18600, payment_type: 'Kredi kartı', installments: { paid: 9, total: 12, amount: 1550 } },
     { id: 104, policy_number: 'KNT-55410', type: 'Konut', type_code: 'KNT', company: 'Türkiye Sigorta', subject: 'Kadıköy / İstanbul', start_date: iso(-165), end_date: iso(200), days_left: 200, status: 'active', premium: 13950, payment_type: 'Kredi kartı', installments: { paid: 6, total: 9, amount: 1550 } },
     { id: 105, policy_number: 'DASK-9081', type: 'DASK', type_code: 'DSK', company: 'TCIP', subject: 'Kadıköy / İstanbul', start_date: iso(-530), end_date: iso(-165), days_left: -165, status: 'past', premium: 1450, payment_type: 'Peşin', installments: null },
-  ];
+  ]);
 }
 
 function detail(id: number): PolicyDetail {

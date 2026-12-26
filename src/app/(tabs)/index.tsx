@@ -112,14 +112,20 @@ export default function HomeScreen() {
             ) : null}
           </Pressable>
         </View>
-        <View style={{ gap: 4 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Bilgilerim" accessibilityHint="Kişisel bilgilerinizi açar" onPress={() => router.push('/profile')} style={({ pressed }) => [{ gap: 4 }, pressed && { opacity: 0.8 }]}>
           <T size={14} color={colors.onNavyMuted}>
             {greeting()}
           </T>
           <T weight="extrabold" size={26} color="#FFFFFF">
             {data.customer.full_name}
           </T>
-        </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <T weight="bold" size={12} color={colors.gold}>
+              Bilgilerim
+            </T>
+            <Icon name="chevronRight" size={14} color={colors.gold} />
+          </View>
+        </Pressable>
       </View>
 
       <View style={styles.body}>

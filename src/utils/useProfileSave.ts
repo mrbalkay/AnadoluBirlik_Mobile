@@ -14,8 +14,8 @@ export function useSectionRequest() {
   const send = async (section: RequestSection, data: unknown, after?: () => void) => {
     setError(null);
     try {
-      // Kasko değeri CRM'in hesapladığı salt okunur alandır; talebe eklenmez
-      const clean = section === 'vehicles' && Array.isArray(data) ? data.map(({ kasko_value: _k, ...v }: Record<string, unknown>) => v) : data;
+      // Kasko değeri ve satış tarihi CRM'in tuttuğu salt okunur alanlardır; talebe eklenmez
+      const clean = section === 'vehicles' && Array.isArray(data) ? data.map(({ kasko_value: _k, sold_at: _s, ...v }: Record<string, unknown>) => v) : data;
       await req.mutateAsync({ section, data: clean });
       after?.();
       Alert.alert('Talebiniz iletildi', 'Değişiklik temsilcinize gönderildi. Onaylanınca bilgileriniz güncellenecek.');

@@ -7,7 +7,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getMode } from '../api/client';
-import { useSaveSettings, useSettings } from '../api/hooks';
+import { useProfile, useSaveSettings, useSettings } from '../api/hooks';
 import { useAuth } from '../auth/AuthContext';
 import { Icon } from '../components/Icon';
 import { Button, Card, Row, T, Watermark } from '../components/ui';
@@ -23,6 +23,7 @@ export default function AccountScreen() {
   const insets = useSafeAreaInsets();
   const { customer, signOut, biometricAvailable, biometricEnabled, setBiometric } = useAuth();
   const settings = useSettings();
+  const profile = useProfile();
   const [appearance, setAppearance] = useState<AppearancePref>(getAppearancePref());
   const chooseAppearance = (k: AppearancePref) => {
     if (k === appearance) return;
@@ -52,20 +53,20 @@ export default function AccountScreen() {
           Hesabım
         </T>
 
-        {customer ? (
+        {customer || profile.data ? (
           <Card padded={false} style={{ paddingHorizontal: 16, paddingVertical: 4 }}>
-            <Row label="Ad soyad" value={customer.full_name} />
-            <Row label="E-posta" value={customer.email ?? '—'} />
-            <Row label="Telefon" value={customer.phone ?? '—'} />
-            <Row label="TC kimlik" value={customer.tc_masked ?? '—'} />
-            <Row label="Doğum tarihi" value={formatDate(customer.birth_date)} last />
+            <Row label="Ad soyad" value={customer?.full_name || `${profile.data?.identity.first_name ?? ''} ${profile.data?.identity.last_name ?? ''}`.trim() || '—'} />
+            <Row label="E-posta" value={customer?.email ?? profile.data?.contact.email ?? '—'} />
+            <Row label="Telefon" value={customer?.phone ?? profile.data?.contact.phone ?? '—'} />
+            <Row label="TC kimlik" value={customer?.tc_masked ?? profile.data?.identity.tc_identity ?? '—'} />
+            <Row label="Doğum tarihi" value={formatDate(customer?.birth_date ?? profile.data?.identity.birth_date ?? null)} last />
           </Card>
-        ) : null}
-        <Pressable accessibilityRole="button" onPress={() => router.push('/profile')} style={{ paddingVertical: 4, paddingHorizontal: 4 }}>
-          <T weight="bold" size={13} color={colors.goldText}>
-            Bilgilerimi düzenle
+        ) : profile.error ? (
+          <T size={13} color={colors.warnText} style={{ marginHorizontal: 4 }}>
+            Bilgileriniz alınamadı: {(profile.error as Error).message}
           </T>
-        </Pressable>
+        ) : null}
+        <Button label="Bilgilerim — kişisel bilgilerimi gör ve düzenle" icon="user" variant="sand" onPress={() => router.push('/profile')} />
 
         <Card style={{ gap: 14 }}>
           {biometricAvailable ? (

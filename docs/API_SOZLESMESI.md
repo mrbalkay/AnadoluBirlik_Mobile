@@ -333,3 +333,15 @@ Ayrıntı: `docs/superpowers/specs/2026-12-26-asama4-kisisel-dokunus.md`.
 
 - Bildirim türü `celebration` (`screen: null`).
 - `verify_url`: CRM'deki herkese açık doğrulama sayfası (`/dogrula/<token>`), kişisel veri göstermez.
+
+## Araç satıldı (2026-12-26)
+
+Müşteri "Araçlarım"da aracını satıldı olarak işaretler; temsilci trafik/kasko iptali ve prim iadesi işlemini başlatır. CRM'de personel de aynı işareti koyup kaldırabilir.
+
+- `GET profile` → her `vehicles[]` öğesinde `sold_at: "YYYY-MM-DD" | null` (salt okunur; `POST profile/requests` `vehicles` talebinde gönderilmez, gönderilirse yok sayılır).
+- `POST profile/vehicles/sold` `{ plate, sold_at }` → `Profile` (GET profile ile aynı gövde). Anında uygulanır, onay beklemez.
+- `POST profile/vehicles/unsold` `{ plate }` → `Profile`.
+- Hatalar: `422 invalid` + Türkçe mesaj (plaka araçlarda yok, tarih geçersiz/gelecekte, zaten satıldı / satılmış değil). Uç yoksa (eski CRM) `404` → uygulama "Bu özellik için CRM güncellemesi bekleniyor." gösterir.
+- `PolicySummary.vehicle_sold?: boolean` — satılan aracın (plaka eşleşmesi) trafik/kasko poliçeleri `status: "past"` ve `vehicle_sold: true` gelir; uygulama "Araç satıldı" rozeti gösterir, yenileme isteğini kapatır.
+- Arşivlenmiş poliçeler de `status: "past"` gelir.
+- Satılan araç için hatırlatma (muayene, MTV, kış lastiği, poliçe bitişi), sigorta karnesi kalemi, kasko değeri ve yenileme teklifi üretilmez.

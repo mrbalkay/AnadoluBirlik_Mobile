@@ -39,6 +39,8 @@ export type PolicySummary = {
   premium: number | null;
   payment_type: string | null;
   installments: { paid: number; total: number; amount: number | null } | null;
+  /** Poliçenin aracı satıldı (2026-12-26; bu poliçeler `past` gelir) */
+  vehicle_sold?: boolean;
 };
 
 export type PolicyDocument = { id: number; name: string; kind: string; size: number | null };
@@ -200,6 +202,8 @@ export type ProfileVehicle = {
   motor_no: string | null;
   /** TSB kasko değer listesinden (Aşama 4; salt okunur, talepte gönderilmez) */
   kasko_value?: { amount: number; list_month: string; match: string } | null;
+  /** Satış tarihi (YYYY-MM-DD) — doluysa araç satılmıştır (salt okunur) */
+  sold_at?: string | null;
 };
 export type ProfileHome = { uavt_code: string | null; has_dask: 0 | 1; dask_expiry: string | null; has_konut: 0 | 1; konut_expiry: string | null };
 export type ConsentChannel = 'sms' | 'whatsapp' | 'email' | 'call';

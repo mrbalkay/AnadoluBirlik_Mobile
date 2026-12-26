@@ -1,7 +1,7 @@
 /** Ekranların veri kancaları — tek yerde, sorgu anahtarlarıyla birlikte. */
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { api, uploadDocument } from './client';
+import { ApiError, api, uploadDocument } from './client';
 import type {
   CustomerDocument,
   Home,
@@ -188,7 +188,16 @@ export function useProviders(policyId: number, kind: ProviderKind, f: { city: st
 }
 
 // ── Müşteri bilgileri ─────────────────────────────────────────────────────
-export const useProfile = () => useQuery({ queryKey: keys.profile, queryFn: () => api<Profile>('GET', 'profile') });
+export const useProfile = () =>
+  useQuery({
+    queryKey: keys.profile,
+    queryFn: () =>
+      api<Profile>('GET', 'profile').catch((e: unknown) => {
+        // Eski CRM'de uç yok: genel hata yerine ne olduğunu söyle
+        if (e instanceof ApiError && e.status === 404) throw new ApiError('Bilgilerim için CRM güncellemesi bekleniyor.', 404, e.code);
+        throw e;
+      }),
+  });
 
 /** PUT yanıtı profilin kendisi; tedbiren {profile} sarmalı da kabul edilir */
 const unwrap = (r: Profile | { profile: Profile }): Profile => ('profile' in r ? r.profile : r);
@@ -220,6 +229,32 @@ export const useCancelRequest = () =>
     const r = await api<Profile | null>('DELETE', `profile/requests/${id}`);
     return r ?? api<Profile>('GET', 'profile');
   });
+
+// ── Araç satıldı (2026-12-26) ──────────────────────────────────────────────
+const VEHICLE_404 = 'Bu özellik için CRM güncellemesi bekleniyor.';
+function useVehicleSaleMutation<V>(path: 'profile/vehicles/sold' | 'profile/vehicles/unsold') {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: V) => {
+      try {
+        return unwrap(await api<Profile | { profile: Profile }>('POST', path, v));
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 404) throw new ApiError(VEHICLE_404, 404, e.code);
+        throw e;
+      }
+    },
+    onSuccess: (p) => {
+      qc.setQueryData(keys.profile, p);
+      for (const k of [['policies'], keys.home, keys.reminders, keys.coverage, keys.renewals, ['policy']]) {
+        void qc.invalidateQueries({ queryKey: k });
+      }
+    },
+  });
+}
+/** "Aracı sattım" — temsilci iptal / prim iadesi işlemini başlatır */
+export const useVehicleSold = () => useVehicleSaleMutation<{ plate: string; sold_at: string }>('profile/vehicles/sold');
+/** Satışı geri al */
+export const useVehicleUnsold = () => useVehicleSaleMutation<{ plate: string }>('profile/vehicles/unsold');
 
 // ── Hatırlatmalar ─────────────────────────────────────────────────────────
 export const useReminders = () => useQuery({ queryKey: keys.reminders, queryFn: () => api<Reminder[]>('GET', 'reminders') });

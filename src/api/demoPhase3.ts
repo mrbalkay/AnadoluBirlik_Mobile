@@ -19,7 +19,7 @@ export function coverage(p: Profile, policies: PolicySummary[]): CoverageReport 
     if (!has('KNT')) add({ id: 'konut', status: 'suggested', product: 'konut', title: 'Konut sigortası', reason: 'DASK yalnız binayı karşılar; eşya, su baskını, hırsızlık ve yangın için konut sigortası önerilir.', for: null, mandatory: false });
     else add({ id: 'konut', status: 'ok', product: 'konut', title: 'Konut sigortası', reason: 'Eşyalarınız güvence altında.', for: null, mandatory: false });
   }
-  for (const v of p.vehicles) {
+  for (const v of p.vehicles.filter((x) => !x.sold_at)) {
     add(has('TRF', v.plate) ? { id: `trf-${v.plate}`, status: 'ok', product: 'trafik', title: 'Trafik sigortası', reason: 'Yürürlükte.', for: v.plate, mandatory: true } : { id: `trf-${v.plate}`, status: 'missing', product: 'trafik', title: 'Trafik sigortası (zorunlu)', reason: 'Bu araç için yürürlükte trafik sigortası görünmüyor.', for: v.plate, mandatory: true });
     add(has('KSK', v.plate) ? { id: `ksk-${v.plate}`, status: 'ok', product: 'kasko', title: 'Kasko', reason: 'Aracınız kaskolu.', for: v.plate, mandatory: false } : { id: `ksk-${v.plate}`, status: 'suggested', product: 'kasko', title: 'Kasko', reason: 'Trafik sigortası yalnız karşı tarafın zararını öder; kendi aracınız için kasko önerilir.', for: v.plate, mandatory: false });
   }

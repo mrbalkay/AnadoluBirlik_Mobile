@@ -109,6 +109,13 @@ export default function PolicyDetailScreen() {
           <T size={13} color={colors.onNavyMuted}>
             Poliçe No {p.policy_number}
           </T>
+          {p.vehicle_sold ? (
+            <View style={styles.soldBadge} accessibilityLabel="Araç satıldı">
+              <T weight="extrabold" size={12} color="#FFFFFF">
+                Araç satıldı
+              </T>
+            </View>
+          ) : null}
         </View>
         <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 4 }}>
           <View style={[styles.dateBox, { backgroundColor: 'rgba(255,255,255,0.06)' }]}>
@@ -163,7 +170,7 @@ export default function PolicyDetailScreen() {
             style={{ flex: 1 }}
             onPress={askRenewal}
             loading={renewal.isPending}
-            disabled={p.renewal_requested || p.status === 'cancelled'}
+            disabled={p.renewal_requested || p.status === 'cancelled' || !!p.vehicle_sold}
           />
         </View>
 
@@ -276,6 +283,7 @@ function ServiceRow({ icon, title, sub, onPress, last }: { icon: IconName; title
 }
 
 const styles = StyleSheet.create({
+  soldBadge: { alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.16)' },
   cardLink: { backgroundColor: colors.navy, borderRadius: 16, paddingHorizontal: 14, height: 50, flexDirection: 'row', alignItems: 'center', gap: 10 },
   header: { backgroundColor: colors.navy, paddingHorizontal: 16, paddingBottom: 24, gap: 20, overflow: 'hidden' },
   round: {
