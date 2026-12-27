@@ -4,13 +4,14 @@
  * kullan"a dokununca istenir; tercih hatırlanır, sonraki açılışlarda izin
  * penceresi açılmaz. Eski CRM'de ya da tahmin alınamazsa kart görünmez.
  */
+import { router } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import { useEffect, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { useWeather } from '../api/hooks';
 import { colors } from '../theme';
-import { setCarCheck } from '../utils/carAlert';
+import { carAlertAvailable, setCarCheck } from '../utils/carAlert';
 import { currentArea, locationAvailable, type Area } from '../utils/location';
 import { Icon, type IconName } from './Icon';
 import { T } from './ui';
@@ -160,7 +161,17 @@ export function WeatherCard() {
           </T>
         </View>
       </View>
-      {toggle}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12 }}>
+        {toggle}
+        {carAlertAvailable() ? (
+          <Pressable accessibilityRole="button" onPress={() => router.push('/car-alert')} hitSlop={10} style={styles.toggle}>
+            <Icon name="car" size={14} color={colors.goldText} />
+            <T weight="bold" size={12} color={colors.goldText}>
+              Araç uyarısı
+            </T>
+          </Pressable>
+        ) : null}
+      </View>
     </View>
   );
 }

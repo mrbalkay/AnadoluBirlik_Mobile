@@ -97,21 +97,26 @@ export default function HomeScreen() {
               </T>
             </View>
           </Pressable>
-          <Pressable
-            onPress={() => router.push('/notifications')}
-            accessibilityRole="button"
-            accessibilityLabel={`Bildirimler${data.unread_notifications ? `, ${data.unread_notifications} yeni` : ''}`}
-            style={styles.bell}
-          >
-            <Icon name="bell" size={22} color="#FFFFFF" strokeWidth={1.8} />
-            {data.unread_notifications > 0 ? (
-              <View style={styles.badge}>
-                <T weight="extrabold" size={11} color={colors.text}>
-                  {data.unread_notifications > 9 ? '9+' : data.unread_notifications}
-                </T>
-              </View>
-            ) : null}
-          </Pressable>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Pressable onPress={() => router.push('/account')} accessibilityRole="button" accessibilityLabel="Hesabım ve ayarlar" style={styles.bell}>
+              <Icon name="user" size={20} color="#FFFFFF" />
+            </Pressable>
+            <Pressable
+              onPress={() => router.push('/notifications')}
+              accessibilityRole="button"
+              accessibilityLabel={`Bildirimler${data.unread_notifications ? `, ${data.unread_notifications} yeni` : ''}`}
+              style={styles.bell}
+            >
+              <Icon name="bell" size={22} color="#FFFFFF" strokeWidth={1.8} />
+              {data.unread_notifications > 0 ? (
+                <View style={styles.badge}>
+                  <T weight="extrabold" size={11} color={colors.text}>
+                    {data.unread_notifications > 9 ? '9+' : data.unread_notifications}
+                  </T>
+                </View>
+              ) : null}
+            </Pressable>
+          </View>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Bilgilerim" accessibilityHint="Kişisel bilgilerinizi açar" onPress={() => router.push('/profile')} style={({ pressed }) => [{ gap: 4 }, pressed && { opacity: 0.8 }]}>
           <T size={14} color={colors.onNavyMuted}>
