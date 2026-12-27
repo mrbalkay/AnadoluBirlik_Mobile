@@ -69,7 +69,15 @@ export default function PoliciesScreen() {
         <FlatList
           data={list}
           keyExtractor={(p) => String(p.id)}
-          renderItem={({ item }) => <PolicyCard p={item} />}
+          numColumns={2}
+          columnWrapperStyle={{ gap: 12 }}
+          renderItem={({ item, index }) => (
+            <>
+              <PolicyCard p={item} />
+              {/* Tek kalan kart satırı kaplamasın */}
+              {index === list.length - 1 && index % 2 === 0 ? <View style={{ flex: 1, paddingHorizontal: 12 }} /> : null}
+            </>
+          )}
           contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24, gap: 12, flexGrow: 1 }}
           refreshControl={<RefreshControl refreshing={all.isRefetching} onRefresh={() => void all.refetch()} />}
           ListEmptyComponent={<EmptyView title="Bu filtrede poliçe yok" body="Yeni bir sigorta için Teklif Al sekmesini kullanabilirsiniz." />}
