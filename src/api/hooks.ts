@@ -21,6 +21,7 @@ import type {
   ClaimSummary,
   NewClaim,
   Reminder,
+  Weather,
   ProfileContact,
   ConsentChannel,
   RequestSection,
@@ -45,6 +46,7 @@ export const keys = {
   documents: ['documents'] as const,
   profile: ['profile'] as const,
   reminders: ['reminders'] as const,
+  weather: (at: string) => ['weather', at] as const,
   claims: ['claims'] as const,
   coverage: ['coverage'] as const,
   renewals: ['renewals'] as const,
@@ -258,6 +260,21 @@ export const useVehicleUnsold = () => useVehicleSaleMutation<{ plate: string }>(
 
 // ── Hatırlatmalar ─────────────────────────────────────────────────────────
 export const useReminders = () => useQuery({ queryKey: keys.reminders, queryFn: () => api<Reminder[]>('GET', 'reminders') });
+
+// ── Hava ──────────────────────────────────────────────────────────────────
+/** Konum 0,1 dereceye (yaklaşık 10 km) yuvarlanıp gönderilir; yoksa CRM kayıtlı ili kullanır */
+export function useWeather(spot: { lat: number; lng: number } | null, enabled = true) {
+  const q = spot ? `?lat=${spot.lat.toFixed(1)}&lng=${spot.lng.toFixed(1)}` : '';
+  return useQuery({
+    queryKey: keys.weather(q),
+    queryFn: () => api<Weather | null>('GET', `weather${q}`),
+    enabled,
+    staleTime: 15 * 60_000,
+    refetchInterval: 30 * 60_000,
+    retry: false,
+    placeholderData: keepPreviousData,
+  });
+}
 
 /** Ehliyet / pasaport / muayene tarihleri — anında kaydedilir, hatırlatmalar yenilenir */
 export function useSaveDates() {

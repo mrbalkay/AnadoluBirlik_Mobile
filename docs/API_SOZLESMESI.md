@@ -345,3 +345,18 @@ Müşteri "Araçlarım"da aracını satıldı olarak işaretler; temsilci trafik
 - `PolicySummary.vehicle_sold?: boolean` — satılan aracın (plaka eşleşmesi) trafik/kasko poliçeleri `status: "past"` ve `vehicle_sold: true` gelir; uygulama "Araç satıldı" rozeti gösterir, yenileme isteğini kapatır.
 - Arşivlenmiş poliçeler de `status: "past"` gelir.
 - Satılan araç için hatırlatma (muayene, MTV, kış lastiği, poliçe bitişi), sigorta karnesi kalemi, kasko değeri ve yenileme teklifi üretilmez.
+
+## Hava ve yol notu (2026-12-27)
+
+`GET weather[?lat=41.0&lng=29.0]` → `Weather | null`
+
+```
+{ source: 'location' | 'city', place: string | null,
+  now: { temp, feels, label, icon: sun|moon|cloudSun|cloud|fog|rain|snow|storm },
+  today: { min, max, rain_chance },
+  drive: { level: 'ok' | 'caution' | 'danger', kind, title, text } }
+```
+
+- Uygulama konumu 0,1 dereceye yuvarlayıp gönderir; sunucu müşteriyle ilişkilendirip saklamaz. Konum yoksa müşterinin kayıtlı ili; il de yoksa `null` (uygulama yalnız konum önerir).
+- `503 weather_unavailable`: tahmin alınamadı. `404`: eski CRM. İkisinde de kart görünmez.
+- `drive`: önümüzdeki 12 saat. Sabah buzlanma bildirimi aynı kuralı kullanır (`weather_alert`, `weather_alerts` tercihi).

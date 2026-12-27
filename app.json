@@ -85,7 +85,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Hasar bildiriminde ve acil durumda olay yerinizi temsilcinize iletmek için konumunuz kullanılır.",
+          "locationWhenInUsePermission": "Hasar bildiriminde ve acil durumda olay yerinizi temsilcinize iletmek, ana sayfada bulunduğunuz yerin hava ve yol durumunu göstermek için konumunuz kullanılır.",
           "isAndroidBackgroundLocationEnabled": false,
           "isIosBackgroundLocationEnabled": false
         }

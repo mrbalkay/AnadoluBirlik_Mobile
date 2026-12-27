@@ -10,6 +10,7 @@ import { ReminderRow } from '../../components/ReminderRow';
 import { RepCard } from '../../components/RepCard';
 import { ScoreRing } from '../../components/ScoreRing';
 import { ErrorView, Loading, T, Watermark } from '../../components/ui';
+import { WeatherCard } from '../../components/WeatherCard';
 import { colors } from '../../theme';
 import { dismissForToday, dismissedToday } from '../../utils/dayFlag';
 import { useStatusBar } from '../../utils/useStatusBar';
@@ -130,6 +131,8 @@ export default function HomeScreen() {
 
       <View style={styles.body}>
         <RepCard rep={data.representative} />
+
+        <WeatherCard />
 
         {exp ? (
           <Pressable

@@ -10,7 +10,7 @@ const hidden = Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibility
 export type IconName =
   | 'home' | 'doc' | 'plus' | 'card' | 'headset' | 'bell' | 'phone' | 'whatsapp' | 'mail'
   | 'chevronRight' | 'chevronLeft' | 'search' | 'warning' | 'folder' | 'download' | 'refresh'
-  | 'share' | 'check' | 'clock' | 'calendar' | 'send' | 'clip' | 'faceid' | 'logout' | 'plusCircle' | 'docCheck' | 'camera' | 'image' | 'upload' | 'trash' | 'pin' | 'hospital' | 'wrench' | 'users' | 'car' | 'user' | 'shield' | 'pencil' | 'heart' | 'cloud' | 'tire' | 'receipt' | 'passport' | 'idcard' | 'shieldAlert' | 'siren' | 'book' | 'mapPin' | 'star' | 'gift' | 'award';
+  | 'share' | 'check' | 'clock' | 'calendar' | 'send' | 'clip' | 'faceid' | 'logout' | 'plusCircle' | 'docCheck' | 'camera' | 'image' | 'upload' | 'trash' | 'pin' | 'hospital' | 'wrench' | 'users' | 'car' | 'user' | 'shield' | 'pencil' | 'heart' | 'cloud' | 'tire' | 'receipt' | 'passport' | 'idcard' | 'shieldAlert' | 'siren' | 'book' | 'mapPin' | 'star' | 'gift' | 'award' | 'sun' | 'moon' | 'cloudSun' | 'cloudPlain' | 'fog' | 'snow' | 'storm';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number };
 
@@ -123,6 +123,20 @@ function render(name: IconName, p: Record<string, unknown>) {
       return <Path {...p} d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z" />;
     case 'award':
       return (<><Circle {...p} cx="12" cy="9" r="6" /><Path {...p} d="M8.2 13.9L7 22l5-3 5 3-1.2-8.1" /></>);
+    case 'sun':
+      return (<><Circle {...p} cx="12" cy="12" r="4" /><Path {...p} d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>);
+    case 'moon':
+      return <Path {...p} d="M20 14.5A8.5 8.5 0 119.5 4a6.5 6.5 0 0010.5 10.5z" />;
+    case 'cloudSun':
+      return (<><Path {...p} d="M12 2v2M4.9 4.9l1.4 1.4M2 12h2M19.1 4.9l-1.4 1.4M8.2 12.6a4 4 0 117.6-1.9" /><Path {...p} d="M17 20a3.5 3.5 0 00.3-7 5 5 0 00-9.5 1.2A3 3 0 008 20z" /></>);
+    case 'cloudPlain':
+      return <Path {...p} d="M17.5 19a4.5 4.5 0 00.4-9A6 6 0 006.3 11.2 4 4 0 007 19z" />;
+    case 'fog':
+      return (<><Path {...p} d="M17.5 14a4.2 4.2 0 00.4-8A6 6 0 006.3 7.2 3.5 3.5 0 006 14" /><Path {...p} d="M4 18h16M7 22h10" /></>);
+    case 'snow':
+      return (<><Path {...p} d="M17.5 15a4.5 4.5 0 00.4-9A6 6 0 006.3 7.2 4 4 0 007 15z" /><Path {...p} d="M8 19h.01M12 18h.01M16 19h.01M10 22h.01M14 22h.01" /></>);
+    case 'storm':
+      return (<><Path {...p} d="M17.5 15a4.5 4.5 0 00.4-9A6 6 0 006.3 7.2 4 4 0 007 15" /><Path {...p} d="M13 11l-3 5h4l-3 5" /></>);
     case 'pencil':
       return <Path {...p} d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" />;
     case 'logout':

@@ -344,6 +344,21 @@ export async function demoRequest<T>(method: string, rawPath: string, body?: unk
 
   if (path === 'reminders' && method === 'GET') return r(demoReminders(demoProfileState(), policies(), installments()));
 
+  if (path === 'weather' && method === 'GET') {
+    return r({
+      source: params.has('lat') ? 'location' : 'city',
+      place: params.has('lat') ? null : 'Ankara',
+      now: { temp: 1, feels: -3, label: 'Parçalı bulutlu', icon: 'cloudSun' },
+      today: { min: -4, max: 5, rain_chance: 20 },
+      drive: {
+        level: 'danger',
+        kind: 'ice',
+        title: 'Buzlanma riski',
+        text: 'Yollar buzlu olabilir. Yavaş gidin, takip mesafenizi artırın; köprü ve gölgeli kesimlere dikkat edin.',
+      },
+    });
+  }
+
   const p3 = demoPhase3(method, path, b, demoProfileState(), policies());
   if (p3 !== undefined) return r(p3);
 

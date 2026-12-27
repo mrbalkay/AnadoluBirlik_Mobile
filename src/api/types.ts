@@ -126,6 +126,15 @@ export type AppNotification = {
   target: { screen: TargetScreen; id: number | null };
 };
 
+/** GET weather — il de konum da yoksa null */
+export type Weather = {
+  source: 'location' | 'city';
+  place: string | null;
+  now: { temp: number; feels: number | null; label: string; icon: string };
+  today: { min: number | null; max: number | null; rain_chance: number | null };
+  drive: { level: 'ok' | 'caution' | 'danger'; kind: string; title: string; text: string };
+};
+
 export type Pagination = { total: number; page: number; per_page: number; total_pages: number };
 
 export type NotificationList = { items: AppNotification[]; unread: number; pagination?: Pagination };
