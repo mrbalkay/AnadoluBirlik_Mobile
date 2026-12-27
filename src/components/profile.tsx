@@ -187,7 +187,7 @@ export function trToIso(v: string): string | null | 'invalid' {
   return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
-function maskDate(v: string): string {
+export function maskDate(v: string): string {
   const d = v.replace(/\D/g, '').slice(0, 8);
   if (d.length <= 2) return d;
   if (d.length <= 4) return `${d.slice(0, 2)}.${d.slice(2)}`;

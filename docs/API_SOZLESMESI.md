@@ -392,3 +392,38 @@ Müşterinin kendi defteridir: CRM'de ekranı yoktur, temsilciye bildirim gitmez
 ## Kaza asistanı (2026-12-27)
 
 Yeni uç yoktur. Taslak ve fotoğraflar telefonda durur; gönderince fotoğraflar `POST documents` (`doc_type: hasar`, başlık `Kaza: <kare adı>`), ardından `POST claims` (`type: accident`). Karşı sürücünün adı, telefonu ve sigortası `description` metninin sonuna eklenir. CRM, bir saat içinde aynı poliçe, gün, saat ve metinle gelen ikinci bildirimi ilk kayda bağlar.
+
+## Aile paylaşımı (2026-12-27)
+
+Paylaşan seçtiği poliçeler için kod üretir; yakını kendi hesabıyla girip kodu yazar. Kod 48 saat geçerli, tek kullanımlık, yalnız oluşturma yanıtında gelir.
+
+- `GET sharing` → `{ given: GivenShare[], received: ReceivedShare[], consent: { version, text } }`
+- `POST sharing` `{ label (≤60), policy_ids, include_pdf, consent: true, consent_version }` → `{ code: "K7MD-4PXR", share: GivenShare }`
+- `PUT sharing/{id}` `{ policy_ids, include_pdf, consent: true, consent_version }` → `GivenShare` (yalnız paylaşan)
+- `POST sharing/accept` `{ code }` → `GET sharing` gövdesi
+- `DELETE sharing/{id}` → `null` (paylaşan kaldırır, görüntüleyen ayrılır)
+- `GET sharing/{id}/policies/{policyId}` → fiyatsız poliçe + `owner_name, coverages, documents, call_center, verify_url`
+- `GET sharing/{id}/policies/{policyId}/documents/{docId}` → dosya
+- Prim, ödeme ve hasar hiç dönmez. PDF yalnız `include_pdf` ile; sağlık, hayat, ferdi kaza ve seyahatte hiçbir zaman.
+- Hatalar: `422 missing_label | no_policies | too_many_policies | invalid_policy | consent_required | invalid_code | own_code`, `404 not_found`, `429 too_many`, `503 schema_outdated`.
+- Bildirim: `kind: policy_share`, `screen: sharing`.
+
+## Evimdeki eşyalar (2026-12-27)
+
+Yalnız müşteri görür; CRM'de personel ekranı yoktur.
+
+- `GET belongings` → `Belonging[]`: `{ id, name, room, room_label, brand, serial_no, price, purchased_at, photos: [{ id, kind: item | invoice }] }`
+- `POST belongings` · `PUT belongings/{id}` `{ name, room, brand, serial_no, price, purchased_at }` → `Belonging`; `DELETE belongings/{id}` → `null`
+- `POST belongings/{id}/photos` multipart `file` (JPEG/PNG, ≤8 MB), `kind` → `Belonging`; `GET` dosya; `DELETE belongings/{id}/photos/{photoId}` → `Belonging`
+- `room`: `living | bedroom | kitchen | bath | kids | office | storage | other`
+- Sınır: 100 eşya, eşya başına 4 fotoğraf, toplam 200 MB.
+- `POST claims` isteğe bağlı `belonging_ids: number[]` (≤30): liste açıklamaya, fotoğraf kopyaları hasar evrakına geçer. Eski CRM alanı yok sayar.
+- Hatalar: `422 missing_name | invalid_price | invalid_date | too_many_photos`, `413 file_too_large`, `415 unsupported_type`, `429 too_many | storage_full`, `404 not_found`, `503 schema_outdated`.
+
+## Cüzdan kartı (2026-12-27)
+
+`GET policies/{id}/wallet` → `{ apple_url | null, google_url | null }`. Kurulmayan taraf ya da süresi dolmuş poliçe `null`; düğme görünmez. `apple_url` 10 dakika geçerlidir, uygulama dokunuşta yenisini ister ve sistem tarayıcısında açar.
+
+## Seyahatim ve "Poliçem bunu karşılar mı?" (2026-12-27)
+
+Yeni uç yoktur. Seyahat planı telefonda durur; teklif `POST quote/request` `{ type: 'seyahat', note: 'Seyahat planı: …' }` ile gider (CRM bu önekle ayırır). Poliçe sorusu `POST messages` ile, başında poliçe türü, konusu ve numarasıyla gider.

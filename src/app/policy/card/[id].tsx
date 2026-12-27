@@ -2,16 +2,17 @@
  * Dijital poliçe kartı — trafik kontrolünde ya da hastanede hızlıca göstermek için.
  * QR, CRM'deki herkese açık doğrulama sayfasını açar (kişisel veri göstermez).
  * Kart sorgu önbelleğinde kalır; bağlantı yokken son görülen kart gösterilir.
- * Apple / Google Wallet desteği hesap ayarları tamamlanınca eklenecek (Aşama 4 tasarımı).
+ * Cüzdan düğmesi yalnız CRM bağlantı verince görünür (/firma/cuzdan-kartlari kurulumu).
  */
 import { useLocalSearchParams } from 'expo-router';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
-import { usePolicyCard } from '../../../api/hooks';
+import { freshWallet, usePolicyCard, useWallet } from '../../../api/hooks';
 import { Icon } from '../../../components/Icon';
 import { ProfileScreen } from '../../../components/profile';
-import { ErrorView, Loading, T } from '../../../components/ui';
+import { Button, ErrorView, Loading, T } from '../../../components/ui';
 import { colors } from '../../../theme';
 import { formatDate } from '../../../utils/format';
 
@@ -31,6 +32,22 @@ function Line({ label, value }: { label: string; value: string }) {
 export default function PoliceKartiScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: c, isLoading, error, refetch } = usePolicyCard(Number(id));
+  const wallet = useWallet(Number(id));
+  const [adding, setAdding] = useState(false);
+  const pick = (w: typeof wallet.data) => (Platform.OS === 'ios' ? w?.apple_url : Platform.OS === 'android' ? w?.google_url : null) ?? null;
+
+  const addToWallet = async () => {
+    setAdding(true);
+    try {
+      const url = pick(await freshWallet(Number(id)));
+      if (!url) throw new Error('Bu poliçe için cüzdan kartı şu anda hazırlanamıyor.');
+      await Linking.openURL(url);
+    } catch (e) {
+      Alert.alert('Cüzdana eklenemedi', (e as Error).message);
+    } finally {
+      setAdding(false);
+    }
+  };
 
   if (isLoading) return <Loading />;
   if (!c) return <ErrorView message={(error as Error)?.message ?? 'Poliçe kartı alınamadı.'} onRetry={refetch} />;
@@ -75,6 +92,8 @@ export default function PoliceKartiScreen() {
         </T>
       </View>
 
+      {valid && pick(wallet.data) ? <Button label={Platform.OS === 'ios' ? "Apple Cüzdan'a ekle" : "Google Cüzdan'a ekle"} icon="card" iconColor={colors.gold} loading={adding} onPress={() => void addToWallet()} /> : null}
+
       {c.call_center ? (
         <Pressable accessibilityRole="button" onPress={() => void Linking.openURL(`tel:${c.call_center!.replace(/[^\d+]/g, '')}`)} style={styles.call}>
           <Icon name="phone" size={20} color={colors.goldText} />
@@ -89,7 +108,7 @@ export default function PoliceKartiScreen() {
         </Pressable>
       ) : null}
       <T size={11} color={colors.muted} style={{ lineHeight: 16 }}>
-        {"Apple Wallet ve Google Wallet'a ekleme yakında. Resmî işlemlerde poliçe PDF'inizi de yanınızda bulundurun."}
+        {"Resmî işlemlerde poliçe PDF'inizi de yanınızda bulundurun."}
       </T>
     </ProfileScreen>
   );

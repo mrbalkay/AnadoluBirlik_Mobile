@@ -100,6 +100,9 @@ export function openTarget(screen: TargetScreen | undefined, id?: number | null)
     case 'survey':
       router.push('/(tabs)');
       break;
+    case 'sharing':
+      router.push('/sharing');
+      break;
     case 'safety':
       router.push('/safe');
       break;

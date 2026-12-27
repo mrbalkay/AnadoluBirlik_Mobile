@@ -328,6 +328,11 @@ export default function HomeScreen() {
           <Quick label="Kaza asistanı" icon="shieldAlert" tint={colors.warnBg} color={colors.warnText} onPress={() => router.push('/accident')} />
           <Quick label="Aracım" icon="car" tint={colors.infoBg} color={colors.blue} onPress={() => router.push('/vehicle')} />
         </View>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Quick label="Seyahatim" icon="plane" tint={colors.infoBg} color={colors.blue} onPress={() => router.push('/travel')} />
+          <Quick label="Eşyalarım" icon="sofa" tint={colors.tintPurple} color={colors.purple} onPress={() => router.push('/belongings')} />
+          <Quick label="Paylaşım" icon="users" tint={colors.sand} color={colors.goldText} onPress={() => router.push('/sharing')} />
+        </View>
 
         <View style={{ gap: 10 }}>
           <T weight="extrabold" size={12} color={colors.goldText} style={{ letterSpacing: 1.2, paddingHorizontal: 4 }}>

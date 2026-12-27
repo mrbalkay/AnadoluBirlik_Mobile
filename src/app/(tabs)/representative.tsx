@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
   FlatList,
@@ -111,6 +112,11 @@ export default function RepresentativeScreen() {
       />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 10 }} style={{ flexGrow: 0 }}>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/ask')} style={styles.chip}>
+          <T weight="bold" size={12} color={colors.goldText}>
+            Poliçem bunu karşılar mı?
+          </T>
+        </Pressable>
         {QUICK.map((q) => (
           <Pressable key={q} accessibilityRole="button" onPress={() => submit(q)} style={styles.chip}>
             <T weight="bold" size={12}>

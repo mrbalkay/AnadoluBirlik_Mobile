@@ -34,6 +34,7 @@ import { demoReminders } from './demoReminders';
 import { demoClaims } from './demoClaims';
 import { demoPhase3 } from './demoPhase3';
 import { demoSafety } from './demoSafety';
+import { demoHousehold } from './demoHousehold';
 
 const iso = (offsetDays: number) => {
   const d = new Date();
@@ -347,6 +348,9 @@ export async function demoRequest<T>(method: string, rawPath: string, body?: unk
     const v = demoSafety(method, path, params, b, demoProfileState().vehicles);
     if (v !== undefined) return r(v);
   }
+
+  const hh = demoHousehold(method, path, b, policies(), (id) => detail(id));
+  if (hh !== undefined) return r(hh);
 
   if (path === 'reminders' && method === 'GET') return r(demoReminders(demoProfileState(), policies(), installments()));
 

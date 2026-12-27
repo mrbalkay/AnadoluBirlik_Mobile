@@ -229,6 +229,23 @@ export default function PolicyDetailScreen() {
           </View>
         ) : null}
 
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push({ pathname: '/ask', params: { policy: String(p.id) } })}
+          style={({ pressed }) => [styles.ask, pressed && { opacity: 0.85 }]}
+        >
+          <Icon name="help" size={22} color={colors.goldText} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <T weight="extrabold" size={14}>
+              Poliçem bunu karşılar mı?
+            </T>
+            <T size={12} color={colors.muted}>
+              Temsilcinize mesaj ya da arama ile sorun
+            </T>
+          </View>
+          <Icon name="chevronRight" size={18} color={colors.muted} />
+        </Pressable>
+
         {['TSS', 'OSS'].includes(p.type_code) ? (
           <Button label="Temsilciyi Ara" icon="phone" variant="outlineWarn" height={52} onPress={() => void callRep(home.data?.representative)} />
         ) : (
@@ -296,6 +313,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  ask: { backgroundColor: colors.card, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
   dateBox: { flex: 1, borderRadius: 14, padding: 12, gap: 4 },
   svc: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 10 },
   svcDivider: { borderBottomWidth: 1, borderBottomColor: colors.divider },

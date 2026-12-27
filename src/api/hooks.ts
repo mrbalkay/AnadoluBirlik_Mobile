@@ -1,8 +1,16 @@
 /** Ekranların veri kancaları — tek yerde, sorgu anahtarlarıyla birlikte. */
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { ApiError, api, uploadDocument } from './client';
+import { ApiError, api, uploadBelongingPhoto, uploadDocument } from './client';
 import type {
+  Belonging,
+  BelongingInput,
+  LocalFile,
+  ShareInput,
+  SharedPolicyDetail,
+  Sharing,
+  GivenShare,
+  WalletLinks,
   CustomerDocument,
   Home,
   Message,
@@ -59,6 +67,8 @@ export const keys = {
   claim: (id: number) => ['claim', id] as const,
   safety: ['safety'] as const,
   expenses: (plate: string) => ['expenses', plate] as const,
+  sharing: ['sharing'] as const,
+  belongings: ['belongings'] as const,
 };
 
 export const useHome = () => useQuery({ queryKey: keys.home, queryFn: () => api<Home>('GET', 'home') });
@@ -400,3 +410,63 @@ export function useDeleteExpense(plate: string) {
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.expenses(plate) }),
   });
 }
+
+// ── Aile paylaşımı (2026-12-27) ───────────────────────────────────────────
+export const useSharing = () =>
+  useQuery({ queryKey: keys.sharing, queryFn: () => api<Sharing>('GET', 'sharing').catch(waitingCrm), retry: false });
+
+export const useSharedPolicy = (share: number, policy: number) =>
+  useQuery({ queryKey: ['shared-policy', share, policy], queryFn: () => api<SharedPolicyDetail>('GET', `sharing/${share}/policies/${policy}`), enabled: share > 0 && policy > 0, retry: false });
+
+export function useSaveShare() {
+  const qc = useQueryClient();
+  return useMutation({
+    /** `id` yoksa yeni paylaşım: yanıtta kod bir kez gelir */
+    mutationFn: ({ id, ...v }: ShareInput & { id?: number }): Promise<{ code: string | null }> =>
+      id
+        ? api<GivenShare>('PUT', `sharing/${id}`, v).then(() => ({ code: null }))
+        : api<{ code: string; share: GivenShare }>('POST', 'sharing', v).catch(waitingCrm),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.sharing }),
+  });
+}
+
+export function useAcceptShare() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) => api<Sharing>('POST', 'sharing/accept', { code }).catch(waitingCrm),
+    onSuccess: (d) => qc.setQueryData(keys.sharing, d),
+  });
+}
+
+export function useEndShare() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => api<null>('DELETE', `sharing/${id}`),
+    onSettled: () => {
+      qc.removeQueries({ queryKey: ['shared-policy'] });
+      return qc.invalidateQueries({ queryKey: keys.sharing });
+    },
+  });
+}
+
+// ── Evimdeki eşyalar (2026-12-27) ─────────────────────────────────────────
+export const useBelongings = () =>
+  useQuery({ queryKey: keys.belongings, queryFn: () => api<Belonging[]>('GET', 'belongings').catch(waitingCrm), retry: false });
+
+function useBelongingMutation<V>(fn: (v: V) => Promise<Belonging | null>) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: fn, onSuccess: () => qc.invalidateQueries({ queryKey: keys.belongings }) });
+}
+
+export const useSaveBelonging = () =>
+  useBelongingMutation(({ id, ...v }: BelongingInput & { id?: number }) => (id ? api<Belonging>('PUT', `belongings/${id}`, v) : api<Belonging>('POST', 'belongings', v).catch(waitingCrm)));
+export const useDeleteBelonging = () => useBelongingMutation((id: number) => api<null>('DELETE', `belongings/${id}`));
+export const useAddBelongingPhoto = () => useBelongingMutation((v: { id: number; file: LocalFile; kind: 'item' | 'invoice' }) => uploadBelongingPhoto(v.id, v.file, v.kind));
+export const useDeleteBelongingPhoto = () => useBelongingMutation((v: { id: number; photo: number }) => api<Belonging>('DELETE', `belongings/${v.id}/photos/${v.photo}`));
+
+// ── Cüzdan kartı (2026-12-27) ─────────────────────────────────────────────
+/** Eski CRM'de uç yok (404) ya da kurulum yapılmadı: düğme görünmez */
+export const useWallet = (id: number) =>
+  useQuery({ queryKey: ['wallet', id], queryFn: () => api<WalletLinks>('GET', `policies/${id}/wallet`), enabled: id > 0, retry: false });
+/** Apple bağlantısı 10 dakika geçerli: dokunulunca yenisi istenir */
+export const freshWallet = (id: number) => api<WalletLinks>('GET', `policies/${id}/wallet`);

@@ -8,13 +8,15 @@ import { useMemo, useState } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
 
 import { ApiError, uploadDocument } from '../../api/client';
-import { useCreateClaim, usePolicies } from '../../api/hooks';
+import { useBelongings, useCreateClaim, usePolicies } from '../../api/hooks';
 import type { ClaimType, CustomerDocument, LocalFile, NewClaim } from '../../api/types';
 import { DocumentSheet } from '../../components/DocumentSheet';
 import { Icon, type IconName } from '../../components/Icon';
 import { ProfileScreen, isoToTr, trToIso } from '../../components/profile';
 import { Button, ErrorView, Loading, T } from '../../components/ui';
 import { colors, fonts } from '../../theme';
+import { asksBelongings } from '../../utils/belongings';
+import { formatTL } from '../../utils/format';
 import { currentSpot, locationAvailable, type Spot } from '../../utils/location';
 
 const TYPES: { id: ClaimType; label: string; icon: IconName }[] = [
@@ -91,6 +93,8 @@ export default function HasarBildirScreen() {
   const [otherPlate, setOtherPlate] = useState('');
   const [report, setReport] = useState<'agreed' | 'police' | 'none' | null>(null);
   const [files, setFiles] = useState<LocalFile[]>([]);
+  const [items, setItems] = useState<number[]>([]);
+  const belongings = useBelongings();
   const [sheet, setSheet] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -98,6 +102,8 @@ export default function HasarBildirScreen() {
   if (policies.error) return <ErrorView message={(policies.error as Error).message} onRetry={policies.refetch} />;
 
   const policy = eligible.find((p) => p.id === policyId);
+
+  const mine = policy && asksBelongings(policy.type_code, type) ? (belongings.data ?? []) : [];
 
   const locate = async () => {
     setLocating(true);
@@ -153,6 +159,7 @@ export default function HasarBildirScreen() {
         ...(type === 'accident' && otherParty && otherPlate.trim() ? { other_plate: otherPlate.trim().toLocaleUpperCase('tr-TR') } : {}),
         ...(type === 'accident' && report ? { report_type: report } : {}),
         document_ids: ids,
+        ...(mine.length && items.length ? { belonging_ids: items } : {}),
       };
       const c = await create.mutateAsync(body);
       Alert.alert('Hasar bildiriminiz alındı', 'Temsilciniz en kısa sürede sizi arayacak. Dosyanızı buradan takip edebilirsiniz.');
@@ -260,6 +267,28 @@ export default function HasarBildirScreen() {
               style={[styles.input, { height: 130, paddingTop: 12, textAlignVertical: 'top' }]}
             />
           </View>
+          {mine.length ? (
+            <View style={{ gap: 8 }}>
+              <Label>Hangi eşyalar zarar gördü? (listenizden)</Label>
+              {mine.map((x) => {
+                const on = items.includes(x.id);
+                return (
+                  <Pressable key={x.id} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => setItems(on ? items.filter((i) => i !== x.id) : [...items, x.id])} style={[styles.file, on && styles.policyOn]}>
+                    <Icon name={on ? 'check' : 'sofa'} size={18} color={on ? colors.gold : colors.goldText} />
+                    <T weight="bold" size={14} color={on ? '#FFFFFF' : colors.text} style={{ flex: 1 }} numberOfLines={1}>
+                      {x.name}
+                    </T>
+                    <T size={12} color={on ? colors.onNavyMuted : colors.muted}>
+                      {[x.price !== null ? formatTL(x.price, { cents: false }) : null, x.photos.length ? `${x.photos.length} fotoğraf` : null].filter(Boolean).join(' · ')}
+                    </T>
+                  </Pressable>
+                );
+              })}
+              <T size={12} color={colors.muted} style={{ lineHeight: 18 }}>
+                Seçtiklerinizin bilgisi ve fotoğrafları temsilcinize gider.
+              </T>
+            </View>
+          ) : null}
           {type === 'accident' ? (
             <>
               <View style={styles.switchRow}>

@@ -33,6 +33,9 @@ type Props = {
   /** Tür seçimi gizlenir, bu tür kullanılır (ör. hasar fotoğrafları) */
   fixedType?: DocType;
   title?: string;
+  /** Yalnız fotoğraf (PDF seçeneği gizli) */
+  photosOnly?: boolean;
+  note?: string;
 };
 
 function Option({ icon, label, onPress, disabled }: { icon: IconName; label: string; onPress: () => void; disabled: boolean }) {
@@ -48,7 +51,7 @@ function Option({ icon, label, onPress, disabled }: { icon: IconName; label: str
   );
 }
 
-export function DocumentSheet({ visible, initialType = 'ruhsat', onClose, onPicked, fixedType, title = 'Belge ekle' }: Props) {
+export function DocumentSheet({ visible, initialType = 'ruhsat', onClose, onPicked, fixedType, title = 'Belge ekle', photosOnly, note = 'Belgeniz yalnız temsilcinizle paylaşılır. En çok 15 MB.' }: Props) {
   const insets = useSafeAreaInsets();
   const [picked, setType] = useState<DocType>(initialType);
   const type = fixedType ?? picked;
@@ -108,11 +111,11 @@ export function DocumentSheet({ visible, initialType = 'ruhsat', onClose, onPick
           <View style={{ gap: 8 }}>
             <Option disabled={busy} icon="camera" label="Fotoğraf çek" onPress={() => void run(() => fromCamera(type))} />
             <Option disabled={busy} icon="image" label="Galeriden seç" onPress={() => void run(() => fromLibrary(type))} />
-            <Option disabled={busy} icon="doc" label="Dosya seç (PDF)" onPress={() => void run(fromFiles)} />
+            {photosOnly ? null : <Option disabled={busy} icon="doc" label="Dosya seç (PDF)" onPress={() => void run(fromFiles)} />}
           </View>
         )}
         <T size={11} color={colors.muted} style={{ textAlign: 'center' }}>
-          Belgeniz yalnız temsilcinizle paylaşılır. En çok 15 MB.
+          {note}
         </T>
       </View>
     </Modal>

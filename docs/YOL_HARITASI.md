@@ -7,15 +7,14 @@ Hazırlayan: Mehmet BALKAY
 1. **İyiyim** — depremde yakınlara SMS, temsilciye durum bildirimi.
 2. **Kaza asistanı** — kaza yerinde adım adım dosya, internetsiz doldurma.
 3. **Aracım** — park yeri, giderler, muayene, poliçe ve kasko değeri.
+4. **Seyahatim** — ülke ve tarihe göre sigorta, pasaport ve hazırlık listesi; teklif talebi temsilciye düşer.
+5. **Aile paylaşımı** — seçilen poliçeler kodla bir yakına açılır; prim, ödeme ve hasar gösterilmez.
+6. **Evimdeki eşyalar** — fotoğraf ve faturalı liste; hasar bildirirken temsilciye gider.
+7. **Poliçem bunu karşılar mı?** — uygulama yanıt vermez; soru temsilciye mesaj, WhatsApp ya da arama olur.
+8. **Cüzdanda poliçe kartı** — kod hazır; CRM'de `/firma/cuzdan-kartlari` kurulumu bitince düğme görünür.
 
 ## Sırada
 
-| Sıra | Özellik | Ne yapar | Başlamadan gereken | CRM karşılığı |
-|---|---|---|---|---|
-| 1 | Seyahat modu | Tarih ve ülke girilir; seyahat sağlık sigortası teklifi ve yola çıkış listesi gelir | Yok | Teklif talebi temsilciye düşer |
-| 2 | Aile paylaşımı | Eş ya da çocuk, izin verilen poliçeleri kendi telefonunda görür | Paylaşanın açık rızası, güncel KVKK metni | Müşteri kartında kimin neyi gördüğü ve geri alma |
-| 3 | Evimdeki eşyalar | Eşya ve fatura fotoğrafları; hırsızlık ve yangında kanıt | Sunucuda depolama payı, kişi başı sınır | Hasar dosyasına eklenince temsilci görür |
-| 4 | Poliçem bunu karşılar mı? | Sık sorulara sade Türkçe yanıt | Hazır soruların yanıtlarını temsilci onaylar; yanlış yanıt riski yüzünden serbest soru sonraya kalır | Yanıtlanmayan soru temsilciye mesaj olur |
-| 5 | Cüzdanda poliçe kartı | Kart Apple Cüzdan ve Google Cüzdan'a eklenir | Apple Pass Type ID sertifikası (mevcut sertifikalara dokunulmaz), Google Wallet yayıncı hesabı; yeni uygulama sürümü | Yenilemede kart güncellenir |
-
-Sıra, hazırlık isteyen iş azdan çoğa gidecek biçimde konmuştur; öncelik değişirse satırların yeri değiştirilir.
+| Sıra | Özellik | Başlamadan gereken |
+|---|---|---|
+| 1 | iPhone ana ekran widget'ı | Yeni mağaza sürümü |

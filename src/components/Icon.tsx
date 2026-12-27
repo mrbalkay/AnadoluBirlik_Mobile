@@ -10,7 +10,7 @@ const hidden = Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibility
 export type IconName =
   | 'home' | 'doc' | 'plus' | 'card' | 'headset' | 'bell' | 'phone' | 'whatsapp' | 'mail'
   | 'chevronRight' | 'chevronLeft' | 'search' | 'warning' | 'folder' | 'download' | 'refresh'
-  | 'share' | 'check' | 'clock' | 'calendar' | 'send' | 'clip' | 'faceid' | 'logout' | 'plusCircle' | 'docCheck' | 'camera' | 'image' | 'upload' | 'trash' | 'pin' | 'hospital' | 'wrench' | 'users' | 'car' | 'user' | 'shield' | 'pencil' | 'heart' | 'cloud' | 'tire' | 'receipt' | 'passport' | 'idcard' | 'shieldAlert' | 'siren' | 'book' | 'mapPin' | 'star' | 'gift' | 'award' | 'sun' | 'moon' | 'cloudSun' | 'cloudPlain' | 'fog' | 'snow' | 'storm';
+  | 'share' | 'check' | 'clock' | 'calendar' | 'send' | 'clip' | 'faceid' | 'logout' | 'plusCircle' | 'docCheck' | 'camera' | 'image' | 'upload' | 'trash' | 'pin' | 'hospital' | 'wrench' | 'users' | 'car' | 'user' | 'shield' | 'pencil' | 'heart' | 'cloud' | 'tire' | 'receipt' | 'passport' | 'idcard' | 'shieldAlert' | 'siren' | 'book' | 'mapPin' | 'star' | 'gift' | 'award' | 'sun' | 'moon' | 'cloudSun' | 'cloudPlain' | 'fog' | 'snow' | 'storm' | 'plane' | 'sofa' | 'help';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number };
 
@@ -137,6 +137,12 @@ function render(name: IconName, p: Record<string, unknown>) {
       return (<><Path {...p} d="M17.5 15a4.5 4.5 0 00.4-9A6 6 0 006.3 7.2 4 4 0 007 15z" /><Path {...p} d="M8 19h.01M12 18h.01M16 19h.01M10 22h.01M14 22h.01" /></>);
     case 'storm':
       return (<><Path {...p} d="M17.5 15a4.5 4.5 0 00.4-9A6 6 0 006.3 7.2 4 4 0 007 15" /><Path {...p} d="M13 11l-3 5h4l-3 5" /></>);
+    case 'plane':
+      return <Path {...p} d="M17.8 19.2L16 11l3.5-3.5c1.5-1.5 2-3.5 1.5-4.5-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />;
+    case 'sofa':
+      return <Path {...p} d="M20 10V7a3 3 0 00-3-3H7a3 3 0 00-3 3v3M2 12a2 2 0 014 0v3h12v-3a2 2 0 014 0v5a2 2 0 01-2 2H4a2 2 0 01-2-2zM5 19v2M19 19v2" />;
+    case 'help':
+      return (<><Circle {...p} cx="12" cy="12" r="9.5" /><Path {...p} d="M9.2 9a2.9 2.9 0 015.6 1c0 1.9-2.8 2.6-2.8 4M12 17.5h.01" /></>);
     case 'pencil':
       return <Path {...p} d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" />;
     case 'logout':

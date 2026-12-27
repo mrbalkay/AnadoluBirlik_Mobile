@@ -181,6 +181,24 @@ export default function AccountScreen() {
           </T>
         </Card>
 
+        <Pressable accessibilityRole="button" onPress={() => router.push('/sharing')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
+          <T weight="bold" size={13} color={colors.goldText}>
+            Aile paylaşımı
+          </T>
+        </Pressable>
+
+        <Pressable accessibilityRole="button" onPress={() => router.push('/belongings')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
+          <T weight="bold" size={13} color={colors.goldText}>
+            Evimdeki eşyalar
+          </T>
+        </Pressable>
+
+        <Pressable accessibilityRole="button" onPress={() => router.push('/travel')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
+          <T weight="bold" size={13} color={colors.goldText}>
+            Seyahatim
+          </T>
+        </Pressable>
+
         <Pressable accessibilityRole="button" onPress={() => router.push('/coverage')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
           <T weight="bold" size={13} color={colors.goldText}>
             Sigorta karnem

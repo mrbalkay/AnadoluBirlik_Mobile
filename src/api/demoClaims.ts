@@ -1,4 +1,5 @@
 /** Demo kipinde hasar dosyaları — CRM sözleşmesinin aynısı (Aşama 2). */
+import { demoBelongingLines } from './demoHousehold';
 import type { ClaimDetail, ClaimSummary, CustomerDocument, NewClaim, PolicySummary } from './types';
 
 const TYPES: Record<string, string> = { accident: 'Kaza', theft: 'Hırsızlık', fire: 'Yangın', natural_disaster: 'Doğal Afet', damage: 'Hasar', other: 'Diğer' };
@@ -57,7 +58,7 @@ export function demoClaims(method: string, path: string, b: Record<string, unkno
     const c: ClaimDetail = {
       id: ++seq, claim_number: `HSR-2026-${String(seq).padStart(4, '0')}`, policy_id: p.id, policy_type: p.type, policy_number: p.policy_number, subject: p.subject,
       type: n.type, type_label: TYPES[n.type], incident_date: n.incident_date, status: 'pending', status_label: STATUS.pending, created_at: now, updated_at: now,
-      description: n.description.trim(), location: n.location || null, lat: n.lat ?? null, lng: n.lng ?? null, injured: !!n.injured, other_party: !!n.other_party,
+      description: [n.description.trim(), demoBelongingLines(n.belonging_ids ?? [])].filter(Boolean).join('\n\n'), location: n.location || null, lat: n.lat ?? null, lng: n.lng ?? null, injured: !!n.injured, other_party: !!n.other_party,
       other_plate: n.other_plate ?? null, report_type: n.report_type ?? null, amount: null, approved_amount: null, paid_amount: null,
       timeline: [{ at: now, status: 'pending', status_label: STATUS.pending, note: 'Müşteri uygulamadan bildirdi.' }],
       documents: attached.map((d) => ({ id: d.id, title: d.title, mime: d.mime, size: d.size })),

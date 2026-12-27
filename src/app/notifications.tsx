@@ -22,6 +22,7 @@ const look: Record<NotificationKind, { icon: IconName; bg: string; fg: string }>
   claim_update: { icon: 'shieldAlert', bg: colors.warnBg, fg: colors.warnText },
   renewal_offer: { icon: 'refresh', bg: colors.okBg, fg: colors.okText },
   survey: { icon: 'star', bg: colors.tintGold, fg: colors.goldText },
+  policy_share: { icon: 'users', bg: colors.tintGold, fg: colors.goldText },
   celebration: { icon: 'gift', bg: colors.tintGold, fg: colors.goldText },
   general: { icon: 'bell', bg: colors.sand, fg: colors.text },
 };

@@ -112,9 +112,10 @@ export type NotificationKind =
   | 'renewal_offer'
   | 'survey'
   | 'celebration'
+  | 'policy_share'
   | 'general';
 
-export type TargetScreen = 'policy' | 'payments' | 'messages' | 'quote' | 'reminders' | 'claim' | 'renewal' | 'survey' | 'safety' | null;
+export type TargetScreen = 'policy' | 'payments' | 'messages' | 'quote' | 'reminders' | 'claim' | 'renewal' | 'survey' | 'safety' | 'sharing' | null;
 
 export type AppNotification = {
   id: number;
@@ -304,6 +305,8 @@ export type NewClaim = {
   other_plate?: string;
   report_type?: 'agreed' | 'police' | 'none';
   document_ids: number[];
+  /** Eşya listesinden seçilenler (2026-12-27; eski CRM yok sayar) */
+  belonging_ids?: number[];
 };
 
 // ── Aşama 3: karne, yenileme, anket, davet (2026-12-26) ───────────────────
@@ -359,3 +362,22 @@ export type NewSafetyStatus = { status: 'ok' | 'help'; note?: string; lat?: numb
 export type ExpenseKind = 'fuel' | 'maintenance' | 'tire' | 'fine' | 'parking' | 'tax' | 'other';
 export type VehicleExpense = { id: number; plate: string; kind: ExpenseKind; kind_label: string; amount: number; date: string; odometer: number | null; note: string | null };
 export type NewExpense = { plate: string; kind: ExpenseKind; amount: number; date: string; odometer?: number | null; note?: string | null };
+
+// ── Aile paylaşımı (2026-12-27) ───────────────────────────────────────────
+export type SharedPolicy = Omit<PolicySummary, 'premium' | 'payment_type' | 'installments' | 'vehicle_sold'>;
+/** Benim verdiğim paylaşım — `accepted_at` null: kod henüz girilmedi */
+export type GivenShare = { id: number; label: string; member_name: string | null; accepted_at: string | null; code_expires_at: string; include_pdf: boolean; policies: SharedPolicy[] };
+export type ReceivedShare = { id: number; owner_name: string; policies: SharedPolicy[] };
+export type Sharing = { given: GivenShare[]; received: ReceivedShare[]; consent: { version: string; text: string } };
+export type ShareInput = { label?: string; policy_ids: number[]; include_pdf: boolean; consent: true; consent_version: string };
+export type SharedPolicyDetail = SharedPolicy & { owner_name: string; coverages: { name: string; value: string }[]; documents: PolicyDocument[]; call_center: string | null; verify_url: string | null };
+
+// ── Evimdeki eşyalar (2026-12-27) ─────────────────────────────────────────
+export type Room = 'living' | 'bedroom' | 'kitchen' | 'bath' | 'kids' | 'office' | 'storage' | 'other';
+/** `uri` yalnız demo kipinde dolu (telefondaki dosya) */
+export type BelongingPhoto = { id: number; kind: 'item' | 'invoice'; uri?: string };
+export type Belonging = { id: number; name: string; room: Room; room_label: string; brand: string | null; serial_no: string | null; price: number | null; purchased_at: string | null; photos: BelongingPhoto[] };
+export type BelongingInput = Pick<Belonging, 'name' | 'room' | 'brand' | 'serial_no' | 'price' | 'purchased_at'>;
+
+/** GET policies/{id}/wallet — kurulmayan taraf null */
+export type WalletLinks = { apple_url: string | null; google_url: string | null };
