@@ -1,18 +1,21 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCoverage, useHome, useReminders, useRenewals } from '../../api/hooks';
+import { useAuth } from '../../auth/AuthContext';
 import { Icon, type IconName } from '../../components/Icon';
 import { ReminderRow } from '../../components/ReminderRow';
 import { RepCard } from '../../components/RepCard';
 import { ScoreRing } from '../../components/ScoreRing';
-import { ErrorView, Loading, T, Watermark } from '../../components/ui';
+import { Button, ErrorView, Loading, T, Watermark } from '../../components/ui';
 import { WeatherCard } from '../../components/WeatherCard';
 import { colors } from '../../theme';
+import type { AccidentDraft } from '../../utils/accident';
 import { dismissForToday, dismissedToday } from '../../utils/dayFlag';
+import { useLocal } from '../../utils/localStore';
 import { useStatusBar } from '../../utils/useStatusBar';
 import { updateWidget } from '../../widgets/register';
 import { formatDate, formatShortDate, formatTL, greeting } from '../../utils/format';
@@ -59,6 +62,10 @@ export default function HomeScreen() {
   const reminders = useReminders();
   const coverage = useCoverage();
   const renewals = useRenewals();
+  // Kaza asistanının telefonda duran kaydı — bu ekrana her dönüşte yeniden okunur
+  const { customer } = useAuth();
+  const { value: draft, reload: reloadDraft } = useLocal<AccidentDraft | null>(`kaza-${customer?.id ?? 0}`, null);
+  useFocusEffect(reloadDraft);
   // Android ana ekran widget'ı: veri geldikçe güncelle (yerel modül yoksa sessizce atlanır)
   useEffect(() => {
     if (data) updateWidget(data, reminders.data);
@@ -67,7 +74,21 @@ export default function HomeScreen() {
   const upcoming = (reminders.data ?? []).filter((r) => r.kind !== 'policy_expiry' || !data?.expiring.some((e) => e.id === r.action.id)).slice(0, 3);
 
   if (isLoading) return <Loading />;
-  if (error || !data) return <ErrorView message={(error as Error)?.message ?? 'Bilgiler alınamadı.'} onRetry={refetch} />;
+  if (error || !data) {
+    // İnternetsiz de çalışan ekranlar: depremde ve kazada bağlantı olmayabilir
+    return (
+      <ScrollView style={{ flex: 1, backgroundColor: colors.ivory }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 20, paddingTop: insets.top + 20, gap: 12 }}>
+        <ErrorView message={(error as Error)?.message ?? 'Bilgiler alınamadı.'} onRetry={refetch} />
+        <T weight="extrabold" size={12} color={colors.goldText} style={{ letterSpacing: 1.2, textAlign: 'center' }}>
+          İNTERNETSİZ ÇALIŞANLAR
+        </T>
+        <Button label="Acil durum" icon="siren" variant="outlineWarn" onPress={() => router.push('/emergency')} />
+        <Button label="İyiyim mesajı gönder" icon="check" variant="whatsapp" onPress={() => router.push('/safe')} />
+        <Button label={draft ? 'Kaza kaydıma devam et' : 'Kaza asistanı'} icon="car" onPress={() => router.push('/accident')} />
+        <Button label="Park yerim" icon="mapPin" variant="sand" onPress={() => router.push('/vehicle')} />
+      </ScrollView>
+    );
+  }
 
   const exp = data.expiring[0];
   const next = data.next_installment;
@@ -136,6 +157,21 @@ export default function HomeScreen() {
 
       <View style={styles.body}>
         <RepCard rep={data.representative} />
+
+        {draft ? (
+          <Pressable accessibilityRole="button" onPress={() => router.push('/accident')} style={({ pressed }) => [styles.expiring, pressed && { opacity: 0.85 }]}>
+            <Icon name="car" size={24} color={colors.warnText} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <T weight="extrabold" size={14}>
+                {draft.waiting ? 'Gönderilmemiş kaza kaydı' : 'Yarım kalan kaza kaydı'}
+              </T>
+              <T size={12} color={colors.muted}>
+                {`${formatDate(draft.date)}${draft.shots.length ? ` · ${draft.shots.length} fotoğraf` : ''} · ${draft.waiting ? 'göndermek için dokunun' : 'devam etmek için dokunun'}`}
+              </T>
+            </View>
+            <Icon name="chevronRight" size={18} color={colors.muted} />
+          </Pressable>
+        ) : null}
 
         <WeatherCard />
 
@@ -285,6 +321,12 @@ export default function HomeScreen() {
               Acil durum
             </T>
           </Pressable>
+        </View>
+
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Quick label="İyiyim" icon="check" tint={colors.okBg} color={colors.okText} onPress={() => router.push('/safe')} />
+          <Quick label="Kaza asistanı" icon="shieldAlert" tint={colors.warnBg} color={colors.warnText} onPress={() => router.push('/accident')} />
+          <Quick label="Aracım" icon="car" tint={colors.infoBg} color={colors.blue} onPress={() => router.push('/vehicle')} />
         </View>
 
         <View style={{ gap: 10 }}>

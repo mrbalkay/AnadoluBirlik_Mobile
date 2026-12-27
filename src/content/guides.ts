@@ -4,7 +4,7 @@
  */
 import type { IconName } from '../components/Icon';
 
-export type GuideAction = 'call112' | 'claim' | 'emergency' | 'providers' | 'rep';
+export type GuideAction = 'call112' | 'accident' | 'safe' | 'claim' | 'emergency' | 'providers' | 'rep';
 
 export type Guide = {
   slug: string;
@@ -27,7 +27,7 @@ export const GUIDES: Guide[] = [
       { title: 'Fotoğraf', items: ['Araçların genel konumu, iki aracın plakası, tüm hasarlı bölgeler.', 'Yol, tabela ve hava koşulu; varsa fren izleri.', 'İmzalı tutanağın her iki sayfası.'] },
       { title: 'Sonra', items: ['Uygulamadan hasar bildirin; fotoğrafları ekleyin.', 'Aracı servise götürmeden önce temsilcinize danışın: anlaşmalı servis işinizi hızlandırır.'] },
     ],
-    actions: ['call112', 'claim', 'emergency'],
+    actions: ['call112', 'accident', 'emergency'],
   },
   {
     slug: 'tutanak',
@@ -62,7 +62,7 @@ export const GUIDES: Guide[] = [
       { title: 'Sarsıntı anında', items: ['Çök – kapan – tutun; pencere ve camdan uzak durun.', 'Asansör ve merdiveni kullanmayın.'] },
       { title: 'Sonra', items: ['Gaz, su ve elektriği kapatın; hasarlı binaya girmeyin.', 'DASK ve konut poliçeniz için hasarı fotoğraflayıp uygulamadan bildirin.'] },
     ],
-    actions: ['call112', 'claim'],
+    actions: ['safe', 'call112', 'claim'],
   },
   {
     slug: 'konut',

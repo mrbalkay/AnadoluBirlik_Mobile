@@ -100,6 +100,9 @@ export function openTarget(screen: TargetScreen | undefined, id?: number | null)
     case 'survey':
       router.push('/(tabs)');
       break;
+    case 'safety':
+      router.push('/safe');
+      break;
     case 'claim':
       if (id) router.push({ pathname: '/claims/[id]', params: { id: String(id) } });
       else router.push('/claims');

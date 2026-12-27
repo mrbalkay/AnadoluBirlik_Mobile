@@ -114,7 +114,7 @@ export type NotificationKind =
   | 'celebration'
   | 'general';
 
-export type TargetScreen = 'policy' | 'payments' | 'messages' | 'quote' | 'reminders' | 'claim' | 'renewal' | 'survey' | null;
+export type TargetScreen = 'policy' | 'payments' | 'messages' | 'quote' | 'reminders' | 'claim' | 'renewal' | 'survey' | 'safety' | null;
 
 export type AppNotification = {
   id: number;
@@ -350,3 +350,12 @@ export type PolicyCard = {
   verify_url: string;
   issued_at: string;
 };
+
+// ── "İyiyim" bildirimi ve araç giderleri (2026-12-27) ─────────────────────
+/** GET/POST safety-status — `handled_at`: temsilci "Arandı" dedi */
+export type SafetyStatus = { id: number; status: 'ok' | 'help'; sent_at: string; handled_at: string | null };
+export type NewSafetyStatus = { status: 'ok' | 'help'; note?: string; lat?: number; lng?: number };
+
+export type ExpenseKind = 'fuel' | 'maintenance' | 'tire' | 'fine' | 'parking' | 'tax' | 'other';
+export type VehicleExpense = { id: number; plate: string; kind: ExpenseKind; kind_label: string; amount: number; date: string; odometer: number | null; note: string | null };
+export type NewExpense = { plate: string; kind: ExpenseKind; amount: number; date: string; odometer?: number | null; note?: string | null };

@@ -22,6 +22,10 @@ export default function RehberScreen() {
         return <Button key={a} label="112'yi ara" icon="phone" variant="outlineWarn" height={48} onPress={() => void Linking.openURL('tel:112')} />;
       case 'claim':
         return <Button key={a} label="Hasar bildir" icon="shieldAlert" iconColor={colors.gold} height={48} onPress={() => router.push('/claims/new')} />;
+      case 'accident':
+        return <Button key={a} label="Kaza asistanını başlat" icon="car" iconColor={colors.gold} height={48} onPress={() => router.push('/accident')} />;
+      case 'safe':
+        return <Button key={a} label="İyiyim mesajı gönder" icon="check" variant="whatsapp" height={48} onPress={() => router.push('/safe')} />;
       case 'emergency':
         return <Button key={a} label="Acil durum ekranı" icon="siren" variant="sand" height={48} onPress={() => router.push('/emergency')} />;
       case 'providers':

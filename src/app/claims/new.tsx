@@ -71,7 +71,7 @@ function Label({ children }: { children: string }) {
 }
 
 export default function HasarBildirScreen() {
-  const params = useLocalSearchParams<{ policy?: string }>();
+  const params = useLocalSearchParams<{ policy?: string; type?: string }>();
   const policies = usePolicies('active');
   const create = useCreateClaim();
 
@@ -79,7 +79,7 @@ export default function HasarBildirScreen() {
   const preset = Number(params.policy) || 0;
   const [step, setStep] = useState(preset ? 1 : 0);
   const [policyId, setPolicyId] = useState(preset);
-  const [type, setType] = useState<ClaimType | null>(null);
+  const [type, setType] = useState<ClaimType | null>(TYPES.find((t) => t.id === params.type)?.id ?? null);
   const [injured, setInjured] = useState(false);
   const [date, setDate] = useState(isoToTr(todayIso()));
   const [time, setTime] = useState(nowTime());
@@ -212,6 +212,9 @@ export default function HasarBildirScreen() {
               <Choice key={t.id} label={t.label} icon={t.icon} on={type === t.id} onPress={() => setType(t.id)} />
             ))}
           </View>
+          {type === 'accident' ? (
+            <Button label="Kaza yerindeyim: adım adım yardım et" icon="shieldAlert" variant="sand" height={48} onPress={() => router.replace('/accident')} />
+          ) : null}
           <View style={styles.switchRow}>
             <T weight="bold" size={15} style={{ flex: 1 }}>
               Yaralı var mı?

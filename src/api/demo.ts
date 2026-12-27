@@ -33,6 +33,7 @@ import { demoProfile, demoProfileState } from './demoProfile';
 import { demoReminders } from './demoReminders';
 import { demoClaims } from './demoClaims';
 import { demoPhase3 } from './demoPhase3';
+import { demoSafety } from './demoSafety';
 
 const iso = (offsetDays: number) => {
   const d = new Date();
@@ -340,6 +341,11 @@ export async function demoRequest<T>(method: string, rawPath: string, body?: unk
       start_date: d.start_date, end_date: d.end_date, call_center: d.insurer?.call_center ?? null,
       verify_url: `https://crm.anadolubirliksigorta.com.tr/dogrula/demo${d.id}`, issued_at: new Date().toISOString(),
     });
+  }
+
+  if (path === 'safety-status' || path.startsWith('vehicles/expenses')) {
+    const v = demoSafety(method, path, params, b, demoProfileState().vehicles);
+    if (v !== undefined) return r(v);
   }
 
   if (path === 'reminders' && method === 'GET') return r(demoReminders(demoProfileState(), policies(), installments()));

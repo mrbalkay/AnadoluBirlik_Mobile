@@ -369,3 +369,26 @@ Müşteri "Araçlarım"da aracını satıldı olarak işaretler; temsilci trafik
 - Android: `modules/car-alert` — seçilen Bluetooth cihazı bağlanınca (`ACL_CONNECTED`) sorar. İzin: `BLUETOOTH_CONNECT`. Seçilen araç yalnız telefonda.
 - iPhone: `plugins/withRoadIntent.js` — Kestirmeler eylemi "Yol uyarısı"; otomasyonu müşteri kurar.
 - Yerel kod içerir: OTA ile gelmez, yeni mağaza sürümü gerekir. Eski sürümde menü görünmez.
+
+## "İyiyim" bildirimi (2026-12-27)
+
+Yakınlara giden SMS telefondan çıkar, CRM'e uğramaz; yakınlar listesi yalnız telefondadır. Aşağıdaki uç yalnız temsilciye haber vermek içindir ve isteğe bağlıdır. CRM ekranı: `/durum-bildirimleri`.
+
+- `GET safety-status` → `{ id, status: 'ok' | 'help', sent_at, handled_at | null } | null` (son 48 saat). `handled_at`: temsilci "Arandı" dedi.
+- `POST safety-status` `{ status, note? (≤300), lat?, lng? }` → aynı nesne.
+- Hatalar: `422 invalid_status`, `429 too_many`, `503 schema_outdated`. Eski CRM'de `404`: uygulama "CRM güncellemesi bekleniyor" der, SMS çalışmaya devam eder.
+- Deprem bildirimi `screen: 'safety'` taşır; uygulama İyiyim ekranını açar. Eski sürümler bildirim listesini açar.
+
+## Araç giderleri (2026-12-27)
+
+Müşterinin kendi defteridir: CRM'de ekranı yoktur, temsilciye bildirim gitmez.
+
+- `GET vehicles/expenses?plate=34ABC123` → `VehicleExpense[]` (yeniden eskiye): `{ id, plate, kind, kind_label, amount, date, odometer | null, note | null }`
+- `POST vehicles/expenses` `{ plate, kind, amount, date, odometer?, note? (≤200) }` → `VehicleExpense`
+- `DELETE vehicles/expenses/{id}` → `null`
+- `kind`: `fuel | maintenance | tire | fine | parking | tax | other`
+- Hatalar: `422 unknown_plate | invalid_kind | invalid_amount | invalid_date | invalid_odometer`, `404 not_found`, `429 too_many`, `503 schema_outdated`.
+
+## Kaza asistanı (2026-12-27)
+
+Yeni uç yoktur. Taslak ve fotoğraflar telefonda durur; gönderince fotoğraflar `POST documents` (`doc_type: hasar`, başlık `Kaza: <kare adı>`), ardından `POST claims` (`type: accident`). Karşı sürücünün adı, telefonu ve sigortası `description` metninin sonuna eklenir. CRM, bir saat içinde aynı poliçe, gün, saat ve metinle gelen ikinci bildirimi ilk kayda bağlar.

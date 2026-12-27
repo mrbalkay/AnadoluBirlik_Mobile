@@ -201,6 +201,13 @@ export default function AraclarimScreen() {
               onRemove={pending ? undefined : () => confirmRemove(v.plate, () => void send('vehicles', p.vehicles.filter((_, j) => j !== i)))}
             />
             <KaskoValue v={v} kaskoPolicyId={policies.data?.find((x) => x.type_code === 'KSK' && norm(x.subject).includes(norm(v.plate)))?.id ?? 0} />
+            <Pressable accessibilityRole="button" accessibilityLabel={`${v.plate} giderler ve park yeri`} onPress={() => router.push({ pathname: '/vehicle', params: { plate: v.plate } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 4 }}>
+              <Icon name="receipt" size={16} color={colors.goldText} />
+              <T weight="bold" size={12} color={colors.goldText} style={{ flex: 1 }}>
+                Giderler, tarihler ve park yeri
+              </T>
+              <Icon name="chevronRight" size={14} color={colors.goldText} />
+            </Pressable>
             {p.dates ? (
               <Pressable accessibilityRole="button" accessibilityLabel={`${v.plate} muayene tarihi`} onPress={() => setInsp({ plate: v.plate, initial: { date: p.dates?.inspections.find((x) => norm(x.plate) === norm(v.plate))?.date ?? null } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 }}>
                 <Icon name="calendar" size={16} color={colors.blue} />

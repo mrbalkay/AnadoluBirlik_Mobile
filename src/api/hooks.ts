@@ -19,6 +19,10 @@ import type {
   Survey,
   ClaimDetail,
   ClaimSummary,
+  NewExpense,
+  NewSafetyStatus,
+  SafetyStatus,
+  VehicleExpense,
   NewClaim,
   Reminder,
   Weather,
@@ -53,6 +57,8 @@ export const keys = {
   surveys: ['surveys'] as const,
   referral: ['referral'] as const,
   claim: (id: number) => ['claim', id] as const,
+  safety: ['safety'] as const,
+  expenses: (plate: string) => ['expenses', plate] as const,
 };
 
 export const useHome = () => useQuery({ queryKey: keys.home, queryFn: () => api<Home>('GET', 'home') });
@@ -350,3 +356,47 @@ export const useReferral = () => useQuery({ queryKey: keys.referral, queryFn: ()
 // ── Aşama 4 ───────────────────────────────────────────────────────────────
 export const usePolicyCard = (id: number) =>
   useQuery({ queryKey: ['policy-card', id], queryFn: () => api<PolicyCard>('GET', `policies/${id}/card`), enabled: id > 0, staleTime: 60 * 60_000 });
+
+// ── "İyiyim" bildirimi (2026-12-27) ───────────────────────────────────────
+/** Eski CRM'de uç yoktur (404): ekranın geri kalanı çalışmaya devam eder */
+export const useSafetyStatus = () => useQuery({ queryKey: keys.safety, queryFn: () => api<SafetyStatus | null>('GET', 'safety-status'), retry: false });
+
+const waitingCrm = (e: unknown): never => {
+  if (e instanceof ApiError && (e.status === 404 || e.code === 'schema_outdated') && e.code !== 'not_found') {
+    throw new ApiError('Bu özellik için CRM güncellemesi bekleniyor.', e.status, 'schema_outdated');
+  }
+  throw e;
+};
+
+export function useSendSafety() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: NewSafetyStatus) => api<SafetyStatus>('POST', 'safety-status', v).catch(waitingCrm),
+    onSuccess: (d) => qc.setQueryData(keys.safety, d),
+  });
+}
+
+// ── Araç giderleri (2026-12-27) ───────────────────────────────────────────
+export const useExpenses = (plate: string) =>
+  useQuery({
+    queryKey: keys.expenses(plate),
+    queryFn: () => api<VehicleExpense[]>('GET', `vehicles/expenses?plate=${encodeURIComponent(plate)}`).catch(waitingCrm),
+    enabled: plate !== '',
+    retry: false,
+  });
+
+export function useAddExpense(plate: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: NewExpense) => api<VehicleExpense>('POST', 'vehicles/expenses', v).catch(waitingCrm),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.expenses(plate) }),
+  });
+}
+
+export function useDeleteExpense(plate: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => api<null>('DELETE', `vehicles/expenses/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.expenses(plate) }),
+  });
+}
