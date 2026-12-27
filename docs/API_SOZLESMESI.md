@@ -360,3 +360,12 @@ Müşteri "Araçlarım"da aracını satıldı olarak işaretler; temsilci trafik
 - Uygulama konumu 0,1 dereceye yuvarlayıp gönderir; sunucu müşteriyle ilişkilendirip saklamaz. Konum yoksa müşterinin kayıtlı ili; il de yoksa `null` (uygulama yalnız konum önerir).
 - `503 weather_unavailable`: tahmin alınamadı. `404`: eski CRM. İkisinde de kart görünmez.
 - `drive`: önümüzdeki 12 saat. Sabah buzlanma bildirimi aynı kuralı kullanır (`weather_alert`, `weather_alerts` tercihi).
+- `car_check: string`: araç uyarısının adresi (aşağıda). Eski CRM'de alan yok.
+
+### Araç uyarısı
+
+`GET weather/road?at=39.93,32.86&k=<imza>` → `{ note: { title, text } | null }` — oturumsuz. Adres `weather` yanıtındaki `car_check`'tir; yalnız kaba noktayı ve imzayı taşır. Önümüzdeki 3 saate bakar; `null` = sessiz kal.
+
+- Android: `modules/car-alert` — seçilen Bluetooth cihazı bağlanınca (`ACL_CONNECTED`) sorar. İzin: `BLUETOOTH_CONNECT`. Seçilen araç yalnız telefonda.
+- iPhone: `plugins/withRoadIntent.js` — Kestirmeler eylemi "Yol uyarısı"; otomasyonu müşteri kurar.
+- Yerel kod içerir: OTA ile gelmez, yeni mağaza sürümü gerekir. Eski sürümde menü görünmez.

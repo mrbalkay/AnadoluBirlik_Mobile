@@ -133,6 +133,8 @@ export type Weather = {
   now: { temp: number; feels: number | null; label: string; icon: string };
   today: { min: number | null; max: number | null; rain_chance: number | null };
   drive: { level: 'ok' | 'caution' | 'danger'; kind: string; title: string; text: string };
+  /** Araç uyarısının soracağı imzalı adres (API köküne göre); eski CRM'de yok */
+  car_check?: string;
 };
 
 export type Pagination = { total: number; page: number; per_page: number; total_pages: number };

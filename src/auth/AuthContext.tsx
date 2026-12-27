@@ -12,6 +12,7 @@ import { Platform } from 'react-native';
 import { ApiError, DEMO_EMAIL, api, setSession, setUnauthorizedHandler } from '../api/client';
 import type { Customer, LoginResult } from '../api/types';
 import { registerForPush, unregisterPush } from '../notifications/push';
+import { clearCarAlert } from '../utils/carAlert';
 import { clearWidgetData } from '../widgets/widgetData';
 import { storage } from './storage';
 
@@ -51,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [lastLogin, setLastLogin] = useState('');
 
   const clearLocal = useCallback(async () => {
+    clearCarAlert();
     setSession(null);
     await Promise.all([K.token, K.mode, K.customer, K.biometric].map((k) => storage.remove(k)));
     setCustomer(null);

@@ -10,6 +10,7 @@ import { Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { useWeather } from '../api/hooks';
 import { colors } from '../theme';
+import { setCarCheck } from '../utils/carAlert';
 import { currentArea, locationAvailable, type Area } from '../utils/location';
 import { Icon, type IconName } from './Icon';
 import { T } from './ui';
@@ -62,6 +63,11 @@ export function WeatherCard() {
     // yalnız ilk açılışta; düğme kendi akışını yürütür
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const carCheck = data?.car_check;
+  useEffect(() => {
+    if (carCheck) setCarCheck(carCheck);
+  }, [carCheck]);
 
   const locate = async () => {
     setLocating(true);

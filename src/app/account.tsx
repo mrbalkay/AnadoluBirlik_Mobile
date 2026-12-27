@@ -13,6 +13,7 @@ import { Icon } from '../components/Icon';
 import { Button, Card, Row, T, Watermark } from '../components/ui';
 import { colors } from '../theme';
 import { getAppearancePref, setAppearancePref, type AppearancePref } from '../utils/appearance';
+import { carAlertAvailable } from '../utils/carAlert';
 import { useStatusBar } from '../utils/useStatusBar';
 import { formatDate } from '../utils/format';
 
@@ -122,7 +123,7 @@ export default function AccountScreen() {
                   Hava ve afet uyarıları
                 </T>
                 <T size={12} color={colors.muted}>
-                  Dolu, sel, fırtına ve kar uyarıları
+                  Dolu, sel, fırtına, kar ve buzlanma uyarıları
                 </T>
               </View>
               <Switch
@@ -144,6 +145,14 @@ export default function AccountScreen() {
             Hatırlatmalar
           </T>
         </Pressable>
+
+        {carAlertAvailable() ? (
+          <Pressable accessibilityRole="button" onPress={() => router.push('/car-alert')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
+            <T weight="bold" size={13} color={colors.goldText}>
+              Araç uyarısı
+            </T>
+          </Pressable>
+        ) : null}
 
         <Card style={{ gap: 10 }}>
           <T weight="bold" size={14}>

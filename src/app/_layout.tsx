@@ -96,6 +96,7 @@ function Navigator() {
         <Stack.Screen name="guides/index" />
         <Stack.Screen name="guides/[slug]" />
         <Stack.Screen name="coverage" />
+        <Stack.Screen name="car-alert" />
         <Stack.Screen name="renewals" />
         <Stack.Screen name="referral" />
         <Stack.Screen name="policy/card/[id]" />

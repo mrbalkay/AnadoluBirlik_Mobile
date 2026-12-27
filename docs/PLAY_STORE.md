@@ -129,12 +129,19 @@ Face ID / parmak izi ile güvenli giriş desteklenir.
 | Satın alma geçmişi (poliçe, taksit) | Evet | Uygulama işlevselliği | Evet |
 | Fotoğraflar / Dosyalar ve belgeler | Evet (kullanıcı yüklediğinde) | Uygulama işlevselliği (teklif belgeleri) | Hayır |
 | Mesajlar (uygulama içi mesajlar) | Evet | Müşteri desteği | Hayır |
+| Yaklaşık ve kesin konum | Evet (hasar/acil durumda olay yeri; hava kartında yaklaşık) | Uygulama işlevselliği | Hayır |
 | Cihaz veya diğer kimlikler (bildirim jetonu) | Evet | Bildirimler | Hayır |
 
 ## 5. İzinler
 Uygulama yalnız şu izinleri ister: internet, kamera (belge fotoğrafı), biyometrik (Face ID / parmak izi), titreşim,
 bildirim. Mikrofon, ekran üstü pencere ve medya okuma izinleri `app.json → android.blockedPermissions` ile kaldırıldı
 (galeri, Android'in sistem fotoğraf seçicisiyle izin istemeden açılır).
+
+**Konum:** yalnız uygulama açıkken. **Arka plan konumu istenmez** (Google'ın ayrı onay formunu gerektirir; eklenmemeli).
+
+**Yakındaki cihazlar (`BLUETOOTH_CONNECT`):** araç uyarısı için, yalnız müşteri "Araç uyarısı" ekranında "Devam et"e
+dokununca istenir. Tarama (`BLUETOOTH_SCAN`) yok. Seçilen araç telefondan çıkmadığı için Veri güvenliği formunda
+yeni bir satır gerekmez.
 
 ## 6. Android bildirimleri (Firebase Cloud Messaging)
 CRM bildirimleri iOS'ta Apple'a (APNs), Android'de Google'a (FCM HTTP v1) doğrudan gönderilir; Expo Push kullanılmaz.
