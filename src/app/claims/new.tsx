@@ -10,7 +10,7 @@ import { Alert, Linking, Pressable, StyleSheet, TextInput, View } from 'react-na
 import { ApiError, uploadDocument } from '../../api/client';
 import { useBelongings, useCreateClaim, usePolicies } from '../../api/hooks';
 import type { ClaimType, CustomerDocument, LocalFile, NewClaim } from '../../api/types';
-import { YesNo } from '../../components/AccidentParts';
+import { Note, YesNo } from '../../components/AccidentParts';
 import { DocumentSheet } from '../../components/DocumentSheet';
 import { Icon, type IconName } from '../../components/Icon';
 import { ProfileScreen, isoToTr, trToIso } from '../../components/profile';
@@ -27,11 +27,6 @@ const TYPES: { id: ClaimType; label: string; icon: IconName }[] = [
   { id: 'natural_disaster', label: 'Doğal afet', icon: 'cloud' },
   { id: 'damage', label: 'Cam / diğer hasar', icon: 'wrench' },
   { id: 'other', label: 'Diğer', icon: 'doc' },
-];
-const REPORTS: { id: 'agreed' | 'police' | 'none'; label: string }[] = [
-  { id: 'agreed', label: 'Anlaşmalı tutanak' },
-  { id: 'police', label: 'Polis / jandarma' },
-  { id: 'none', label: 'Tutanak yok' },
 ];
 const STEP_TITLES = ['Poliçe', 'Olay', 'Zaman ve yer', 'Ayrıntı', 'Fotoğraflar'];
 const HEALTH = ['TSS', 'OSS'];
@@ -90,9 +85,6 @@ export default function HasarBildirScreen() {
   const [spot, setSpot] = useState<Spot | null>(null);
   const [locating, setLocating] = useState(false);
   const [description, setDescription] = useState('');
-  const [otherParty, setOtherParty] = useState<boolean | null>(null);
-  const [otherPlate, setOtherPlate] = useState('');
-  const [report, setReport] = useState<'agreed' | 'police' | 'none' | null>(null);
   const [files, setFiles] = useState<LocalFile[]>([]);
   const [items, setItems] = useState<number[]>([]);
   const belongings = useBelongings();
@@ -139,7 +131,8 @@ export default function HasarBildirScreen() {
   };
 
   const submit = async () => {
-    if (!policy || !type) return;
+    // Kaza bildirimi CRM'e gitmez: müşteri kaza asistanına yönlenir
+    if (!policy || !type || type === 'accident') return;
     setBusy(true);
     try {
       const ids: number[] = [];
@@ -156,9 +149,7 @@ export default function HasarBildirScreen() {
         ...(spot ? { lat: spot.lat, lng: spot.lng } : {}),
         description: description.trim(),
         injured: injured === true,
-        other_party: type === 'accident' && otherParty === true,
-        ...(type === 'accident' && otherParty && otherPlate.trim() ? { other_plate: otherPlate.trim().toLocaleUpperCase('tr-TR') } : {}),
-        ...(type === 'accident' && report ? { report_type: report } : {}),
+        other_party: false,
         document_ids: ids,
         ...(mine.length && items.length ? { belonging_ids: items } : {}),
       };
@@ -221,15 +212,9 @@ export default function HasarBildirScreen() {
             ))}
           </View>
           {type === 'accident' ? (
-            <View style={{ gap: 10 }}>
-              <T size={13} color={colors.muted} style={{ lineHeight: 19 }}>
-                Hasar ihbarını poliçenizin sigorta şirketine yaparsınız; buradan gönderdikleriniz temsilcinize gider. Kaza asistanı sizi şirketinizin hattına yönlendirir.
-              </T>
-              <Button label="Kaza asistanını başlat" icon="car" variant="sand" height={48} onPress={() => router.replace('/accident')} />
-            </View>
-          ) : null}
-          {type === 'accident' ? (
-            <YesNo question="Kazaya karışan araçlarda yaralı var mı?" hint="Kendi aracınızda ya da karşı araçta." value={injured} onChange={setInjured} alarm />
+            <Note icon="car" title="Kazada hasar ihbarı sigorta şirketinize yapılır" text="Buradan kayıt açılmaz. Kaza asistanı ne yapacağınızı sırayla gösterir ve sizi şirketinizin hattına yönlendirir.">
+              <Button label="Kaza asistanını başlat" icon="car" height={50} onPress={() => router.replace('/accident')} />
+            </Note>
           ) : (
             <YesNo question="Yaralı var mı?" value={injured} onChange={setInjured} alarm />
           )}
@@ -294,35 +279,13 @@ export default function HasarBildirScreen() {
               </T>
             </View>
           ) : null}
-          {type === 'accident' ? (
-            <>
-              <YesNo question="Kazaya karışan başka araç var mı?" value={otherParty} onChange={setOtherParty} />
-              {otherParty ? (
-                <View style={{ gap: 6 }}>
-                  <Label>Karşı aracın plakası</Label>
-                  <TextInput accessibilityLabel="Karşı aracın plakası" value={otherPlate} onChangeText={setOtherPlate} autoCapitalize="characters" placeholder="34 ABC 123" placeholderTextColor={colors.placeholder} style={styles.input} maxLength={12} />
-                </View>
-              ) : null}
-              <Label>Tutanak</Label>
-              <View style={styles.wrap}>
-                {REPORTS.map((r) => (
-                  <Choice key={r.id} label={r.label} on={report === r.id} onPress={() => setReport(r.id)} />
-                ))}
-              </View>
-              <Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/guides/[slug]', params: { slug: 'tutanak' } })}>
-                <T weight="bold" size={13} color={colors.goldText}>
-                  Anlaşmalı tutanak nasıl doldurulur?
-                </T>
-              </Pressable>
-            </>
-          ) : null}
         </View>
       ) : null}
 
       {step === 4 ? (
         <View style={{ gap: 12 }}>
           <T size={13} color={colors.muted} style={{ lineHeight: 19 }}>
-            Hasarı farklı açılardan çekin; kazada plakaları ve tutanağı da ekleyin. En çok 10 fotoğraf ya da PDF.
+            Hasarı farklı açılardan çekin. En çok 10 fotoğraf ya da PDF.
           </T>
           {files.map((f, i) => (
             <View key={`${f.uri}-${i}`} style={styles.file}>
@@ -341,7 +304,7 @@ export default function HasarBildirScreen() {
 
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
         {step > (preset ? 1 : 0) ? <Button label="Geri" variant="sand" onPress={() => setStep(step - 1)} style={{ flex: 1 }} disabled={busy} /> : null}
-        {step < 4 ? (
+        {step === 1 && type === 'accident' ? null : step < 4 ? (
           <Button label="Devam" onPress={next} style={{ flex: 2 }} disabled={step === 0 && eligible.length === 0} />
         ) : (
           <Button label={files.length ? `Gönder · ${files.length} fotoğraf` : 'Fotoğrafsız gönder'} icon="send" iconColor={colors.gold} onPress={() => void submit()} loading={busy} style={{ flex: 2 }} />

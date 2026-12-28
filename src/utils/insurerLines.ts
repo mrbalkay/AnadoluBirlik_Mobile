@@ -9,6 +9,8 @@ export type InsurerLine = {
   plate: string;
   company: string;
   phone: string | null;
+  /** GG.AA.YYYY - GG.AA.YYYY; eski kayıtlarda yok */
+  dates?: string;
   services: ProviderAccess | null;
 };
 
@@ -28,6 +30,7 @@ export function buildLines(policies: PolicySummary[], details: (PolicyDetail | u
         type: p.type,
         type_code: p.type_code,
         plate: p.subject,
+        dates: [p.start_date, p.end_date].map((x) => (x ?? '').split('-').reverse().join('.')).join(' - '),
         company: d?.insurer?.name ?? old?.company ?? p.company,
         phone: d ? (d.insurer?.call_center ?? null) : (old?.phone ?? null),
         services: d ? (d.providers?.services ?? null) : (old?.services ?? null),

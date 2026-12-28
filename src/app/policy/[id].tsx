@@ -15,6 +15,7 @@ import { useStatusBar } from '../../utils/useStatusBar';
 import { callRep } from '../../utils/contact';
 import { openLocalFile } from '../../utils/openFile';
 import { formatDate, formatTL } from '../../utils/format';
+import { MOTOR } from '../../utils/insurerLines';
 
 export default function PolicyDetailScreen() {
   useStatusBar('light');
@@ -250,14 +251,18 @@ export default function PolicyDetailScreen() {
           <Button label="Temsilciyi Ara" icon="phone" variant="outlineWarn" height={52} onPress={() => void callRep(home.data?.representative)} />
         ) : (
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Button
-              label="Hasar Bildir"
-              icon="shieldAlert"
-              variant="outlineWarn"
-              height={52}
-              style={{ flex: 1 }}
-              onPress={() => router.push({ pathname: '/claims/new', params: { policy: String(p.id) } })}
-            />
+            {MOTOR.includes(p.type_code) ? (
+              <Button label="Kaza asistanı" icon="car" variant="outlineWarn" height={52} style={{ flex: 1 }} onPress={() => router.push('/accident')} />
+            ) : (
+              <Button
+                label="Hasar Bildir"
+                icon="shieldAlert"
+                variant="outlineWarn"
+                height={52}
+                style={{ flex: 1 }}
+                onPress={() => router.push({ pathname: '/claims/new', params: { policy: String(p.id) } })}
+              />
+            )}
             <Button label="Acil durum" icon="siren" variant="sand" height={52} style={{ flex: 1 }} onPress={() => router.push('/emergency')} />
           </View>
         )}

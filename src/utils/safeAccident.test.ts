@@ -1,5 +1,7 @@
 import type { PolicyDetail, PolicySummary, VehicleExpense } from '../api/types';
-import { answer, blocker, canAgree, describe as anlat, missing, newDraft, openDraft, shotsFor, stepsFor, toClaim, uploadShots, type AccidentDraft } from './accident';
+import { canAgree, newDraft, openDraft, stepsFor, type AccidentDraft } from './accident';
+import { newForm, toggleCause, withDefaults } from './crashReport';
+import { crashReportPdf } from './crashReportPdf';
 import { buildLines, mergeLines, platesOf, uniqueLines } from './insurerLines';
 import { byKind, monthly, parseAmount, total } from './expenses';
 import { cleanPhone, prettyPhone, safeMessage, smsUrl } from './safe';
@@ -26,38 +28,28 @@ describe('İyiyim', () => {
 
 describe('Kaza asistanı', () => {
   const base = newDraft(new Date(2026, 11, 27, 9, 5));
-  const full: AccidentDraft = {
-    ...base, injured: false, has_other: true, place: 'Kadıköy', policy_id: 7, report: 'agreed', story: 'Arkadan çarptı',
-    other: { plate: ' 06  xyz 1 ', name: 'Ali', phone: '0555', insurer: 'Örnek', policy_no: '12' },
-    shots: (['scene', 'mine_damage', 'report'] as const).map((shot) => ({ shot, file: shot, name: `${shot}.jpg`, mime: 'image/jpeg' })),
-  };
-  it('taslak ve engeller', () => {
-    expect([base.date, base.time]).toEqual(['2026-12-27', '09:05']);
-    expect(blocker(base, '2026-12-27')).toContain('Kaza yerini');
-    expect(blocker({ ...full, policy_id: null }, '2026-12-27')).toContain('poliçe');
-    expect(blocker({ ...full, date: '2026-12-28' }, '2026-12-27')).toContain('tarihini');
-    expect(blocker(full, '2026-12-27')).toBeNull();
-  });
-  it('tek araçlı kazada karşı taraf kareleri ve eksikleri yok', () => {
-    expect(shotsFor({ has_other: false }).map((s) => s.id)).toEqual(['scene', 'road', 'mine', 'mine_damage', 'report']);
-    expect(missing({ ...base, has_other: false })).not.toContain('Karşı aracın plakası');
-    expect(missing(full)).toEqual([]);
-  });
+  const full: AccidentDraft = { ...base, injured: false, has_other: true, place: 'Kadıköy', form: { ...newForm(), b: { name: 'İbrahim Çağ', plate: ' 06  xyz 1 ' } } };
   it('adımlar ve tutanak yanıtlara göre değişir', () => {
+    expect([base.date, base.time]).toEqual(['2026-12-27', '09:05']);
     expect(stepsFor({ has_other: true })).toContain('other');
     expect(stepsFor({ has_other: false })).not.toContain('other');
     expect([canAgree(base), canAgree(full), canAgree({ injured: true, has_other: true }), canAgree({ injured: false, has_other: false })]).toEqual([false, true, false, false]);
-    expect(answer(full, { injured: true }).report).toBeNull();
-    expect(answer({ ...full, report: 'police' }, { injured: true }).report).toBe('police');
   });
-  it('eski sürümün kaydı: fotoğraf korunur, varsayılan yanıtlar yeniden sorulur', () => {
-    const eski = { step: 3, injured: false, has_other: true, place: 'Moda', shots: full.shots, waiting: false };
+  it('eski sürümlerin kaydı: karşı taraf, anlatım ve fotoğraf adları taşınır', () => {
+    const eski = { step: 3, injured: false, has_other: true, place: 'Moda', story: 'Arkadan çarptı', shots: [{ file: 'a.jpg' }, { file: 'b.jpg' }], other: { plate: '06 X 1', name: '', phone: '', insurer: 'Örnek', policy_no: '' }, waiting: false };
     const d = openDraft(eski);
-    expect([d.v, d.at, d.injured, d.has_other, d.place, d.shots.length, d.calls]).toEqual([2, 'start', null, null, 'Moda', 3, []]);
-    expect(openDraft({ ...eski, waiting: true }).has_other).toBe(true);
-    expect(openDraft({ ...full, at: 'call' }).at).toBe('call');
-    expect(openDraft(null).at).toBe('start');
-    expect(openDraft('bozuk').shots).toEqual([]);
+    expect([d.v, d.at, d.injured, d.has_other, d.place, d.old_photos]).toEqual([3, 'start', null, null, 'Moda', ['a.jpg', 'b.jpg']]);
+    expect([d.form.a, d.form.b]).toEqual([{ view: 'Arkadan çarptı' }, { plate: '06 X 1', insurer: 'Örnek' }]);
+    const iki = openDraft({ ...eski, v: 2, at: 'call', story: '' });
+    expect([iki.at, iki.has_other, iki.form.a]).toEqual(['call', true, {}]);
+    expect(openDraft({ ...full, at: 'car' })).toEqual({ ...full, at: 'car' });
+    expect([openDraft(null).at, openDraft('bozuk').old_photos]).toEqual(['start', []]);
+  });
+  it('kayıtlı bilgi yazılanı ezmez; bilerek silinen alan boş kalır', () => {
+    expect(withDefaults({ name: 'Ali', phone: '' }, { name: 'Veli', phone: '0532', plate: '34 A 1' })).toEqual({ name: 'Ali', phone: '', plate: '34 A 1' });
+    const f = toggleCause(toggleCause(newForm(), 'b', 6), 'b', 0);
+    expect(f.causes).toEqual({ a: [], b: [0, 6] });
+    expect(toggleCause(f, 'b', 6).causes.b).toEqual([0]);
   });
   it('şirket hatları: kasko önce, numara internetsiz kayıttan', () => {
     const p = (id: number, type_code: string, subject = '34 A 1') => ({ id, type_code, type: type_code, policy_number: `P${id}`, company: 'X', subject }) as PolicySummary;
@@ -71,30 +63,22 @@ describe('Kaza asistanı', () => {
     expect(tek.map((x) => [x.policy_id, x.type, x.policy_number])).toEqual([[2, 'KSK ve TRF', 'P2\nP5'], [1, 'TRF', 'P1']]);
     expect(uniqueLines([...l, { ...l[0], policy_id: 9 }]).map((x) => x.policy_id)).toEqual([2]);
   });
-  it('hasar bildirimine çevirir', () => {
-    const c = toClaim(full);
-    expect(c.other_plate).toBe('06 XYZ 1');
-    expect(c.description).toBe('Arkadan çarptı\nSigorta şirketine ihbar: uygulamadan arama yapılmadı\nKarşı sürücü: Ali · 0555\nKarşı tarafın sigortası: Örnek · poliçe no 12');
-    expect(anlat({ ...full, has_other: false, story: '', drivable: false, file_no: ' H-9 ', calls: [{ policy_id: 7, company: 'Örnek Sigorta', time: '14:52' }, { policy_id: 8, company: 'Örnek Sigorta', time: '14:55' }] })).toBe(
-      'Kaza asistanıyla bildirildi.\nSigorta şirketine ihbar: müşteri uygulamadan Örnek Sigorta hattını aradı (14:55)\nŞirketin hasar dosya no: H-9\nAraç yürümüyor, çekici gerekiyor',
-    );
-    expect([toClaim(base).injured, toClaim(base).other_party]).toEqual([false, false]);
-    expect(toClaim({ ...full, has_other: false }).other_plate).toBeUndefined();
-  });
-  it('yarıda kalan yükleme kaldığı yerden sürer', async () => {
-    let saved = full;
-    let n = 0;
-    const titles: string[] = [];
-    const flaky = async (_: unknown, t: string) => {
-      if (++n === 3) throw new Error('ağ');
-      titles.push(t);
-      return 100 + n;
-    };
-    await expect(uploadShots(full, (f) => f, flaky, (d) => (saved = d))).rejects.toThrow('ağ');
-    expect(saved.shots.map((s) => s.docId)).toEqual([101, 102, undefined]);
-    const done = await uploadShots(saved, (f) => f, flaky, (d) => (saved = d));
-    expect(toClaim(done).document_ids).toEqual([101, 102, 104]);
-    expect(titles).toEqual(['Kaza: Kaza yeri, geniş açı', 'Kaza: Aracımdaki hasar', 'Kaza: Tutanağın fotoğrafı']);
+  it('tutanak PDF: düz ASCII, xref doğru, tek sayfa', () => {
+    const long = 'çok uzun '.repeat(120);
+    for (const d of [full, { ...full, has_other: false }, { ...full, injured: true }]) {
+      const pdf = crashReportPdf(d, { name: 'Ğüşıöç 😀 Ж', address: long, insurer: long, view: long, zone: 'rear' });
+      expect(/^[\x0a\x20-\x7e]*$/.test(pdf)).toBe(true);
+      const at = Number(/startxref\n(\d+)/.exec(pdf)?.[1]);
+      const rows = pdf.slice(at).split('\n').slice(3).filter((l) => l.endsWith(' n '));
+      expect(rows.length).toBeGreaterThan(14);
+      rows.forEach((l, i) => expect(pdf.startsWith(`${i + 1} 0 obj`, Number(l.slice(0, 10)))).toBe(true));
+      expect(pdf).toContain('/Count 1');
+      // Hiçbir yazı sayfanın dışına taşmaz
+      for (const [, x, y] of pdf.matchAll(/rg (-?[\d.]+) (-?[\d.]+) Td/g)) {
+        expect(Number(x)).toBeGreaterThanOrEqual(28);
+        expect(Number(y)).toBeGreaterThan(14);
+      }
+    }
   });
 });
 

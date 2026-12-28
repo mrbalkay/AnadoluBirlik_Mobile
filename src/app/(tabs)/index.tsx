@@ -87,7 +87,7 @@ export default function HomeScreen() {
         </T>
         <Button label="Acil durum" icon="siren" variant="outlineWarn" onPress={() => router.push('/emergency')} />
         <Button label="İyiyim mesajı gönder" icon="check" variant="whatsapp" onPress={() => router.push('/safe')} />
-        <Button label={draft ? 'Kaza kaydıma devam et' : 'Kaza asistanı'} icon="car" onPress={() => router.push('/accident')} />
+        <Button label={draft ? 'Kaza asistanına dön' : 'Kaza asistanı'} icon="car" onPress={() => router.push('/accident')} />
         <Button label="Park yerim" icon="mapPin" variant="sand" onPress={() => router.push('/vehicle')} />
       </ScrollView>
     );
@@ -166,10 +166,10 @@ export default function HomeScreen() {
             <Icon name="car" size={24} color={colors.warnText} />
             <View style={{ flex: 1, gap: 2 }}>
               <T weight="extrabold" size={14}>
-                {draft.waiting ? 'Gönderilmemiş kaza kaydı' : 'Yarım kalan kaza kaydı'}
+                Kaza asistanınız açık
               </T>
               <T size={12} color={colors.muted}>
-                {`${formatDate(draft.date)}${draft.shots.length ? ` · ${draft.shots.length} fotoğraf` : ''} · ${draft.waiting ? 'göndermek için dokunun' : 'devam etmek için dokunun'}`}
+                Kaldığınız adıma ve tutanağınıza dönmek için dokunun
               </T>
             </View>
             <Icon name="chevronRight" size={18} color={colors.muted} />

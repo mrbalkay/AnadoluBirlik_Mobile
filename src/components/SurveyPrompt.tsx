@@ -14,7 +14,7 @@ import { Icon } from './Icon';
 import { Button, T } from './ui';
 
 /** Kaza ve acil durum anında anket sorulmaz; başka ekrana geçince sorulur */
-const URGENT = ['/accident', '/emergency', '/safe'];
+const URGENT = ['/accident', '/accident-report', '/emergency', '/safe'];
 
 export function SurveyPrompt({ enabled }: { enabled: boolean }) {
   const insets = useSafeAreaInsets();

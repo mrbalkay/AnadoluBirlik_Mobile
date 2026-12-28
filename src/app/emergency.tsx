@@ -100,7 +100,6 @@ export default function AcilDurumScreen() {
       <View style={{ gap: 10 }}>
         <Button label="Kaza asistanı: adım adım" icon="car" iconColor={colors.gold} onPress={() => router.push('/accident')} />
         <Button label="Deprem: İyiyim mesajı gönder" icon="check" variant="whatsapp" onPress={() => router.push('/safe')} />
-        <Button label="Hasar bildir" icon="shieldAlert" variant="sand" onPress={() => router.push('/claims/new')} />
         <Button label="Kazada ilk 10 dakika" icon="book" variant="sand" onPress={() => router.push({ pathname: '/guides/[slug]', params: { slug: 'kaza' } })} />
       </View>
     </ProfileScreen>

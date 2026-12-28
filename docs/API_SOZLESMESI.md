@@ -389,9 +389,11 @@ Müşterinin kendi defteridir: CRM'de ekranı yoktur, temsilciye bildirim gitmez
 - `kind`: `fuel | maintenance | tire | fine | parking | tax | other`
 - Hatalar: `422 unknown_plate | invalid_kind | invalid_amount | invalid_date | invalid_odometer`, `404 not_found`, `429 too_many`, `503 schema_outdated`.
 
-## Kaza asistanı (2026-12-27)
+## Kaza asistanı (2026-12-28)
 
-Yeni uç yoktur. Taslak ve fotoğraflar telefonda durur; gönderince fotoğraflar `POST documents` (`doc_type: hasar`, başlık `Kaza: <kare adı>`), ardından `POST claims` (`type: accident`). Karşı sürücünün adı, telefonu ve sigortası `description` metninin sonuna eklenir; müşterinin sigorta şirketini uygulamadan arayıp aramadığı, şirketin hasar dosya numarası ve aracın yürüyüp yürümediği de oraya yazılır. Şirket hatları `GET policies/{id}` yanıtındaki `insurer.call_center` alanından gelir ve telefonda saklanır. CRM, bir saat içinde aynı poliçe, gün, saat ve metinle gelen ikinci bildirimi ilk kayda bağlar.
+CRM'e hiçbir bilgi göndermez: hasar kaydı, fotoğraf ve temsilci bildirimi yoktur. Hasar ihbarı poliçenin sigorta şirketine yapılır. Şirket hatları `GET policies/{id}` yanıtındaki `insurer.call_center` alanından gelir ve telefonda saklanır. Kaza tutanağı telefonda PDF olur (`src/utils/crashReportPdf.ts`); müşteri paylaşım menüsünden kendisi gönderir.
+
+`POST claims` içindeki `type: accident` yalnız eski uygulama sürümleri içindir. CRM, bir saat içinde aynı poliçe, gün, saat ve metinle gelen ikinci bildirimi ilk kayda bağlamayı sürdürür.
 
 ## Aile paylaşımı (2026-12-27)
 

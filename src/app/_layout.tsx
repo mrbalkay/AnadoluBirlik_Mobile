@@ -95,6 +95,7 @@ function Navigator() {
         <Stack.Screen name="emergency" />
         <Stack.Screen name="safe" />
         <Stack.Screen name="accident" />
+        <Stack.Screen name="accident-report" />
         <Stack.Screen name="vehicle" />
         <Stack.Screen name="ask" />
         <Stack.Screen name="travel" />
