@@ -4,6 +4,9 @@ import { Alert, Linking } from 'react-native';
 import type { Representative } from '../api/types';
 import { waNumber } from './format';
 
+/** Numarayı telefonun çeviricisinde açar ("444 1 999" ve "+90…" ikisi de olur) */
+export const dial = (n: string) => Linking.openURL(`tel:${n.replace(/[^\d+]/g, '')}`).catch(() => Alert.alert('Arama başlatılamadı', n));
+
 export async function callRep(rep: Representative | undefined) {
   if (!rep?.phone) {
     Alert.alert('Telefon numarası yok', 'Temsilcinizin telefon numarası tanımlı değil. Mesaj gönderebilirsiniz.');

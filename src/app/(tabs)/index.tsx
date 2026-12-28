@@ -14,6 +14,7 @@ import { Button, ErrorView, Loading, T, Watermark } from '../../components/ui';
 import { WeatherCard } from '../../components/WeatherCard';
 import { colors } from '../../theme';
 import type { AccidentDraft } from '../../utils/accident';
+import { useInsurerLines } from '../../utils/useInsurerLines';
 import { dismissForToday, dismissedToday } from '../../utils/dayFlag';
 import { useLocal } from '../../utils/localStore';
 import { useStatusBar } from '../../utils/useStatusBar';
@@ -66,6 +67,8 @@ export default function HomeScreen() {
   const { customer } = useAuth();
   const { value: draft, reload: reloadDraft } = useLocal<AccidentDraft | null>(`kaza-${customer?.id ?? 0}`, null);
   useFocusEffect(reloadDraft);
+  // Sigorta şirketi hatlarını telefona yazar: kaza yerinde internet olmayabilir
+  useInsurerLines();
   // Android ana ekran widget'ı: veri geldikçe güncelle (yerel modül yoksa sessizce atlanır)
   useEffect(() => {
     if (data) updateWidget(data, reminders.data);

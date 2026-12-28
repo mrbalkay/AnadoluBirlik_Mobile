@@ -24,8 +24,8 @@ export const GUIDES: Guide[] = [
     sections: [
       { title: 'Önce güvenlik', items: ['Yaralı varsa hemen 112\'yi arayın; yaralıyı zorunlu olmadıkça yerinden oynatmayın.', 'Dörtlüleri yakın, reflektörlü yeleği giyin, üçgeni aracın 30–50 m gerisine koyun.', 'Trafik akışı tehlikeliyse araçları fotoğrafladıktan sonra yol kenarına çekin.'] },
       { title: 'Tutanak', items: ['Yalnız maddi hasar varsa ve taraflar anlaşıyorsa "Anlaşmalı Kaza Tespit Tutanağı" doldurun.', 'Yaralı varsa, karşı taraf kaçarsa, alkol şüphesi varsa ya da anlaşamazsanız 155 (polis) / 156 (jandarma) çağırın.', 'Karşı tarafın ehliyet, ruhsat ve trafik poliçesi bilgilerini alın.'] },
-      { title: 'Fotoğraf', items: ['Araçların genel konumu, iki aracın plakası, tüm hasarlı bölgeler.', 'Yol, tabela ve hava koşulu; varsa fren izleri.', 'İmzalı tutanağın her iki sayfası.'] },
-      { title: 'Sonra', items: ['Uygulamadan hasar bildirin; fotoğrafları ekleyin.', 'Aracı servise götürmeden önce temsilcinize danışın: anlaşmalı servis işinizi hızlandırır.'] },
+      { title: 'Fotoğraf ve video', items: ['Önce kaza yerini geniş açıdan çekin; kısa bir video da iyi olur.', 'Araçların genel konumu, iki aracın plakası, tüm hasarlı bölgeler.', 'Yol, tabela ve hava koşulu; varsa fren izleri.', 'İmzalı tutanağın her iki sayfası.'] },
+      { title: 'Sonra', items: ['Hasar ihbarını poliçenizin sigorta şirketine yapın; kaza asistanı şirketinizin hattını gösterir.', 'Araç yürüyorsa en kısa sürede anlaşmalı bir serviste dosya açtırın; yürümüyorsa kaskonuzla çekici isteyin.', 'Şirketin verdiği hasar dosya numarasını not alın; temsilciniz süreci takip eder.'] },
     ],
     actions: ['call112', 'accident', 'emergency'],
   },
@@ -37,7 +37,7 @@ export const GUIDES: Guide[] = [
     sections: [
       { title: 'Ne zaman?', items: ['Yalnız maddi hasarlı, iki taraflı ve tarafların olay üzerinde anlaştığı kazalarda.', 'Yaralanma, alkol, kaçma ya da anlaşmazlık varsa polis/jandarma tutanağı gerekir.'] },
       { title: 'Doldururken', items: ['Her sürücü kendi sütununu (A ya da B) doldurur; tükenmez kalemle, okunaklı.', 'Kaza krokisini çizin: yol, şerit, araçların yönü ve çarpma noktası.', '"Kazanın oluş şekli" bölümünde size uyan kutuları işaretleyin, kaç kutu işaretlediğinizi yazın.', 'Her iki sürücü imzalar; her taraf bir nüsha alır.'] },
-      { title: 'Dikkat', items: ['İmzaladıktan sonra tutanakta değişiklik yapmayın.', 'Tutanağın fotoğrafını hasar bildirimine ekleyin; aslını saklayın.', 'Tutanağı 5 iş günü içinde sigorta şirketine iletmek gerekir; temsilciniz yardımcı olur.'] },
+      { title: 'Dikkat', items: ['İmzaladıktan sonra tutanakta değişiklik yapmayın.', 'Tutanağın fotoğrafını çekin; ıslak imzalı aslını saklayın.', 'Tutanağı 5 iş günü içinde sigorta şirketine iletmek gerekir; temsilciniz yardımcı olur.'] },
     ],
     actions: ['claim', 'rep'],
   },

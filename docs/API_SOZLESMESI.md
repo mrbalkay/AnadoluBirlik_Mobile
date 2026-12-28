@@ -391,7 +391,7 @@ Müşterinin kendi defteridir: CRM'de ekranı yoktur, temsilciye bildirim gitmez
 
 ## Kaza asistanı (2026-12-27)
 
-Yeni uç yoktur. Taslak ve fotoğraflar telefonda durur; gönderince fotoğraflar `POST documents` (`doc_type: hasar`, başlık `Kaza: <kare adı>`), ardından `POST claims` (`type: accident`). Karşı sürücünün adı, telefonu ve sigortası `description` metninin sonuna eklenir. CRM, bir saat içinde aynı poliçe, gün, saat ve metinle gelen ikinci bildirimi ilk kayda bağlar.
+Yeni uç yoktur. Taslak ve fotoğraflar telefonda durur; gönderince fotoğraflar `POST documents` (`doc_type: hasar`, başlık `Kaza: <kare adı>`), ardından `POST claims` (`type: accident`). Karşı sürücünün adı, telefonu ve sigortası `description` metninin sonuna eklenir; müşterinin sigorta şirketini uygulamadan arayıp aramadığı, şirketin hasar dosya numarası ve aracın yürüyüp yürümediği de oraya yazılır. Şirket hatları `GET policies/{id}` yanıtındaki `insurer.call_center` alanından gelir ve telefonda saklanır. CRM, bir saat içinde aynı poliçe, gün, saat ve metinle gelen ikinci bildirimi ilk kayda bağlar.
 
 ## Aile paylaşımı (2026-12-27)
 

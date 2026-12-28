@@ -5,11 +5,12 @@
  */
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { ApiError, uploadDocument } from '../../api/client';
 import { useBelongings, useCreateClaim, usePolicies } from '../../api/hooks';
 import type { ClaimType, CustomerDocument, LocalFile, NewClaim } from '../../api/types';
+import { YesNo } from '../../components/AccidentParts';
 import { DocumentSheet } from '../../components/DocumentSheet';
 import { Icon, type IconName } from '../../components/Icon';
 import { ProfileScreen, isoToTr, trToIso } from '../../components/profile';
@@ -82,14 +83,14 @@ export default function HasarBildirScreen() {
   const [step, setStep] = useState(preset ? 1 : 0);
   const [policyId, setPolicyId] = useState(preset);
   const [type, setType] = useState<ClaimType | null>(TYPES.find((t) => t.id === params.type)?.id ?? null);
-  const [injured, setInjured] = useState(false);
+  const [injured, setInjured] = useState<boolean | null>(null);
   const [date, setDate] = useState(isoToTr(todayIso()));
   const [time, setTime] = useState(nowTime());
   const [place, setPlace] = useState('');
   const [spot, setSpot] = useState<Spot | null>(null);
   const [locating, setLocating] = useState(false);
   const [description, setDescription] = useState('');
-  const [otherParty, setOtherParty] = useState(false);
+  const [otherParty, setOtherParty] = useState<boolean | null>(null);
   const [otherPlate, setOtherPlate] = useState('');
   const [report, setReport] = useState<'agreed' | 'police' | 'none' | null>(null);
   const [files, setFiles] = useState<LocalFile[]>([]);
@@ -154,8 +155,8 @@ export default function HasarBildirScreen() {
         location: place.trim(),
         ...(spot ? { lat: spot.lat, lng: spot.lng } : {}),
         description: description.trim(),
-        injured,
-        other_party: type === 'accident' && otherParty,
+        injured: injured === true,
+        other_party: type === 'accident' && otherParty === true,
         ...(type === 'accident' && otherParty && otherPlate.trim() ? { other_plate: otherPlate.trim().toLocaleUpperCase('tr-TR') } : {}),
         ...(type === 'accident' && report ? { report_type: report } : {}),
         document_ids: ids,
@@ -220,14 +221,18 @@ export default function HasarBildirScreen() {
             ))}
           </View>
           {type === 'accident' ? (
-            <Button label="Kaza yerindeyim: adım adım yardım et" icon="shieldAlert" variant="sand" height={48} onPress={() => router.replace('/accident')} />
+            <View style={{ gap: 10 }}>
+              <T size={13} color={colors.muted} style={{ lineHeight: 19 }}>
+                Hasar ihbarını poliçenizin sigorta şirketine yaparsınız; buradan gönderdikleriniz temsilcinize gider. Kaza asistanı sizi şirketinizin hattına yönlendirir.
+              </T>
+              <Button label="Kaza asistanını başlat" icon="car" variant="sand" height={48} onPress={() => router.replace('/accident')} />
+            </View>
           ) : null}
-          <View style={styles.switchRow}>
-            <T weight="bold" size={15} style={{ flex: 1 }}>
-              Yaralı var mı?
-            </T>
-            <Switch value={injured} onValueChange={setInjured} trackColor={{ true: colors.warnBar, false: colors.track }} thumbColor="#FFFFFF" accessibilityLabel="Yaralı var mı" />
-          </View>
+          {type === 'accident' ? (
+            <YesNo question="Kazaya karışan araçlarda yaralı var mı?" hint="Kendi aracınızda ya da karşı araçta." value={injured} onChange={setInjured} alarm />
+          ) : (
+            <YesNo question="Yaralı var mı?" value={injured} onChange={setInjured} alarm />
+          )}
         </View>
       ) : null}
 
@@ -291,12 +296,7 @@ export default function HasarBildirScreen() {
           ) : null}
           {type === 'accident' ? (
             <>
-              <View style={styles.switchRow}>
-                <T weight="bold" size={15} style={{ flex: 1 }}>
-                  Karşı taraf var mı?
-                </T>
-                <Switch value={otherParty} onValueChange={setOtherParty} trackColor={{ true: colors.navy, false: colors.track }} thumbColor="#FFFFFF" accessibilityLabel="Karşı taraf var mı" />
-              </View>
+              <YesNo question="Kazaya karışan başka araç var mı?" value={otherParty} onChange={setOtherParty} />
               {otherParty ? (
                 <View style={{ gap: 6 }}>
                   <Label>Karşı aracın plakası</Label>
@@ -363,7 +363,6 @@ const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   choice: { minHeight: 46, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center', gap: 8 },
   choiceOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  switchRow: { backgroundColor: colors.card, borderRadius: 16, paddingHorizontal: 14, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12 },
   input: { minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 14, fontFamily: fonts.medium, fontSize: 16, color: colors.text },
   file: { backgroundColor: colors.card, borderRadius: 14, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

@@ -2,20 +2,20 @@
  * Acil durum — tek dokunuşla 112/155/156/110, poliçenin sigorta şirketi asistansı (çekici/yol yardımı),
  * temsilciye konum gönderme, hasar bildirimi ve kaza rehberi.
  */
-import { useQueries } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { api } from '../api/client';
-import { keys, useHome, usePolicies } from '../api/hooks';
-import type { PolicyDetail } from '../api/types';
+import { useHome } from '../api/hooks';
 import { Icon, type IconName } from '../components/Icon';
 import { ProfileScreen, Section } from '../components/profile';
 import { Button, T } from '../components/ui';
 import { colors } from '../theme';
-import { callRep, whatsappRep } from '../utils/contact';
+import { callRep, dial, whatsappRep } from '../utils/contact';
+import { uniqueLines } from '../utils/insurerLines';
 import { currentSpot, locationAvailable, mapsLink } from '../utils/location';
+import { prettyPhone } from '../utils/safe';
+import { useInsurerLines } from '../utils/useInsurerLines';
 
 const LINES: { n: string; label: string; icon: IconName }[] = [
   { n: '112', label: 'Acil (ambulans)', icon: 'phone' },
@@ -23,23 +23,11 @@ const LINES: { n: string; label: string; icon: IconName }[] = [
   { n: '156', label: 'Jandarma', icon: 'shieldAlert' },
   { n: '110', label: 'İtfaiye', icon: 'warning' },
 ];
-const MOTOR = ['KSK', 'TRF'];
-
-const tel = (n: string) => Linking.openURL(`tel:${n.replace(/[^\d+]/g, '')}`).catch(() => Alert.alert('Arama başlatılamadı', n));
 
 export default function AcilDurumScreen() {
   const home = useHome();
-  const policies = usePolicies('active');
-  const motor = (policies.data ?? []).filter((p) => MOTOR.includes(p.type_code));
-  // Çağrı merkezi numarası poliçe detayında (CRM: sigorta şirketi kartı)
-  const details = useQueries({
-    queries: motor.map((p) => ({ queryKey: keys.policy(p.id), queryFn: () => api<PolicyDetail>('GET', `policies/${p.id}`) })),
-  });
-  const insurers = new Map<string, string>();
-  for (const q of details) {
-    const ins = q.data?.insurer;
-    if (ins?.call_center && !insurers.has(ins.name)) insurers.set(ins.name, ins.call_center);
-  }
+  // Numaralar telefonda da durur: internet yokken de görünür
+  const lines = uniqueLines(useInsurerLines().lines);
   const [sending, setSending] = useState(false);
   const rep = home.data?.representative;
 
@@ -56,7 +44,7 @@ export default function AcilDurumScreen() {
 
   return (
     <ProfileScreen title="Acil durum" sub="Önce güvenliğiniz. Yaralı varsa hemen 112'yi arayın.">
-      <Pressable accessibilityRole="button" accessibilityLabel="112 Acil çağrı" onPress={() => void tel('112')} style={styles.big}>
+      <Pressable accessibilityRole="button" accessibilityLabel="112 Acil çağrı" onPress={() => void dial('112')} style={styles.big}>
         <Icon name="phone" size={28} color="#FFFFFF" />
         <View style={{ flex: 1 }}>
           <T weight="extrabold" size={22} color="#FFFFFF">
@@ -70,7 +58,7 @@ export default function AcilDurumScreen() {
 
       <View style={styles.grid}>
         {LINES.slice(1).map((l) => (
-          <Pressable key={l.n} accessibilityRole="button" accessibilityLabel={`${l.n} ${l.label}`} onPress={() => void tel(l.n)} style={styles.line}>
+          <Pressable key={l.n} accessibilityRole="button" accessibilityLabel={`${l.n} ${l.label}`} onPress={() => void dial(l.n)} style={styles.line}>
             <T weight="extrabold" size={20}>
               {l.n}
             </T>
@@ -81,19 +69,19 @@ export default function AcilDurumScreen() {
         ))}
       </View>
 
-      {insurers.size ? (
-        <Section title="Çekici ve yol yardımı">
-          {[...insurers.entries()].map(([name, phone], i) => (
-            <Pressable key={name} accessibilityRole="button" onPress={() => void tel(phone)} style={[styles.row, i < insurers.size - 1 && styles.divider]}>
+      {lines.length ? (
+        <Section title="Sigorta şirketiniz" footer="Hasar ihbarı ve çekici talebi bu hatta yapılır.">
+          {lines.map((l, i) => (
+            <Pressable key={l.policy_id} accessibilityRole="button" onPress={() => void dial(l.phone ?? '')} style={[styles.row, i < lines.length - 1 && styles.divider]}>
               <View style={styles.chip}>
                 <Icon name="car" size={20} color={colors.blue} />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <T weight="extrabold" size={15}>
-                  {name}
+                  {l.company}
                 </T>
                 <T size={12} color={colors.muted}>
-                  Asistans hattı · {phone}
+                  {prettyPhone(l.phone ?? '')}
                 </T>
               </View>
               <Icon name="phone" size={18} color={colors.goldText} />

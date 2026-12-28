@@ -2,6 +2,7 @@
  * Bekleyen memnuniyet anketi — oturum açıkken bir kez alt pencere olarak sorulur.
  * Puan ≥ 4 ise mağaza puanlama penceresi açılır; düşük puan CRM'de Patron'a uyarı olarak düşer.
  */
+import { usePathname } from 'expo-router';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,8 +13,12 @@ import { askStoreReview } from '../utils/storeReview';
 import { Icon } from './Icon';
 import { Button, T } from './ui';
 
+/** Kaza ve acil durum anında anket sorulmaz; başka ekrana geçince sorulur */
+const URGENT = ['/accident', '/emergency', '/safe'];
+
 export function SurveyPrompt({ enabled }: { enabled: boolean }) {
   const insets = useSafeAreaInsets();
+  const path = usePathname();
   const { data } = usePendingSurveys(enabled);
   const answer = useAnswerSurvey();
   const [dismissed, setDismissed] = useState<number[]>([]);
@@ -22,7 +27,7 @@ export function SurveyPrompt({ enabled }: { enabled: boolean }) {
   const [thanks, setThanks] = useState(false);
 
   const s = (data ?? []).find((x) => !dismissed.includes(x.id));
-  if (!s && !thanks) return null;
+  if ((!s && !thanks) || URGENT.includes(path)) return null;
 
   const close = () => {
     if (s) setDismissed((d) => [...d, s.id]);

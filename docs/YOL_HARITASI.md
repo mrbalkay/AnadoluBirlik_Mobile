@@ -5,7 +5,7 @@ Hazırlayan: Mehmet BALKAY
 ## Yapıldı (27.12.2026)
 
 1. **İyiyim** — depremde yakınlara SMS, temsilciye durum bildirimi.
-2. **Kaza asistanı** — kaza yerinde adım adım dosya, internetsiz doldurma.
+2. **Kaza asistanı** — kaza yerinden sigorta şirketinin aranmasına kadar yönlendirir; hasar ihbarı şirkete yapılır, temsilciye iletmek isteğe bağlıdır. İnternetsiz çalışır (28.12.2026'da yenilendi).
 3. **Aracım** — park yeri, giderler, muayene, poliçe ve kasko değeri.
 4. **Seyahatim** — ülke ve tarihe göre sigorta, pasaport ve hazırlık listesi; teklif talebi temsilciye düşer.
 5. **Aile paylaşımı** — seçilen poliçeler kodla bir yakına açılır; prim, ödeme ve hasar gösterilmez.
