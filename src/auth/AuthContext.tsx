@@ -9,11 +9,12 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Platform } from 'react-native';
 
-import { ApiError, DEMO_EMAIL, api, setSession, setUnauthorizedHandler } from '../api/client';
+import { ApiError, api, setSession, setUnauthorizedHandler } from '../api/client';
 import type { Customer, LoginResult } from '../api/types';
 import { registerForPush, unregisterPush } from '../notifications/push';
 import { clearCarAlert } from '../utils/carAlert';
 import { clearWidgetData } from '../widgets/widgetData';
+import { isDemoLogin } from './demoLogin';
 import { storage } from './storage';
 
 const K = {
@@ -23,9 +24,6 @@ const K = {
   biometric: 'ab.biometric',
   lastLogin: 'ab.lastLogin',
 };
-
-/** App Store incelemesi için demo hesabının şifresi (docs/APP_STORE.md) */
-export const DEMO_PASSWORD = 'Demo2026';
 
 type Status = 'loading' | 'signedOut' | 'locked' | 'signedIn';
 
@@ -103,8 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const id = login.trim();
     if (!id || !password) throw new ApiError('E-posta/telefon ve şifrenizi girin.', 400);
 
-    const isDemo = id.toLocaleLowerCase('tr-TR') === DEMO_EMAIL;
-    if (isDemo && password !== DEMO_PASSWORD) throw new ApiError('E-posta/telefon veya şifre hatalı.', 401);
+    const isDemo = isDemoLogin(id, password);
     setSession(null, isDemo ? 'demo' : 'live');
 
     const res = await api<LoginResult>('POST', 'auth/login', {

@@ -104,7 +104,7 @@ Face ID / parmak izi ile güvenli giriş desteklenir.
 
 | Bölüm | Yanıt |
 |---|---|
-| Uygulama erişimi | Bazı işlevler kısıtlı → giriş bilgisi: `demo@anadolubirliksigorta.com.tr` / `Demo2026` ("Demo hesabı; örnek verilerle tüm ekranlar açılır") |
+| Uygulama erişimi | Bazı işlevler kısıtlı → giriş bilgisi: `demo@anadolubirliksigorta.com.tr`, şifre CRM'deki Demo KULLANICI müşterisinin portal şifresi (depo herkese açık olduğu için buraya yazılmaz). Uygulama bu şifreyi `src/auth/demoLogin.ts` içindeki özetten tanır ve örnek verileri açar; **CRM'de ya da Play Console'da şifre değişirse yeni özet oraya eklenir** |
 | Reklamlar | Uygulamada reklam yok |
 | İçerik derecelendirmesi | Anket: kategori "Yardımcı program, verimlilik, iletişim veya diğer"; şiddet/cinsellik/kumar yok → **Herkes / 3+** |
 | Hedef kitle | 18 yaş ve üzeri |

@@ -55,7 +55,7 @@ export function signJwt(sa, now = Math.floor(Date.now() / 1000)) {
   return `${head}.${body}.${b64url(sig)}`;
 }
 
-async function token(sa) {
+export async function token(sa) {
   const res = await fetch(sa.token_uri || 'https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -66,7 +66,7 @@ async function token(sa) {
   return j.access_token;
 }
 
-async function call(tok, method, url, body, headers = {}) {
+export async function call(tok, method, url, body, headers = {}) {
   const res = await fetch(url, {
     method,
     headers: { Authorization: `Bearer ${tok}`, ...(body && !(body instanceof Uint8Array) ? { 'Content-Type': 'application/json' } : {}), ...headers },
