@@ -28,3 +28,6 @@ ota-keys/
 !certs/ota-certificate.pem
 ota-*.zip
 ota-expo-config.json
+
+# EAS yerel imza bilgileri (gizli)
+credentials.json

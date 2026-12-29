@@ -1,6 +1,33 @@
-# Uygulama İçi Güncelleme (OTA) — CRM Üzerinde
+# Uygulama İçi Güncelleme (OTA) — EAS Update
 
-Hazırlayan: Mehmet BALKAY
+Hazırlayan: Mehmet BALKAY · güncelleme 2026-12-21
+
+Güncellemeler Expo'nun EAS Update hizmetinden gelir.
+Proje: https://expo.dev/accounts/mbalkay/projects/anadolubirlik-sigorta
+
+## Güncelleme yayınlama
+
+```bash
+npx eas-cli@latest update --channel production --environment production --message "Ne değişti"
+```
+
+Önce denemek için `--channel preview --environment preview` (preview profiliyle derlenmiş uygulamaya gider).
+Uygulama açılışta denetler, indirir ve "Uygulama güncellemesi var · Yeniden Başlat" barını gösterir.
+
+- **Kanal:** `eas.json` profili belirler (`production` → production, `preview` → preview).
+- **Çalışma sürümü:** `app.json → version`. Yerel kütüphane, izin, simge ya da SDK değişince `version` artırılır ve
+  yeni mağaza derlemesi alınır; aksi hâlde OTA yeterlidir.
+- **Geri alma:** `npx eas-cli@latest update:rollback`
+
+## Hangi telefonlar alır?
+
+Yalnız EAS Update adresi gömülü derlemeler (Android sürüm kodu 103 ve sonrası). Bundan önceki derlemeler
+(iOS TestFlight 6 ve öncesi, Android 102 ve öncesi) CRM sunucusuna bakar; EAS güncellemesi almaları için
+yeni bir derlemeye geçmeleri gerekir.
+
+---
+
+# Eski düzen: CRM üzerinde OTA (yalnız önceki kurulumlar için)
 
 Expo Updates protokolü (v1) ile, Expo hesabı olmadan, güncellemeler CRM
 sunucusunda barındırılır.

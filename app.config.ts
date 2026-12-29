@@ -2,20 +2,18 @@
  * app.json'u temel alır; ortama ve depodaki dosyalara bağlı ayarları ekler.
  *
  * OTA (uygulama içi güncelleme) — docs/OTA_GUNCELLEME.md:
- *   - Güncellemeler CRM'den gelir (Expo hesabı yok).
+ *   - Güncellemeler EAS Update'ten gelir (Expo projesi @mbalkay/anadolubirlik-sigorta).
  *   - Çalışma sürümü = app.json "version": aynı mağaza sürümündeki telefonlar
  *     aynı OTA paketlerini alır.
- *   - İmza sertifikası (certs/ota-certificate.pem, herkese açık) depoda varsa
- *     uygulamaya gömülür ve telefon yalnız imzası tutan paketi kabul eder.
- *     Sertifika eklenmeden alınan mağaza derlemesi OTA almaz (güvenli varsayılan).
+ *   - Kanal: EAS derlemesinde eas.json profili yazar (production / preview).
+ *     GitHub Actions'taki yerel derlemelerde aşağıdaki başlık "production" yapar.
+ *   - CRM üzerindeki eski OTA sunucusu yalnız EAS'tan önceki kurulumlar içindir.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
-const OTA_SERVER_URL = (process.env.OTA_SERVER_URL || 'https://crm.anadolubirliksigorta.com.tr').replace(/\/+$/, '');
-const CERT = 'certs/ota-certificate.pem';
 // Android bildirimleri (Firebase Cloud Messaging): Firebase'in herkese açık
 // istemci yapılandırması. Dosya yoksa derleme yine çalışır, yalnız Android
 // cihaz bildirim jetonu alamaz. Ayrıntı: docs/PLAY_STORE.md
@@ -38,7 +36,7 @@ function firebaseHasPackage(pkg: string | undefined): boolean {
 }
 
 export default ({ config }: ConfigContext): ExpoConfig => {
-  const hasCert = fs.existsSync(path.join(__dirname, CERT));
+  const projectId = (config.extra?.eas as { projectId?: string } | undefined)?.projectId;
   const hasFirebase = firebaseHasPackage(config.android?.package);
 
   return {
@@ -49,22 +47,18 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...(hasFirebase ? { googleServicesFile: `./${GOOGLE_SERVICES}` } : {}),
     },
     updates: {
-      enabled: hasCert,
-      url: `${OTA_SERVER_URL}/api/app-updates/manifest`,
+      enabled: Boolean(projectId),
+      ...(projectId ? { url: `https://u.expo.dev/${projectId}` } : {}),
       // Denetimi uygulama kendisi yapar (src/updates/UpdateBar.tsx): açılışta
       // denetler, indirir ve "Yeniden Başlat" barı gösterir.
       checkAutomatically: 'NEVER',
       fallbackToCacheTimeout: 0,
-      ...(hasCert
-        ? {
-            codeSigningCertificate: `./${CERT}`,
-            codeSigningMetadata: { keyid: 'main', alg: 'rsa-v1_5-sha256' },
-          }
-        : {}),
+      // EAS derlemesinde kanalı eas.json belirler; diğer derlemelerde burada verilir.
+      ...(process.env.EAS_BUILD ? {} : { requestHeaders: { 'expo-channel-name': 'production' } }),
     },
     extra: {
       ...(config.extra ?? {}),
-      otaEnabled: hasCert,
+      otaEnabled: Boolean(projectId),
       androidPushEnabled: hasFirebase,
     },
   };

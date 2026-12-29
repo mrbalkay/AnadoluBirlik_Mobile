@@ -1,4 +1,4 @@
-# Uygulama içi güncelleme (OTA) yayını — CRM üzerinde, Expo hesabı yok.
+# ESKİ kurulumlar için OTA yayını (CRM üzerinde). Yeni derlemeler EAS Update kullanır.
 # docs/OTA_GUNCELLEME.md
 #
 # Çalıştırma: Actions → "OTA — Güncelleme yayınla" → Run workflow

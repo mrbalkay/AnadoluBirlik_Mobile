@@ -6,8 +6,16 @@ Hazırlayan: Mehmet BALKAY · 2026-12-01 (güncelleme 2026-12-21)
 > yayınlanır. İlk denemedeki `com.anadolubirliksigorta.mobil` eski hesapta kaldı ve artık kullanılmaz
 > (Google bir paket adını tek hesapta tutar). iOS paket kimliği değişmedi.
 
-Derleme GitHub Actions'ta yapılır (Expo derleme hizmeti kullanılmaz): **Actions → "Android — Google Play" → Run workflow**.
-Çıktı imzalı bir **AAB** dosyasıdır; hizmet hesabı tanımlıysa Play'e otomatik de gönderilir.
+Derleme Expo'da (EAS Build) yapılır; çıktı imzalı bir **AAB** dosyasıdır:
+
+```bash
+npx eas-cli@latest build -p android --profile production
+```
+
+Sürüm kodunu EAS artırır (103'ten başladı). İmza, bilgisayardaki `credentials.json` dosyasının gösterdiği yükleme
+anahtarıyla atılır; bu dosya gizlidir ve depoya girmez. Eski yol (GitHub Actions → "Android — Google Play") yedektir;
+2026-12-21'de GitHub hesabındaki ödeme/harcama limiti sorunu yüzünden çalışmadı. Yedek yol kullanılırsa sürüm kodu
+Play'deki son koddan büyük olmalıdır.
 
 ## 1. Bir kez yapılacaklar
 
@@ -47,7 +55,7 @@ Google Cloud projesi `anadolubirlik-sigorta` içinde hizmet hesabı hazır:
 Bundan sonra her çalıştırma AAB'yi seçilen kanala (internal / alpha / beta / production) kendisi gönderir.
 
 ## 2. Her sürümde
-Actions → **Android — Google Play** → Run workflow → kanal ve sürüm notu. Sürüm kodu = 100 + çalıştırma numarası.
+Actions → **Android — Google Play** → Run workflow → kanal ve sürüm notu. (Yedek yol; asıl yol EAS Build.)
 JavaScript değişiklikleri için mağaza sürümü gerekmez: **OTA** (docs/OTA_GUNCELLEME.md) yeterlidir. Yeni yerel modül,
 izin ya da simge değişikliğinde yeni AAB gerekir.
 
