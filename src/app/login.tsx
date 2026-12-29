@@ -90,7 +90,7 @@ export default function LoginScreen() {
               autoComplete="username"
               returnKeyType="next"
               style={styles.input}
-              placeholderTextColor="#8E9BB0"
+              placeholderTextColor={colors.placeholder}
               placeholder="ornek@eposta.com"
             />
           </View>

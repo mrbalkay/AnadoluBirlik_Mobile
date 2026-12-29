@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
-import { useProfile, useSaveContact } from '../../api/hooks';
+import { useProfile, useSaveContact, useSaveDates } from '../../api/hooks';
 import type { ProfileContact } from '../../api/types';
 import { FieldRow, FormSheet, GENDER_OPTIONS, PendingBanner, ProfileScreen, Section, genderLabel, isoToTr, type FormField, type FormValues } from '../../components/profile';
 import { Button, ErrorView, Loading } from '../../components/ui';
@@ -37,7 +37,8 @@ export default function BilgilerimScreen() {
   const { data: p, isLoading, error, refetch, isRefetching } = useProfile();
   const save = useSaveContact();
   const { send, withdraw, sending, cancelling, error: reqErr, setError } = useSectionRequest();
-  const [edit, setEdit] = useState<ContactKey | 'identity' | null>(null);
+  const saveDates = useSaveDates();
+  const [edit, setEdit] = useState<ContactKey | 'identity' | 'license_expiry' | 'passport_expiry' | null>(null);
   const [saveErr, setSaveErr] = useState<string | null>(null);
 
   if (isLoading) return <Loading />;
@@ -65,6 +66,20 @@ export default function BilgilerimScreen() {
     );
   };
 
+  const submitDate = (key: 'license_expiry' | 'passport_expiry', v: FormValues) => {
+    setSaveErr(null);
+    saveDates.mutate(
+      { [key]: (v[key] as string | null) ?? null },
+      {
+        onSuccess: () => {
+          close();
+          Alert.alert('Kaydedildi', 'Süresi dolmadan önce size hatırlatacağız.');
+        },
+        onError: (e) => setSaveErr((e as Error).message),
+      },
+    );
+  };
+
   const submitIdentity = (v: FormValues) => {
     if (!v.first_name || !v.last_name) return 'Ad ve soyad boş bırakılamaz.';
     const tc = (v.tc_identity as string | null) ?? null;
@@ -79,6 +94,13 @@ export default function BilgilerimScreen() {
           <FieldRow key={c.key} label={c.label} value={c.key === 'phone' ? phoneLabel(p.contact.phone) : p.contact[c.key]} onPress={() => setEdit(c.key)} last={i === CONTACT.length - 1} />
         ))}
       </Section>
+
+      {p.dates ? (
+        <Section title="Belge geçerlilik tarihleri" tag="Hatırlatma için" tagTone="ok" footer="Süresi dolmadan 30, 7 ve 1 gün önce bildirim gönderilir.">
+          <FieldRow label="Ehliyet bitiş tarihi" value={isoToTr(p.dates.license_expiry) || null} onPress={() => setEdit('license_expiry')} />
+          <FieldRow label="Pasaport bitiş tarihi" value={isoToTr(p.dates.passport_expiry) || null} onPress={() => setEdit('passport_expiry')} last />
+        </Section>
+      ) : null}
 
       <PendingBanner request={p.pending.identity} onCancel={() => p.pending.identity && withdraw(p.pending.identity.id)} cancelling={cancelling} />
       <Section title="Kimlik" tag="Temsilci onayıyla" footer="Bu alanlar poliçelerinizi etkiler. Değişiklik talebiniz temsilcinize gider, onaylanınca güncellenir.">
@@ -100,6 +122,20 @@ export default function BilgilerimScreen() {
           error={saveErr}
           onClose={close}
           onSubmit={submitContact}
+        />
+      ) : null}
+      {edit === 'license_expiry' || edit === 'passport_expiry' ? (
+        <FormSheet
+          visible
+          title={edit === 'license_expiry' ? 'Ehliyet bitiş tarihi' : 'Pasaport bitiş tarihi'}
+          note="Tarihi silmek için alanı boş bırakıp kaydedin."
+          fields={[{ key: edit, label: 'Bitiş tarihi', kind: 'date' }]}
+          initial={(p.dates ?? {}) as unknown as FormValues}
+          submitLabel="Kaydet"
+          saving={saveDates.isPending}
+          error={saveErr}
+          onClose={close}
+          onSubmit={(v) => submitDate(edit, v)}
         />
       ) : null}
       {edit === 'identity' ? (

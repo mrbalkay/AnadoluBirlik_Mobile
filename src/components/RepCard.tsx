@@ -25,7 +25,7 @@ export function Avatar({ rep, size = 52, ring }: { rep: Representative; size?: n
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: photo ? '#E8E1D2' : colors.navy,
+        backgroundColor: photo ? colors.sand : colors.navy,
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 2,
@@ -84,7 +84,7 @@ export function RepCard({ rep }: { rep: Representative }) {
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Action label="Ara" icon="phone" bg={colors.navy} fg="#FFFFFF" onPress={() => void callRep(rep)} />
         <Action label="WhatsApp" icon="whatsapp" bg={colors.whatsapp} fg="#FFFFFF" onPress={() => void whatsappRep(rep)} />
-        <Action label="Mesaj" icon="mail" bg={colors.sand} fg={colors.navy} onPress={() => router.push('/representative')} />
+        <Action label="Mesaj" icon="mail" bg={colors.sand} fg={colors.text} onPress={() => router.push('/representative')} />
       </View>
     </View>
   );
@@ -92,7 +92,7 @@ export function RepCard({ rep }: { rep: Representative }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
     borderRadius: 22,
     padding: 18,
     gap: 16,

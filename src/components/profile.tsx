@@ -56,7 +56,7 @@ export function Section({ title, tag, tagTone = 'info', children, footer }: { ti
         </T>
         {tag ? (
           <View style={{ backgroundColor: tagTone === 'ok' ? colors.okBg : colors.infoBg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 }}>
-            <T weight="bold" size={11} color={tagTone === 'ok' ? colors.okText : colors.navyRaised}>
+            <T weight="bold" size={11} color={tagTone === 'ok' ? colors.okText : colors.blue}>
               {tag}
             </T>
           </View>
@@ -187,7 +187,7 @@ export function trToIso(v: string): string | null | 'invalid' {
   return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
-function maskDate(v: string): string {
+export function maskDate(v: string): string {
   const d = v.replace(/\D/g, '').slice(0, 8);
   if (d.length <= 2) return d;
   if (d.length <= 4) return `${d.slice(0, 2)}.${d.slice(2)}`;
@@ -221,10 +221,12 @@ export function FormSheet({
   const insets = useSafeAreaInsets();
   const [vals, setVals] = useState<FormValues>(() => toForm(fields, initial));
   const [localErr, setLocalErr] = useState<string | null>(null);
-  const [lastInitial, setLastInitial] = useState(initial);
-  if (lastInitial !== initial) {
-    // Pencere başka bir öğe için açıldığında alanları yenile
-    setLastInitial(initial);
+  // İçeriğe göre karşılaştır: üst bileşen her çizimde yeni bir `{}` verse de yazılanlar silinmesin;
+  // pencere başka bir öğe için açıldığında (içerik değişince) alanlar yenilenir.
+  const initialKey = JSON.stringify(initial);
+  const [lastKey, setLastKey] = useState(initialKey);
+  if (lastKey !== initialKey) {
+    setLastKey(initialKey);
     setVals(toForm(fields, initial));
     setLocalErr(null);
   }
@@ -261,7 +263,7 @@ export function FormSheet({
           </View>
           {note ? (
             <View style={{ backgroundColor: colors.infoBg, borderRadius: 14, padding: 12 }}>
-              <T size={13} color={colors.navy} style={{ lineHeight: 19 }}>
+              <T size={13} color={colors.text} style={{ lineHeight: 19 }}>
                 {note}
               </T>
             </View>
@@ -277,7 +279,7 @@ export function FormSheet({
                     const on = vals[f.key] === o.value;
                     return (
                       <Pressable key={o.value} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setVals({ ...vals, [f.key]: on ? null : o.value })} style={[styles.opt, on && styles.optOn]}>
-                        <T weight="bold" size={14} color={on ? '#FFFFFF' : colors.navy}>
+                        <T weight="bold" size={14} color={on ? '#FFFFFF' : colors.text}>
                           {o.label}
                         </T>
                       </Pressable>
@@ -285,14 +287,14 @@ export function FormSheet({
                   })}
                 </View>
               ) : f.kind === 'switch' ? (
-                <Switch value={!!vals[f.key]} onValueChange={(v) => setVals({ ...vals, [f.key]: v })} trackColor={{ true: colors.navy, false: '#D7D2C6' }} thumbColor="#FFFFFF" accessibilityLabel={f.label} />
+                <Switch value={!!vals[f.key]} onValueChange={(v) => setVals({ ...vals, [f.key]: v })} trackColor={{ true: colors.navy, false: colors.track }} thumbColor="#FFFFFF" accessibilityLabel={f.label} />
               ) : (
                 <TextInput
                   accessibilityLabel={f.label}
                   value={String(vals[f.key] ?? '')}
                   onChangeText={(t) => setVals({ ...vals, [f.key]: f.kind === 'date' ? maskDate(t) : t })}
                   placeholder={f.kind === 'date' ? (f.placeholder ?? 'GG.AA.YYYY') : f.placeholder}
-                  placeholderTextColor="#8E9BB0"
+                  placeholderTextColor={colors.placeholder}
                   keyboardType={f.kind === 'date' ? 'number-pad' : (f.keyboard ?? 'default')}
                   autoCapitalize={f.kind === 'text' ? (f.autoCapitalize ?? 'sentences') : 'none'}
                   maxLength={f.kind === 'date' ? 10 : f.maxLength}
@@ -331,18 +333,18 @@ export const GENDER_OPTIONS = [
 export const genderLabel = (g: string | null | undefined) => (g === 'female' ? 'Kadın' : g === 'male' ? 'Erkek' : null);
 
 const styles = StyleSheet.create({
-  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 20, paddingHorizontal: 16 },
+  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  card: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 16 },
   field: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 56 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
   pending: { backgroundColor: colors.warnBg, borderRadius: 16, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  cancel: { height: 36, paddingHorizontal: 12, borderRadius: 12, backgroundColor: '#FFFFFF', justifyContent: 'center' },
-  item: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  cancel: { height: 36, paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.card, justifyContent: 'center' },
+  item: { backgroundColor: colors.card, borderRadius: 18, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
   chip: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
   add: { height: 52, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.gold, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  close: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  opt: { height: 44, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1, borderColor: '#E0DACD', backgroundColor: '#FFFFFF', justifyContent: 'center' },
+  close: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  opt: { height: 44, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, justifyContent: 'center' },
   optOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  input: { minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: '#E0DACD', backgroundColor: '#FFFFFF', paddingHorizontal: 14, fontFamily: fonts.medium, fontSize: 16, color: colors.navy },
+  input: { minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 14, fontFamily: fonts.medium, fontSize: 16, color: colors.text },
 });

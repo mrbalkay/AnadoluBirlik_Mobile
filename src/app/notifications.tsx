@@ -13,11 +13,18 @@ import { dayBucket, relativeTime } from '../utils/format';
 
 const look: Record<NotificationKind, { icon: IconName; bg: string; fg: string }> = {
   policy_expiring: { icon: 'clock', bg: colors.warnBg, fg: colors.warnText },
-  installment_due: { icon: 'card', bg: '#F4EDDF', fg: colors.goldText },
+  installment_due: { icon: 'card', bg: colors.tintGold, fg: colors.goldText },
   payment_received: { icon: 'check', bg: colors.okBg, fg: colors.okText },
-  rep_reply: { icon: 'mail', bg: colors.infoBg, fg: colors.navy },
-  quote_ready: { icon: 'docCheck', bg: colors.infoBg, fg: colors.navy },
-  general: { icon: 'bell', bg: colors.sand, fg: colors.navy },
+  rep_reply: { icon: 'mail', bg: colors.infoBg, fg: colors.text },
+  quote_ready: { icon: 'docCheck', bg: colors.infoBg, fg: colors.text },
+  weather_alert: { icon: 'cloud', bg: colors.tintBlue, fg: colors.blue },
+  reminder: { icon: 'calendar', bg: colors.tintPurple, fg: colors.purple },
+  claim_update: { icon: 'shieldAlert', bg: colors.warnBg, fg: colors.warnText },
+  renewal_offer: { icon: 'refresh', bg: colors.okBg, fg: colors.okText },
+  survey: { icon: 'star', bg: colors.tintGold, fg: colors.goldText },
+  policy_share: { icon: 'users', bg: colors.tintGold, fg: colors.goldText },
+  celebration: { icon: 'gift', bg: colors.tintGold, fg: colors.goldText },
+  general: { icon: 'bell', bg: colors.sand, fg: colors.text },
 };
 
 export default function NotificationsScreen() {
@@ -80,7 +87,7 @@ export default function NotificationsScreen() {
                 onPress={() => open(n)}
                 style={({ pressed }) => [
                   styles.item,
-                  !n.read && { borderColor: n.kind === 'policy_expiring' ? '#F3D2AE' : '#D5DCE8' },
+                  !n.read && { borderColor: n.kind === 'policy_expiring' ? colors.warnBar : colors.border },
                   pressed && { opacity: 0.85 },
                 ]}
               >
@@ -114,8 +121,8 @@ export default function NotificationsScreen() {
 }
 
 const styles = StyleSheet.create({
-  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  item: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 14, flexDirection: 'row', gap: 12, borderWidth: 1.5, borderColor: 'transparent' },
+  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  item: { backgroundColor: colors.card, borderRadius: 18, padding: 14, flexDirection: 'row', gap: 12, borderWidth: 1.5, borderColor: 'transparent' },
   icon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   unread: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.gold },
 });

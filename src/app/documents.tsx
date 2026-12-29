@@ -25,8 +25,9 @@ export default function DocumentsScreen() {
   const open = async (d: CustomerDocument) => {
     setOpening(d.id);
     try {
-      const f = await downloadCustomerDocument(d.id, d.title);
-      await openLocalFile(f, d.title, mimeFor(d.title, d.mime));
+      const mime = mimeFor(d.title, d.mime);
+      const f = await downloadCustomerDocument(d.id, d.title, mime);
+      await openLocalFile(f, d.title, mime);
     } catch (e) {
       Alert.alert('Belge açılamadı', e instanceof ApiError ? e.message : 'Lütfen tekrar deneyin.');
     } finally {
@@ -109,7 +110,7 @@ export default function DocumentsScreen() {
 }
 
 const styles = StyleSheet.create({
-  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  row: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  icon: { width: 40, height: 40, borderRadius: 12, backgroundColor: '#F4EDDF', alignItems: 'center', justifyContent: 'center' },
+  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  row: { backgroundColor: colors.card, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  icon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.tintGold, alignItems: 'center', justifyContent: 'center' },
 });

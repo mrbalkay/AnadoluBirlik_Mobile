@@ -1,6 +1,6 @@
 # Uygulama İçi Güncelleme (OTA) — EAS Update
 
-Hazırlayan: Mehmet BALKAY · güncelleme 2026-12-21
+Hazırlayan: Mehmet BALKAY · güncelleme 2026-12-29
 
 Güncellemeler Expo'nun EAS Update hizmetinden gelir.
 Proje: https://expo.dev/accounts/mbalkay/projects/anadolubirlik-sigorta
@@ -21,9 +21,11 @@ Uygulama açılışta denetler, indirir ve "Uygulama güncellemesi var · Yenide
 
 ## Hangi telefonlar alır?
 
-Yalnız EAS Update adresi gömülü derlemeler (Android sürüm kodu 103 ve sonrası). Bundan önceki derlemeler
-(iOS TestFlight 6 ve öncesi, Android 102 ve öncesi) CRM sunucusuna bakar; EAS güncellemesi almaları için
-yeni bir derlemeye geçmeleri gerekir.
+Yalnız EAS Update adresi gömülü derlemeler: **Android 105 ve sonrası, iOS 11 ve sonrası**. Daha eski kurulumlar
+(mağazaya gönderilen Android 104 dahil, iOS 10 ve öncesi, APK test derlemeleri) CRM sunucusuna bakar.
+
+**Geçiş süresince iki yere de yayınlayın:** yukarıdaki `eas update` komutu yeni kurulumlara, Actions →
+"OTA — Güncelleme yayınla" eski kurulumlara gider. (103 de EAS'a bakar ama reddedildi, hiç yayınlanmadı.)
 
 ---
 

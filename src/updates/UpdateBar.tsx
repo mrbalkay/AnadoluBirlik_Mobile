@@ -1,12 +1,12 @@
 /**
  * Uygulama içi güncelleme (OTA) — docs/OTA_GUNCELLEME.md
  *
- * Açılışta (ve uygulama öne geldiğinde, en çok 30 dakikada bir) CRM'e yeni
+ * Açılışta (ve uygulama öne geldiğinde, en çok 30 dakikada bir) EAS Update'e yeni
  * sürüm var mı diye sorar. Varsa arka planda indirir; indirme bitince alt
  * bölümde "Uygulama güncellemesi var" barı çıkar. "Yeniden Başlat" yeni
  * sürümle açar. Basmayan kullanıcı bir sonraki tam açılışta yeni sürümü alır.
  *
- * OTA kapalıysa (geliştirme, web, sertifikasız derleme) hiçbir şey göstermez.
+ * OTA kapalıysa (geliştirme, web) hiçbir şey göstermez.
  */
 import * as Updates from 'expo-updates';
 import { useEffect, useRef, useState } from 'react';
@@ -78,7 +78,7 @@ export function UpdateBar() {
           disabled={restarting}
           style={({ pressed }) => [styles.btn, (pressed || restarting) && { opacity: 0.8 }]}
         >
-          <T weight="extrabold" size={13} color={colors.navy}>
+          <T weight="extrabold" size={13} color={colors.text}>
             {restarting ? 'Açılıyor…' : 'Yeniden Başlat'}
           </T>
         </Pressable>

@@ -12,7 +12,7 @@ import { daysUntil, formatDate, formatLongDate, formatTL } from '../../utils/for
 const meta: Record<InstallmentStatus, { bg: string; fg: string; label: (i: Installment) => string }> = {
   paid: { bg: colors.okBg, fg: colors.okText, label: () => 'Ödendi' },
   due: { bg: colors.warnBg, fg: colors.warnText, label: (i) => `${Math.max(daysUntil(i.due_date), 0)} gün kaldı` },
-  overdue: { bg: '#FBE4E1', fg: '#A3271C', label: () => 'Gecikti' },
+  overdue: { bg: colors.warnBg, fg: colors.warnText, label: () => 'Gecikti' },
   planned: { bg: colors.divider, fg: colors.muted, label: () => 'Planlandı' },
 };
 
@@ -124,9 +124,9 @@ export default function PaymentsScreen() {
               accessibilityLabelledBy="lbl-remind"
               value={settings.data?.installment_reminder ?? true}
               onValueChange={(v) => save.mutate({ installment_reminder: v })}
-              trackColor={{ true: colors.navy, false: '#D6D0C3' }}
+              trackColor={{ true: colors.navy, false: colors.track }}
               thumbColor={settings.data?.installment_reminder ? colors.gold : '#FFFFFF'}
-              ios_backgroundColor="#D6D0C3"
+              ios_backgroundColor={colors.track}
               disabled={!settings.data}
             />
           </Card>

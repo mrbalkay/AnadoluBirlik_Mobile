@@ -31,7 +31,7 @@ export default function IzinlerimScreen() {
 
   return (
     <ProfileScreen title="İzinlerim" sub="Size hangi kanallardan kampanya ve duyuru gönderebileceğimizi seçin. Değişiklik hemen geçerli olur." refreshing={isRefetching} onRefresh={() => void refetch()}>
-      <View style={{ backgroundColor: '#FFFFFF', borderRadius: 20, padding: 16, flexDirection: 'row', gap: 12 }}>
+      <View style={{ backgroundColor: colors.card, borderRadius: 20, padding: 16, flexDirection: 'row', gap: 12 }}>
         <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: k.given ? colors.okBg : colors.warnBg, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="shield" size={20} color={k.given ? colors.okText : colors.warnText} />
         </View>
@@ -68,7 +68,7 @@ export default function IzinlerimScreen() {
               value={p.consents.channels[c.key]}
               onValueChange={(v) => toggle(c.key, v)}
               disabled={save.isPending}
-              trackColor={{ true: colors.navy, false: '#D7D2C6' }}
+              trackColor={{ true: colors.navy, false: colors.track }}
               thumbColor="#FFFFFF"
             />
           </View>

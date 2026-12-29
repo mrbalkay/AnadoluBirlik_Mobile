@@ -35,7 +35,7 @@ function call(phone: string) {
 function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} style={[styles.chip, on && styles.chipOn]}>
-      <T weight="bold" size={13} color={on ? '#FFFFFF' : colors.navy}>
+      <T weight="bold" size={13} color={on ? '#FFFFFF' : colors.text}>
         {label}
       </T>
     </Pressable>
@@ -94,7 +94,7 @@ export function ProvidersSheet({ visible, onClose, policyId, kind, subtitle }: P
               value={qInput}
               onChangeText={setQInput}
               placeholder={kind === 'hospital' ? 'Hastane adı ara' : 'Servis ya da marka ara'}
-              placeholderTextColor="#8E9BB0"
+              placeholderTextColor={colors.placeholder}
               style={styles.searchInput}
               returnKeyType="search"
               autoCorrect={false}
@@ -140,7 +140,7 @@ export function ProvidersSheet({ visible, onClose, policyId, kind, subtitle }: P
             keyboardShouldPersistTaps="handled"
             ListEmptyComponent={
               isFetching ? (
-                <ActivityIndicator color={colors.navy} style={{ marginTop: 32 }} />
+                <ActivityIndicator color={colors.text} style={{ marginTop: 32 }} />
               ) : (
                 <EmptyView title="Kurum bulunamadı" body="Arama ya da il seçimini değiştirmeyi deneyin. Emin olamadığınızda temsilcinize sorabilirsiniz." />
               )
@@ -148,7 +148,7 @@ export function ProvidersSheet({ visible, onClose, policyId, kind, subtitle }: P
             ListFooterComponent={
               hasNextPage ? (
                 <Pressable accessibilityRole="button" onPress={() => void fetchNextPage()} disabled={isFetchingNextPage} style={styles.more}>
-                  {isFetchingNextPage ? <ActivityIndicator color={colors.navy} /> : <T weight="bold" size={13}>Daha fazla göster</T>}
+                  {isFetchingNextPage ? <ActivityIndicator color={colors.text} /> : <T weight="bold" size={13}>Daha fazla göster</T>}
                 </Pressable>
               ) : undefined
             }
@@ -181,7 +181,7 @@ export function ProvidersSheet({ visible, onClose, policyId, kind, subtitle }: P
                     </Pressable>
                   ) : null}
                   <Pressable accessibilityRole="button" accessibilityLabel={`${p.name} yol tarifi`} onPress={() => directions(p)} style={[styles.action, { backgroundColor: colors.sand }]}>
-                    <Icon name="pin" size={16} color={colors.navy} />
+                    <Icon name="pin" size={16} color={colors.text} />
                     <T weight="bold" size={13}>Yol tarifi</T>
                   </Pressable>
                 </View>
@@ -196,12 +196,12 @@ export function ProvidersSheet({ visible, onClose, policyId, kind, subtitle }: P
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12, gap: 12 },
-  close: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 46, borderRadius: 14, borderWidth: 1, borderColor: '#E0DACD', backgroundColor: '#FFFFFF', paddingHorizontal: 12 },
-  searchInput: { flex: 1, fontFamily: fonts.medium, fontSize: 15, color: colors.navy },
-  chip: { height: 36, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: '#E0DACD', backgroundColor: '#FFFFFF', justifyContent: 'center' },
+  close: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 46, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 12 },
+  searchInput: { flex: 1, fontFamily: fonts.medium, fontSize: 15, color: colors.text },
+  chip: { height: 36, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, justifyContent: 'center' },
   chipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 14, gap: 4 },
+  card: { backgroundColor: colors.card, borderRadius: 18, padding: 14, gap: 4 },
   action: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 12 },
-  more: { height: 44, borderRadius: 14, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  more: { height: 44, borderRadius: 14, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
 });

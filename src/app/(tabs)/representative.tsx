@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
   FlatList,
@@ -98,7 +99,7 @@ export default function RepresentativeScreen() {
           return (
             <View style={{ maxWidth: '82%', alignSelf: me ? 'flex-end' : 'flex-start', alignItems: me ? 'flex-end' : 'flex-start', gap: 4 }}>
               <View style={[styles.bubble, me ? styles.me : styles.them]}>
-                <T size={14} color={me ? '#FFFFFF' : colors.navy} style={{ lineHeight: 20 }}>
+                <T size={14} color={me ? '#FFFFFF' : colors.text} style={{ lineHeight: 20 }}>
                   {m.text}
                 </T>
               </View>
@@ -111,6 +112,11 @@ export default function RepresentativeScreen() {
       />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 10 }} style={{ flexGrow: 0 }}>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/ask')} style={styles.chip}>
+          <T weight="bold" size={12} color={colors.goldText}>
+            Poliçem bunu karşılar mı?
+          </T>
+        </Pressable>
         {QUICK.map((q) => (
           <Pressable key={q} accessibilityRole="button" onPress={() => submit(q)} style={styles.chip}>
             <T weight="bold" size={12}>
@@ -126,7 +132,7 @@ export default function RepresentativeScreen() {
           value={text}
           onChangeText={setText}
           placeholder="Temsilcinize yazın…"
-          placeholderTextColor="#8E9BB0"
+          placeholderTextColor={colors.placeholder}
           style={styles.input}
           multiline
           maxLength={2000}
@@ -142,7 +148,7 @@ export default function RepresentativeScreen() {
         </Pressable>
       </View>
       {send.error ? (
-        <T weight="semibold" size={12} color={colors.warnText} style={{ paddingHorizontal: 16, paddingBottom: 6, backgroundColor: '#FFFFFF' }}>
+        <T weight="semibold" size={12} color={colors.warnText} style={{ paddingHorizontal: 16, paddingBottom: 6, backgroundColor: colors.card }}>
           {(send.error as Error).message}
         </T>
       ) : null}
@@ -155,13 +161,13 @@ const styles = StyleSheet.create({
   hAction: { flex: 1, height: 52, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   bubble: { paddingVertical: 11, paddingHorizontal: 14 },
   me: { backgroundColor: colors.navy, borderTopLeftRadius: 18, borderTopRightRadius: 18, borderBottomLeftRadius: 18, borderBottomRightRadius: 4 },
-  them: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 18, borderTopRightRadius: 18, borderBottomRightRadius: 18, borderBottomLeftRadius: 4 },
-  chip: { height: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1, borderColor: '#DCD5C6', backgroundColor: '#FFFFFF', justifyContent: 'center' },
+  them: { backgroundColor: colors.card, borderTopLeftRadius: 18, borderTopRightRadius: 18, borderBottomRightRadius: 18, borderBottomLeftRadius: 4 },
+  chip: { height: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, justifyContent: 'center' },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
     borderTopWidth: 1,
     borderTopColor: colors.sandBorder,
     paddingHorizontal: 12,
@@ -173,14 +179,14 @@ const styles = StyleSheet.create({
     maxHeight: 120,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: '#E0DACD',
-    backgroundColor: '#F8F6F1',
+    borderColor: colors.border,
+    backgroundColor: colors.sand,
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 12,
     fontFamily: fonts.medium,
     fontSize: 14,
-    color: colors.navy,
+    color: colors.text,
   },
   send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
 });

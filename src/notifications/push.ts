@@ -91,6 +91,25 @@ export function openTarget(screen: TargetScreen | undefined, id?: number | null)
     case 'quote':
       router.push('/quote');
       break;
+    case 'reminders':
+      router.push('/reminders');
+      break;
+    case 'renewal':
+      router.push('/renewals');
+      break;
+    case 'survey':
+      router.push('/(tabs)');
+      break;
+    case 'sharing':
+      router.push('/sharing');
+      break;
+    case 'safety':
+      router.push('/safe');
+      break;
+    case 'claim':
+      if (id) router.push({ pathname: '/claims/[id]', params: { id: String(id) } });
+      else router.push('/claims');
+      break;
     default:
       router.push('/notifications');
   }

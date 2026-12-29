@@ -271,3 +271,161 @@ Karma onay: `contact` ve `consents` anında yazılır; `identity`, `spouse`, `ch
 - 422 kodları: `invalid_email`, `invalid_phone`, `duplicate_phone`, `duplicate_email`, `invalid_city`, `invalid_section`, `nothing_changed`, `invalid_tc`, `duplicate_tc`, `invalid_date`, `invalid_gender`, `missing_field`, `invalid_age`, `invalid_model_year`, `too_many_items`, `invalid_data`, `invalid_consents`.
 - Şema güncellenmemişse 503 `schema_outdated` ("Bu özellik için CRM şema güncellemesi gerekiyor.").
 - Onay/ret sonucu müşteriye push (`kind: general`): "Bilgi değişikliğiniz onaylandı" / "…reddedildi" + not.
+
+## Hatırlatmalar ve belge tarihleri (2026-12-26)
+
+Ayrıntı: `docs/superpowers/specs/2026-12-26-asama1-uyarilar-hatirlatmalar.md`.
+
+| Uç | Gövde | `data` |
+|---|---|---|
+| `GET reminders` | — | `Reminder[]` — `{id, kind, title, subtitle, date, days_left, estimated, action: {screen, id}}`, bugünden +180 güne, tarihe göre |
+| `GET profile` | — | `Profile` + `dates: {license_expiry, passport_expiry, inspections: [{plate, date}]}` |
+| `PUT profile/dates` | `{license_expiry?, passport_expiry?, inspections?: {"<plaka>": "YYYY-MM-DD" \| null}}` | `Profile` · "Tarihleriniz kaydedildi." (422 `invalid_date`, `unknown_plate`) |
+| `GET/PUT settings` | `+ life_reminders: bool, weather_alerts: bool` | `Settings` |
+
+- `kind`: `policy_expiry`, `installment`, `inspection` (girilmemişse model yılından tahmin, `estimated: true`), `mtv`, `license`, `passport`, `winter_tire`.
+- `action.screen`: `policy`, `payments`, `vehicles`, `profile` ya da `null`.
+- Bildirim türleri: `weather_alert` (hava ve afet uyarısı, `screen: null`), `reminder` (`screen: 'reminders'`).
+- Eski CRM'de bu uçlar yoksa uygulama "Yaklaşanlar" kartını ve tarih bölümlerini göstermez.
+
+## Hasar dosyaları (2026-12-26)
+
+Ayrıntı: `docs/superpowers/specs/2026-12-26-asama2-hasar-acil-rehber.md`.
+
+| Uç | Gövde | `data` |
+|---|---|---|
+| `GET claims` | — | `ClaimSummary[]` |
+| `GET claims/{id}` | — | `ClaimDetail` (timeline, documents, tutarlar) |
+| `POST claims` | `{policy_id, type, incident_date, incident_time?, location, lat?, lng?, description, injured, other_party, other_plate?, report_type?, document_ids}` | `ClaimDetail` · "Hasar bildiriminiz alındı. Temsilciniz en kısa sürede sizi arayacak." |
+| `POST claims/{id}/documents` | `{document_ids}` | `ClaimDetail` |
+
+- `type`: `accident`, `theft`, `fire`, `natural_disaster`, `damage`, `other`; `status`: `pending`, `in_progress`, `approved`, `rejected`, `paid`, `closed`.
+- Belge türü `hasar` (`POST documents`). En çok 10 belge.
+- Durum değişince bildirim `kind: 'claim_update'`, `screen: 'claim'`, `id: <hasar id>`.
+- 422: `invalid_policy`, `invalid_type`, `invalid_date`, `missing_description`, `too_many_documents`.
+
+## Sigorta karnesi, yenileme teklifleri, anket, davet (2026-12-26)
+
+Ayrıntı: `docs/superpowers/specs/2026-12-26-asama3-karne-yenileme-anket-davet.md`.
+
+| Uç | Gövde | `data` |
+|---|---|---|
+| `GET coverage-report` | — | `{score, summary, items: [{id, status, product, title, reason, for, mandatory, policy_id}]}` |
+| `GET renewals` | — | `Renewal[]` |
+| `POST renewals/{id}/accept` | `{offer_index}` | `Renewal` (409 karar verilmiş) |
+| `POST renewals/{id}/decline` | `{reason?}` | `Renewal` |
+| `GET surveys/pending` | — | `[{id, context, title, question}]` |
+| `POST surveys/{id}` | `{score: 1..5, comment?}` | `{ask_store_review}` |
+| `GET referral` | — | `{code, link, message, invited, converted}` |
+
+- Bildirimler: `renewal_offer` (`screen: 'renewal'`), `survey` (`screen: 'survey'`).
+- Karneden teklif isteği mevcut `quote/request` ile, not "Sigorta karnesinden: …".
+
+## Kutlamalar, kasko değeri, poliçe kartı (2026-12-26)
+
+Ayrıntı: `docs/superpowers/specs/2026-12-26-asama4-kisisel-dokunus.md`.
+
+| Uç | `data` |
+|---|---|
+| `GET home` | `+ celebration: {kind: 'birthday'\|'anniversary', title, message, years} \| null` |
+| `GET profile` | `vehicles[i].kasko_value: {amount, list_month: 'YYYY-MM', match} \| null` (salt okunur; uygulama talepte geri göndermez) |
+| `GET policies/{id}/card` | `{policy_number, company, insured, subject, type, start_date, end_date, call_center, verify_url, issued_at}` |
+
+- Bildirim türü `celebration` (`screen: null`).
+- `verify_url`: CRM'deki herkese açık doğrulama sayfası (`/dogrula/<token>`), kişisel veri göstermez.
+
+## Araç satıldı (2026-12-26)
+
+Müşteri "Araçlarım"da aracını satıldı olarak işaretler; temsilci trafik/kasko iptali ve prim iadesi işlemini başlatır. CRM'de personel de aynı işareti koyup kaldırabilir.
+
+- `GET profile` → her `vehicles[]` öğesinde `sold_at: "YYYY-MM-DD" | null` (salt okunur; `POST profile/requests` `vehicles` talebinde gönderilmez, gönderilirse yok sayılır).
+- `POST profile/vehicles/sold` `{ plate, sold_at }` → `Profile` (GET profile ile aynı gövde). Anında uygulanır, onay beklemez.
+- `POST profile/vehicles/unsold` `{ plate }` → `Profile`.
+- Hatalar: `422 invalid` + Türkçe mesaj (plaka araçlarda yok, tarih geçersiz/gelecekte, zaten satıldı / satılmış değil). Uç yoksa (eski CRM) `404` → uygulama "Bu özellik için CRM güncellemesi bekleniyor." gösterir.
+- `PolicySummary.vehicle_sold?: boolean` — satılan aracın (plaka eşleşmesi) trafik/kasko poliçeleri `status: "past"` ve `vehicle_sold: true` gelir; uygulama "Araç satıldı" rozeti gösterir, yenileme isteğini kapatır.
+- Arşivlenmiş poliçeler de `status: "past"` gelir.
+- Satılan araç için hatırlatma (muayene, MTV, kış lastiği, poliçe bitişi), sigorta karnesi kalemi, kasko değeri ve yenileme teklifi üretilmez.
+
+## Hava ve yol notu (2026-12-27)
+
+`GET weather[?lat=41.0&lng=29.0]` → `Weather | null`
+
+```
+{ source: 'location' | 'city', place: string | null,
+  now: { temp, feels, label, icon: sun|moon|cloudSun|cloud|fog|rain|snow|storm },
+  today: { min, max, rain_chance },
+  drive: { level: 'ok' | 'caution' | 'danger', kind, title, text } }
+```
+
+- Uygulama konumu 0,1 dereceye yuvarlayıp gönderir; sunucu müşteriyle ilişkilendirip saklamaz. Konum yoksa müşterinin kayıtlı ili; il de yoksa `null` (uygulama yalnız konum önerir).
+- `503 weather_unavailable`: tahmin alınamadı. `404`: eski CRM. İkisinde de kart görünmez.
+- `drive`: önümüzdeki 12 saat. Sabah buzlanma bildirimi aynı kuralı kullanır (`weather_alert`, `weather_alerts` tercihi).
+- `car_check: string`: araç uyarısının adresi (aşağıda). Eski CRM'de alan yok.
+
+### Araç uyarısı
+
+`GET weather/road?at=39.93,32.86&k=<imza>` → `{ note: { title, text } | null }` — oturumsuz. Adres `weather` yanıtındaki `car_check`'tir; yalnız kaba noktayı ve imzayı taşır. Önümüzdeki 3 saate bakar; `null` = sessiz kal.
+
+- Android: `modules/car-alert` — seçilen Bluetooth cihazı bağlanınca (`ACL_CONNECTED`) sorar. İzin: `BLUETOOTH_CONNECT`. Seçilen araç yalnız telefonda.
+- iPhone: `plugins/withRoadIntent.js` — Kestirmeler eylemi "Yol uyarısı"; otomasyonu müşteri kurar.
+- Yerel kod içerir: OTA ile gelmez, yeni mağaza sürümü gerekir. Eski sürümde menü görünmez.
+
+## "İyiyim" bildirimi (2026-12-27)
+
+Yakınlara giden SMS telefondan çıkar, CRM'e uğramaz; yakınlar listesi yalnız telefondadır. Aşağıdaki uç yalnız temsilciye haber vermek içindir ve isteğe bağlıdır. CRM ekranı: `/durum-bildirimleri`.
+
+- `GET safety-status` → `{ id, status: 'ok' | 'help', sent_at, handled_at | null } | null` (son 48 saat). `handled_at`: temsilci "Arandı" dedi.
+- `POST safety-status` `{ status, note? (≤300), lat?, lng? }` → aynı nesne.
+- Hatalar: `422 invalid_status`, `429 too_many`, `503 schema_outdated`. Eski CRM'de `404`: uygulama "CRM güncellemesi bekleniyor" der, SMS çalışmaya devam eder.
+- Deprem bildirimi `screen: 'safety'` taşır; uygulama İyiyim ekranını açar. Eski sürümler bildirim listesini açar.
+
+## Araç giderleri (2026-12-27)
+
+Müşterinin kendi defteridir: CRM'de ekranı yoktur, temsilciye bildirim gitmez.
+
+- `GET vehicles/expenses?plate=34ABC123` → `VehicleExpense[]` (yeniden eskiye): `{ id, plate, kind, kind_label, amount, date, odometer | null, note | null }`
+- `POST vehicles/expenses` `{ plate, kind, amount, date, odometer?, note? (≤200) }` → `VehicleExpense`
+- `DELETE vehicles/expenses/{id}` → `null`
+- `kind`: `fuel | maintenance | tire | fine | parking | tax | other`
+- Hatalar: `422 unknown_plate | invalid_kind | invalid_amount | invalid_date | invalid_odometer`, `404 not_found`, `429 too_many`, `503 schema_outdated`.
+
+## Kaza asistanı (2026-12-28)
+
+CRM'e hiçbir bilgi göndermez: hasar kaydı, fotoğraf ve temsilci bildirimi yoktur. Hasar ihbarı poliçenin sigorta şirketine yapılır. Şirket hatları `GET policies/{id}` yanıtındaki `insurer.call_center` alanından gelir ve telefonda saklanır. Kaza tutanağı telefonda PDF olur (`src/utils/crashReportPdf.ts`); müşteri paylaşım menüsünden kendisi gönderir.
+
+`POST claims` içindeki `type: accident` yalnız eski uygulama sürümleri içindir. CRM, bir saat içinde aynı poliçe, gün, saat ve metinle gelen ikinci bildirimi ilk kayda bağlamayı sürdürür.
+
+## Aile paylaşımı (2026-12-27)
+
+Paylaşan seçtiği poliçeler için kod üretir; yakını kendi hesabıyla girip kodu yazar. Kod 48 saat geçerli, tek kullanımlık, yalnız oluşturma yanıtında gelir.
+
+- `GET sharing` → `{ given: GivenShare[], received: ReceivedShare[], consent: { version, text } }`
+- `POST sharing` `{ label (≤60), policy_ids, include_pdf, consent: true, consent_version }` → `{ code: "K7MD-4PXR", share: GivenShare }`
+- `PUT sharing/{id}` `{ policy_ids, include_pdf, consent: true, consent_version }` → `GivenShare` (yalnız paylaşan)
+- `POST sharing/accept` `{ code }` → `GET sharing` gövdesi
+- `DELETE sharing/{id}` → `null` (paylaşan kaldırır, görüntüleyen ayrılır)
+- `GET sharing/{id}/policies/{policyId}` → fiyatsız poliçe + `owner_name, coverages, documents, call_center, verify_url`
+- `GET sharing/{id}/policies/{policyId}/documents/{docId}` → dosya
+- Prim, ödeme ve hasar hiç dönmez. PDF yalnız `include_pdf` ile; sağlık, hayat, ferdi kaza ve seyahatte hiçbir zaman.
+- Hatalar: `422 missing_label | no_policies | too_many_policies | invalid_policy | consent_required | invalid_code | own_code`, `404 not_found`, `429 too_many`, `503 schema_outdated`.
+- Bildirim: `kind: policy_share`, `screen: sharing`.
+
+## Evimdeki eşyalar (2026-12-27)
+
+Yalnız müşteri görür; CRM'de personel ekranı yoktur.
+
+- `GET belongings` → `Belonging[]`: `{ id, name, room, room_label, brand, serial_no, price, purchased_at, photos: [{ id, kind: item | invoice }] }`
+- `POST belongings` · `PUT belongings/{id}` `{ name, room, brand, serial_no, price, purchased_at }` → `Belonging`; `DELETE belongings/{id}` → `null`
+- `POST belongings/{id}/photos` multipart `file` (JPEG/PNG, ≤8 MB), `kind` → `Belonging`; `GET` dosya; `DELETE belongings/{id}/photos/{photoId}` → `Belonging`
+- `room`: `living | bedroom | kitchen | bath | kids | office | storage | other`
+- Sınır: 100 eşya, eşya başına 4 fotoğraf, toplam 200 MB.
+- `POST claims` isteğe bağlı `belonging_ids: number[]` (≤30): liste açıklamaya, fotoğraf kopyaları hasar evrakına geçer. Eski CRM alanı yok sayar.
+- Hatalar: `422 missing_name | invalid_price | invalid_date | too_many_photos`, `413 file_too_large`, `415 unsupported_type`, `429 too_many | storage_full`, `404 not_found`, `503 schema_outdated`.
+
+## Cüzdan kartı (2026-12-27)
+
+`GET policies/{id}/wallet` → `{ apple_url | null, google_url | null }`. Kurulmayan taraf ya da süresi dolmuş poliçe `null`; düğme görünmez. `apple_url` 10 dakika geçerlidir, uygulama dokunuşta yenisini ister ve sistem tarayıcısında açar.
+
+## Seyahatim ve "Poliçem bunu karşılar mı?" (2026-12-27)
+
+Yeni uç yoktur. Seyahat planı telefonda durur; teklif `POST quote/request` `{ type: 'seyahat', note: 'Seyahat planı: …' }` ile gider (CRM bu önekle ayırır). Poliçe sorusu `POST messages` ile, başında poliçe türü, konusu ve numarasıyla gider.

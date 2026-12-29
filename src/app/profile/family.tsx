@@ -99,7 +99,7 @@ export default function AilemScreen() {
         <ItemCard
           icon="user"
           tint={colors.infoBg}
-          color={colors.navyRaised}
+          color={colors.blue}
           title={p.spouse.name}
           meta={personMeta(p.spouse)}
           onEdit={pending('spouse') ? undefined : () => setEdit({ section: 'spouse', index: null })}

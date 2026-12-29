@@ -6,13 +6,21 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.anadolubirliksigorta.mobil",
-      "buildNumber": "6",
+      "buildNumber": "10",
       "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          }
+        ]
       },
       "infoPlist": {
         "CFBundleDevelopmentRegion": "tr",
@@ -25,7 +33,7 @@
     },
     "android": {
       "package": "com.anadolubirliksigorta.app",
-      "versionCode": 102,
+      "versionCode": 104,
       "adaptiveIcon": {
         "backgroundColor": "#0B1F3A",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -81,7 +89,35 @@
         }
       ],
       "expo-document-picker",
-      "expo-updates"
+      "./plugins/withRoadIntent",
+      "expo-updates",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Hasar bildiriminde ve acil durumda olay yerinizi temsilcinize iletmek, ana sayfada bulunduğunuz yerin hava ve yol durumunu göstermek için konumunuz kullanılır.",
+          "isAndroidBackgroundLocationEnabled": false,
+          "isIosBackgroundLocationEnabled": false
+        }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "Hatirlatmalar",
+              "label": "AnadoluBirlik · Yaklaşanlar",
+              "description": "Poliçe bitişi, taksit, muayene ve belge tarihleriniz",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "previewImage": "./assets/widget-preview.png",
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

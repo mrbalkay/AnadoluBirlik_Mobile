@@ -29,7 +29,12 @@ import type {
   Representative,
   Settings,
 } from './types';
-import { demoProfile } from './demoProfile';
+import { demoProfile, demoProfileState } from './demoProfile';
+import { demoReminders } from './demoReminders';
+import { demoClaims } from './demoClaims';
+import { demoPhase3 } from './demoPhase3';
+import { demoSafety } from './demoSafety';
+import { demoHousehold } from './demoHousehold';
 
 const iso = (offsetDays: number) => {
   const d = new Date();
@@ -77,14 +82,26 @@ const rep: Representative = {
   online: true,
 };
 
+/** Satılan aracın trafik / kasko poliçesi geçmişe düşer (CRM ile aynı kural) */
+function withSold(list: PolicySummary[]): PolicySummary[] {
+  const sold = demoProfileState()
+    .vehicles.filter((v) => v.sold_at)
+    .map((v) => ({ key: v.plate.replace(/\s/g, '').toLocaleUpperCase('tr-TR'), at: v.sold_at as string }));
+  if (!sold.length) return list;
+  return list.map((p) => {
+    const s = sold.find((x) => p.subject.replace(/\s/g, '').toLocaleUpperCase('tr-TR').includes(x.key));
+    return s && (p.type_code === 'KSK' || p.type_code === 'TRF') && p.start_date <= s.at ? { ...p, status: 'past', vehicle_sold: true } : p;
+  });
+}
+
 function policies(): PolicySummary[] {
-  return [
+  return withSold([
     { id: 101, policy_number: '1200 4587 3321', type: 'Kasko', type_code: 'KSK', company: 'Türkiye Sigorta', subject: '34 ABC 123', start_date: iso(-350), end_date: iso(15), days_left: 15, status: 'expiring', premium: 22200, payment_type: 'Kredi kartı', installments: { paid: 11, total: 12, amount: 1850 } },
     { id: 102, policy_number: '1200 4587 3322', type: 'Trafik', type_code: 'TRF', company: 'Türkiye Sigorta', subject: '34 ABC 123', start_date: iso(-350), end_date: iso(15), days_left: 15, status: 'expiring', premium: 6400, payment_type: 'Peşin', installments: null },
     { id: 103, policy_number: 'TSS-778120', type: 'Tamamlayıcı Sağlık', type_code: 'TSS', company: 'Anadolu Hayat', subject: 'Aile · 3 kişi', start_date: iso(-270), end_date: iso(95), days_left: 95, status: 'active', premium: 18600, payment_type: 'Kredi kartı', installments: { paid: 9, total: 12, amount: 1550 } },
     { id: 104, policy_number: 'KNT-55410', type: 'Konut', type_code: 'KNT', company: 'Türkiye Sigorta', subject: 'Kadıköy / İstanbul', start_date: iso(-165), end_date: iso(200), days_left: 200, status: 'active', premium: 13950, payment_type: 'Kredi kartı', installments: { paid: 6, total: 9, amount: 1550 } },
     { id: 105, policy_number: 'DASK-9081', type: 'DASK', type_code: 'DSK', company: 'TCIP', subject: 'Kadıköy / İstanbul', start_date: iso(-530), end_date: iso(-165), days_left: -165, status: 'past', premium: 1450, payment_type: 'Peşin', installments: null },
-  ];
+  ]);
 }
 
 function detail(id: number): PolicyDetail {
@@ -139,6 +156,7 @@ function installments(): Installment[] {
 }
 
 let notifications: AppNotification[] = [
+  { id: 6, kind: 'weather_alert', title: 'Yarın İstanbul\'da dolu bekleniyor', body: 'Aracınızı mümkünse kapalı alana alın. Hasar olursa temsilcinize uygulamadan ulaşabilirsiniz.', created_at: isoTime(0, 17, 30), read: false, target: { screen: null, id: null } },
   { id: 5, kind: 'policy_expiring', title: 'Poliçeniz 15 gün içinde bitiyor', body: '34 ABC 123 Kasko ve Trafik poliçeleriniz sona eriyor. Temsilciniz yenileme teklifinizi hazırlıyor.', created_at: isoTime(0, 9, 0), read: false, target: { screen: 'policy', id: 101 } },
   { id: 4, kind: 'rep_reply', title: 'Ayşe Yılmaz yanıtladı', body: '"Elif Hanım, yenileme için 3 şirketten fiyat aldım, uygun olanı birlikte seçelim."', created_at: isoTime(0, 8, 42), read: false, target: { screen: 'messages', id: null } },
   { id: 3, kind: 'payment_received', title: 'Ödemeniz alındı', body: 'TSS 9. taksit · ₺1.550,00 · Teşekkür ederiz.', created_at: isoTime(-3, 10, 15), read: false, target: { screen: 'payments', id: null } },
@@ -157,7 +175,7 @@ let documents: CustomerDocument[] = [
 ];
 let docSeq = 900;
 
-let settings: Settings = { installment_reminder: true, reminder_days: 3, policy_reminder_days: 15 };
+let settings: Settings = { installment_reminder: true, reminder_days: 3, policy_reminder_days: 15, life_reminders: true, weather_alerts: true };
 const renewalRequested = new Set<number>();
 let requestSeq = 500;
 
@@ -206,6 +224,7 @@ export async function demoRequest<T>(method: string, rawPath: string, body?: unk
       expiring: list.filter((p) => p.status === 'expiring'),
       next_installment: inst.find((i) => i.status === 'due' || i.status === 'overdue') ?? inst.find((i) => i.status === 'planned') ?? null,
       unread_notifications: notifications.filter((n) => !n.read).length,
+      celebration: { kind: 'anniversary', title: 'Bizimle 3. yılınız', message: 'Üç yıldır bize güvendiğiniz için teşekkür ederiz, Elif Hanım. Temsilciniz Ayşe Yılmaz ve AnadoluBirlik ailesi olarak her zaman yanınızdayız.', years: 3 },
     } satisfies Home);
   }
 
@@ -314,6 +333,47 @@ export async function demoRequest<T>(method: string, rawPath: string, body?: unk
     settings = { ...settings, ...(b as Partial<Settings>) };
     return r(settings);
   }
+
+  const card = /^policies\/(\d+)\/card$/.exec(path);
+  if (card && method === 'GET') {
+    const d = detail(Number(card[1]));
+    return r({
+      policy_number: d.policy_number, company: d.company, insured: customer.full_name, subject: d.subject, type: d.type,
+      start_date: d.start_date, end_date: d.end_date, call_center: d.insurer?.call_center ?? null,
+      verify_url: `https://crm.anadolubirliksigorta.com.tr/dogrula/demo${d.id}`, issued_at: new Date().toISOString(),
+    });
+  }
+
+  if (path === 'safety-status' || path.startsWith('vehicles/expenses')) {
+    const v = demoSafety(method, path, params, b, demoProfileState().vehicles);
+    if (v !== undefined) return r(v);
+  }
+
+  const hh = demoHousehold(method, path, b, policies(), (id) => detail(id));
+  if (hh !== undefined) return r(hh);
+
+  if (path === 'reminders' && method === 'GET') return r(demoReminders(demoProfileState(), policies(), installments()));
+
+  if (path === 'weather' && method === 'GET') {
+    return r({
+      source: params.has('lat') ? 'location' : 'city',
+      place: params.has('lat') ? null : 'Ankara',
+      now: { temp: 1, feels: -3, label: 'Parçalı bulutlu', icon: 'cloudSun' },
+      today: { min: -4, max: 5, rain_chance: 20 },
+      drive: {
+        level: 'danger',
+        kind: 'ice',
+        title: 'Buzlanma riski',
+        text: 'Yollar buzlu olabilir. Yavaş gidin, takip mesafenizi artırın; köprü ve gölgeli kesimlere dikkat edin.',
+      },
+    });
+  }
+
+  const p3 = demoPhase3(method, path, b, demoProfileState(), policies());
+  if (p3 !== undefined) return r(p3);
+
+  const cl = demoClaims(method, path, b, policies(), documents);
+  if (cl !== undefined) return r(cl);
 
   const prof = demoProfile(method, path, b);
   if (prof !== undefined) return r(prof);

@@ -6,6 +6,7 @@ import { useProfile } from '../../api/hooks';
 import type { ProfileHome } from '../../api/types';
 import { AddButton, FormSheet, ItemCard, PendingBanner, ProfileScreen, isoToTr, type FormField, type FormValues } from '../../components/profile';
 import { Button, ErrorView, Loading } from '../../components/ui';
+import { colors } from '../../theme';
 import { confirmRemove, useSectionRequest } from '../../utils/useProfileSave';
 
 const FIELDS: FormField[] = [
@@ -16,8 +17,8 @@ const FIELDS: FormField[] = [
   { key: 'konut_expiry', label: 'Konut sigortası bitiş tarihi', kind: 'date' },
 ];
 
-const PURPLE = '#5B3E8F';
-const PURPLE_BG = '#EFE9F7';
+const PURPLE = colors.purple;
+const PURPLE_BG = colors.tintPurple;
 
 function meta(h: ProfileHome) {
   const p = [

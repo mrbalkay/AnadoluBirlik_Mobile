@@ -56,7 +56,7 @@ export function signJwt(sa, now = Math.floor(Date.now() / 1000)) {
   return `${head}.${body}.${b64url(sig)}`;
 }
 
-async function token(sa) {
+export async function token(sa) {
   const res = await fetch(sa.token_uri || 'https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -67,7 +67,7 @@ async function token(sa) {
   return j.access_token;
 }
 
-async function call(tok, method, url, body, headers = {}) {
+export async function call(tok, method, url, body, headers = {}) {
   const res = await fetch(url, {
     method,
     headers: { Authorization: `Bearer ${tok}`, ...(body && !(body instanceof Uint8Array) ? { 'Content-Type': 'application/json' } : {}), ...headers },
@@ -112,7 +112,15 @@ async function main() {
     const release = { versionCodes: [String(up.versionCode)], status: st };
     if (notes) release.releaseNotes = [{ language: 'tr-TR', text: notes.slice(0, 500) }];
     await call(tok, 'PUT', `${base}/edits/${edit.id}/tracks/${track}`, { track, releases: [release] });
-    await call(tok, 'POST', `${base}/edits/${edit.id}:commit`);
+    const commit = `${base}/edits/${edit.id}:commit`;
+    try {
+      await call(tok, 'POST', commit);
+    } catch (e) {
+      // Reddedilmiş uygulamada Google otomatik incelemeyi kapatır; değişiklik Play Console'da bekler
+      if (!/changesNotSentForReview/.test(e.message)) throw e;
+      await call(tok, 'POST', `${commit}?changesNotSentForReview=true`);
+      console.log('::warning::Sürüm yüklendi ama incelemeye GÖNDERİLMEDİ. Play Console → Yayınlamaya genel bakış → "İncelemeye gönder" düğmesine basın.');
+    }
     return up.versionCode;
   };
 

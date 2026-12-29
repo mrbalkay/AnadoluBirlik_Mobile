@@ -19,6 +19,7 @@ import { LockScreen } from '../components/LockScreen';
 import { openTarget, targetFromResponse } from '../notifications/push';
 import { clearLastResponse, useLastResponse } from '../notifications/useLastResponse';
 import { colors } from '../theme';
+import { SurveyPrompt } from '../components/SurveyPrompt';
 import { UpdateBar } from '../updates/UpdateBar';
 
 void SplashScreen.preventAutoHideAsync();
@@ -87,12 +88,34 @@ function Navigator() {
         <Stack.Screen name="profile/vehicles" />
         <Stack.Screen name="profile/homes" />
         <Stack.Screen name="profile/consents" />
+        <Stack.Screen name="reminders" />
+        <Stack.Screen name="claims/index" />
+        <Stack.Screen name="claims/new" />
+        <Stack.Screen name="claims/[id]" />
+        <Stack.Screen name="emergency" />
+        <Stack.Screen name="safe" />
+        <Stack.Screen name="accident" />
+        <Stack.Screen name="accident-report" />
+        <Stack.Screen name="vehicle" />
+        <Stack.Screen name="ask" />
+        <Stack.Screen name="travel" />
+        <Stack.Screen name="belongings" />
+        <Stack.Screen name="sharing/index" />
+        <Stack.Screen name="sharing/policy" />
+        <Stack.Screen name="guides/index" />
+        <Stack.Screen name="guides/[slug]" />
+        <Stack.Screen name="coverage" />
+        <Stack.Screen name="car-alert" />
+        <Stack.Screen name="renewals" />
+        <Stack.Screen name="referral" />
+        <Stack.Screen name="policy/card/[id]" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" options={{ contentStyle: { backgroundColor: colors.navy } }} />
       </Stack.Protected>
     </Stack>
     {signedIn ? <UpdateBar /> : null}
+    {signedIn ? <SurveyPrompt enabled /> : null}
     </>
   );
 }

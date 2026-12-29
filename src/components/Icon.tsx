@@ -2,17 +2,19 @@
 import { Platform } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
+import { colors } from '../theme';
+
 // iOS/Android'de ikonlar ekran okuyucudan gizlenir; web'de bu özellikler DOM'da tanınmaz
 const hidden = Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibilityElementsHidden: true, importantForAccessibility: 'no' as const };
 
 export type IconName =
   | 'home' | 'doc' | 'plus' | 'card' | 'headset' | 'bell' | 'phone' | 'whatsapp' | 'mail'
   | 'chevronRight' | 'chevronLeft' | 'search' | 'warning' | 'folder' | 'download' | 'refresh'
-  | 'share' | 'check' | 'clock' | 'calendar' | 'send' | 'clip' | 'faceid' | 'logout' | 'plusCircle' | 'docCheck' | 'camera' | 'image' | 'upload' | 'trash' | 'pin' | 'hospital' | 'wrench' | 'users' | 'car' | 'user' | 'shield' | 'pencil' | 'heart';
+  | 'share' | 'check' | 'clock' | 'calendar' | 'send' | 'clip' | 'faceid' | 'logout' | 'plusCircle' | 'docCheck' | 'camera' | 'image' | 'upload' | 'trash' | 'pin' | 'hospital' | 'wrench' | 'users' | 'car' | 'user' | 'shield' | 'pencil' | 'heart' | 'cloud' | 'tire' | 'receipt' | 'passport' | 'idcard' | 'shieldAlert' | 'siren' | 'book' | 'mapPin' | 'star' | 'gift' | 'award' | 'sun' | 'moon' | 'cloudSun' | 'cloudPlain' | 'fog' | 'snow' | 'storm' | 'plane' | 'sofa' | 'help';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number };
 
-export function Icon({ name, size = 22, color = '#0B1F3A', strokeWidth = 2 }: Props) {
+export function Icon({ name, size = 22, color = colors.text, strokeWidth = 2 }: Props) {
   const p = { stroke: color, strokeWidth, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" {...hidden}>
@@ -97,6 +99,50 @@ function render(name: IconName, p: Record<string, unknown>) {
       return <Path {...p} d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4" />;
     case 'heart':
       return <Path {...p} d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z" />;
+    case 'cloud':
+      return (<><Path {...p} d="M17.5 18a4.5 4.5 0 00.4-9A6 6 0 006.3 10.2 4 4 0 007 18z" /><Path {...p} d="M9 21l1-2M13 21l1-2" /></>);
+    case 'tire':
+      return (<><Circle {...p} cx="12" cy="12" r="9" /><Circle {...p} cx="12" cy="12" r="3.5" /><Path {...p} d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21" /></>);
+    case 'receipt':
+      return <Path {...p} d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4" />;
+    case 'passport':
+      return (<><Rect {...p} x="5" y="2" width="14" height="20" rx="2" /><Circle {...p} cx="12" cy="10" r="3" /><Path {...p} d="M9 17h6" /></>);
+    case 'idcard':
+      return (<><Rect {...p} x="2" y="5" width="20" height="14" rx="2" /><Circle {...p} cx="8" cy="12" r="2.5" /><Path {...p} d="M13 10h5M13 14h4" /></>);
+    case 'shieldAlert':
+      return <Path {...p} d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16h.01" />;
+    case 'siren':
+      return (<><Path {...p} d="M7 18v-6a5 5 0 0110 0v6M5 21h14v-3H5zM12 3v2M4.2 6.2l1.4 1.4M19.8 6.2l-1.4 1.4" /></>);
+    case 'book':
+      return <Path {...p} d="M4 4.5A2.5 2.5 0 016.5 2H20v17H6.5A2.5 2.5 0 004 21.5zM4 19.5A2.5 2.5 0 016.5 17H20M8 7h8M8 11h6" />;
+    case 'mapPin':
+      return (<><Path {...p} d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z" /><Circle {...p} cx="12" cy="9.5" r="2.5" /></>);
+    case 'star':
+      return <Path {...p} d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z" />;
+    case 'gift':
+      return <Path {...p} d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z" />;
+    case 'award':
+      return (<><Circle {...p} cx="12" cy="9" r="6" /><Path {...p} d="M8.2 13.9L7 22l5-3 5 3-1.2-8.1" /></>);
+    case 'sun':
+      return (<><Circle {...p} cx="12" cy="12" r="4" /><Path {...p} d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>);
+    case 'moon':
+      return <Path {...p} d="M20 14.5A8.5 8.5 0 119.5 4a6.5 6.5 0 0010.5 10.5z" />;
+    case 'cloudSun':
+      return (<><Path {...p} d="M12 2v2M4.9 4.9l1.4 1.4M2 12h2M19.1 4.9l-1.4 1.4M8.2 12.6a4 4 0 117.6-1.9" /><Path {...p} d="M17 20a3.5 3.5 0 00.3-7 5 5 0 00-9.5 1.2A3 3 0 008 20z" /></>);
+    case 'cloudPlain':
+      return <Path {...p} d="M17.5 19a4.5 4.5 0 00.4-9A6 6 0 006.3 11.2 4 4 0 007 19z" />;
+    case 'fog':
+      return (<><Path {...p} d="M17.5 14a4.2 4.2 0 00.4-8A6 6 0 006.3 7.2 3.5 3.5 0 006 14" /><Path {...p} d="M4 18h16M7 22h10" /></>);
+    case 'snow':
+      return (<><Path {...p} d="M17.5 15a4.5 4.5 0 00.4-9A6 6 0 006.3 7.2 4 4 0 007 15z" /><Path {...p} d="M8 19h.01M12 18h.01M16 19h.01M10 22h.01M14 22h.01" /></>);
+    case 'storm':
+      return (<><Path {...p} d="M17.5 15a4.5 4.5 0 00.4-9A6 6 0 006.3 7.2 4 4 0 007 15" /><Path {...p} d="M13 11l-3 5h4l-3 5" /></>);
+    case 'plane':
+      return <Path {...p} d="M17.8 19.2L16 11l3.5-3.5c1.5-1.5 2-3.5 1.5-4.5-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />;
+    case 'sofa':
+      return <Path {...p} d="M20 10V7a3 3 0 00-3-3H7a3 3 0 00-3 3v3M2 12a2 2 0 014 0v3h12v-3a2 2 0 014 0v5a2 2 0 01-2 2H4a2 2 0 01-2-2zM5 19v2M19 19v2" />;
+    case 'help':
+      return (<><Circle {...p} cx="12" cy="12" r="9.5" /><Path {...p} d="M9.2 9a2.9 2.9 0 015.6 1c0 1.9-2.8 2.6-2.8 4M12 17.5h.01" /></>);
     case 'pencil':
       return <Path {...p} d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" />;
     case 'logout':

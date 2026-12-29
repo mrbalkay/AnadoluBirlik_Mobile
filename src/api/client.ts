@@ -11,7 +11,8 @@ import Constants from 'expo-constants';
 import { File, Paths } from 'expo-file-system';
 
 import { demoRequest } from './demo';
-import { safeFileName } from '../utils/openFile';
+import type { Belonging } from './types';
+import { safeFileName, withExtension } from '../utils/openFile';
 
 export class ApiError extends Error {
   status: number;
@@ -58,8 +59,8 @@ export async function api<T>(
     try {
       return await demoRequest<T>(method, path, body);
     } catch (e) {
-      const err = e as Error & { status?: number };
-      throw new ApiError(err.message, err.status ?? 400);
+      const err = e as Error & { status?: number; code?: string };
+      throw new ApiError(err.message, err.status ?? 400, err.code);
     }
   }
   if (!API_BASE_URL) {
@@ -114,16 +115,17 @@ export async function api<T>(
 
 /**
  * Poliçe belgesini (PDF) yetkili istekle önbelleğe indirir ve yerel
- * dosyayı döner. Demo kipinde örnek bir PDF yoktur; çağıran yer uyarır.
+ * dosyayı döner; `shareId` verilirse paylaşılan poliçeden. Demo kipinde örnek bir PDF yoktur; çağıran yer uyarır.
  */
-export async function downloadDocument(policyId: number, docId: number, name: string): Promise<File> {
+export async function downloadDocument(policyId: number, docId: number, name: string, shareId?: number): Promise<File> {
   if (mode === 'demo') {
     throw new ApiError('Demo hesabında örnek belge bulunmuyor.', 0);
   }
   const safe = safeFileName(name);
+  const base = shareId ? `sharing/${shareId}/policies` : 'policies';
   const target = new File(Paths.cache, `${policyId}-${docId}-${safe}${safe.toLowerCase().endsWith('.pdf') ? '' : '.pdf'}`);
   try {
-    return await File.downloadFileAsync(`${API_BASE_URL}/policies/${policyId}/documents/${docId}`, target, {
+    return await File.downloadFileAsync(`${API_BASE_URL}/${base}/${policyId}/documents/${docId}`, target, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       idempotent: true,
     });
@@ -132,36 +134,35 @@ export async function downloadDocument(policyId: number, docId: number, name: st
   }
 }
 
-/**
- * Belge yükleme (multipart/form-data). Demo kipinde telefonda saklanır.
- */
-export async function uploadDocument(file: { uri: string; name: string; mime: string }, docType: string, title?: string): Promise<unknown> {
+type Upload = { uri: string; name: string; mime: string };
+
+/** Dosya yükleme (multipart/form-data). Demo kipinde telefonda saklanır. */
+async function upload<T>(path: string, file: Upload, fields: Record<string, string>): Promise<T> {
   if (mode === 'demo') {
     try {
-      return await demoRequest('POST', 'documents', { name: file.name, mime: file.mime, doc_type: docType, title });
+      return await demoRequest<T>('POST', path, { name: file.name, mime: file.mime, uri: file.uri, ...fields });
     } catch (e) {
-      const err = e as Error & { status?: number };
-      throw new ApiError(err.message, err.status ?? 400);
+      const err = e as Error & { status?: number; code?: string };
+      throw new ApiError(err.message, err.status ?? 400, err.code);
     }
   }
   const form = new FormData();
   // React Native FormData dosyayı {uri, name, type} nesnesiyle alır
   form.append('file', { uri: file.uri, name: file.name, type: file.mime } as unknown as Blob);
-  form.append('doc_type', docType);
-  if (title) form.append('title', title);
+  for (const [k, v] of Object.entries(fields)) form.append(k, v);
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 120_000);
   let res: Response;
   try {
-    res = await fetch(`${API_BASE_URL}/documents`, {
+    res = await fetch(`${API_BASE_URL}/${path}`, {
       method: 'POST',
       headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: form,
       signal: controller.signal,
     });
   } catch {
-    throw new ApiError('Belge yüklenemedi. İnternet bağlantınızı kontrol edin.', 0);
+    throw new ApiError('Dosya yüklenemedi. İnternet bağlantınızı kontrol edin.', 0);
   } finally {
     clearTimeout(timeout);
   }
@@ -173,15 +174,24 @@ export async function uploadDocument(file: { uri: string; name: string; mime: st
   }
   if (res.status === 401 && token && onUnauthorized) onUnauthorized();
   if (!res.ok || !json || json.success === false) {
-    throw new ApiError(json?.message ?? 'Belge yüklenemedi.', res.status, json?.code);
+    throw new ApiError(json?.message ?? 'Dosya yüklenemedi.', res.status, json?.code);
   }
-  return json.data;
+  return json.data as T;
 }
 
+export const uploadDocument = (file: Upload, docType: string, title?: string) =>
+  upload<unknown>('documents', file, { doc_type: docType, ...(title ? { title } : {}) });
+
+export const uploadBelongingPhoto = (id: number, file: Upload, kind: 'item' | 'invoice') =>
+  upload<Belonging>(`belongings/${id}/photos`, file, { kind });
+
+/** Oturum isteyen görsel — expo-image kaynağı */
+export const authImage = (path: string) => ({ uri: `${API_BASE_URL}/${path}`, headers: token ? { Authorization: `Bearer ${token}` } : undefined });
+
 /** Yüklenmiş belgeyi indirip yerel dosya olarak döner (önizleme için) */
-export async function downloadCustomerDocument(id: number, name: string): Promise<File> {
+export async function downloadCustomerDocument(id: number, name: string, mime: string): Promise<File> {
   if (mode === 'demo') throw new ApiError('Demo hesabında belge önizlemesi yok.', 0);
-  const safe = safeFileName(name);
+  const safe = withExtension(safeFileName(name), mime);
   const target = new File(Paths.cache, `doc-${id}-${safe}`);
   try {
     return await File.downloadFileAsync(`${API_BASE_URL}/documents/${id}`, target, {

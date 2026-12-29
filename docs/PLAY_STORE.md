@@ -12,10 +12,10 @@ Derleme Expo'da (EAS Build) yapılır; çıktı imzalı bir **AAB** dosyasıdır
 npx eas-cli@latest build -p android --profile production
 ```
 
-Sürüm kodunu EAS artırır (103'ten başladı). İmza, bilgisayardaki `credentials.json` dosyasının gösterdiği yükleme
+Sürüm kodunu EAS artırır (sıradaki 105). İmza, bilgisayardaki `credentials.json` dosyasının gösterdiği yükleme
 anahtarıyla atılır; bu dosya gizlidir ve depoya girmez. Eski yol (GitHub Actions → "Android — Google Play") yedektir;
-2026-12-21'de GitHub hesabındaki ödeme/harcama limiti sorunu yüzünden çalışmadı. Yedek yol kullanılırsa sürüm kodu
-Play'deki son koddan büyük olmalıdır.
+104 onunla derlendi. İki yol aynı anda kullanılmaz: yedek yolun kodu (100 + çalıştırma numarası) EAS sayacıyla çakışır,
+kod Play'deki son koddan büyük olmalıdır.
 
 ## 1. Bir kez yapılacaklar
 
@@ -112,7 +112,7 @@ Face ID / parmak izi ile güvenli giriş desteklenir.
 
 | Bölüm | Yanıt |
 |---|---|
-| Uygulama erişimi | Bazı işlevler kısıtlı → giriş bilgisi: `demo@anadolubirliksigorta.com.tr` / `Demo2026` ("Demo hesabı; örnek verilerle tüm ekranlar açılır") |
+| Uygulama erişimi | Bazı işlevler kısıtlı → giriş bilgisi: `demo@anadolubirliksigorta.com.tr`, şifre CRM'deki Demo KULLANICI müşterisinin portal şifresi (depo herkese açık olduğu için buraya yazılmaz). Uygulama bu şifreyi `src/auth/demoLogin.ts` içindeki özetten tanır ve örnek verileri açar; **CRM'de ya da Play Console'da şifre değişirse yeni özet oraya eklenir** |
 | Reklamlar | Uygulamada reklam yok |
 | İçerik derecelendirmesi | Anket: kategori "Yardımcı program, verimlilik, iletişim veya diğer"; şiddet/cinsellik/kumar yok → **Herkes / 3+** |
 | Hedef kitle | 18 yaş ve üzeri |
@@ -137,12 +137,19 @@ Face ID / parmak izi ile güvenli giriş desteklenir.
 | Satın alma geçmişi (poliçe, taksit) | Evet | Uygulama işlevselliği | Evet |
 | Fotoğraflar / Dosyalar ve belgeler | Evet (kullanıcı yüklediğinde) | Uygulama işlevselliği (teklif belgeleri) | Hayır |
 | Mesajlar (uygulama içi mesajlar) | Evet | Müşteri desteği | Hayır |
+| Yaklaşık ve kesin konum | Evet (hasar/acil durumda olay yeri; hava kartında yaklaşık) | Uygulama işlevselliği | Hayır |
 | Cihaz veya diğer kimlikler (bildirim jetonu) | Evet | Bildirimler | Hayır |
 
 ## 5. İzinler
 Uygulama yalnız şu izinleri ister: internet, kamera (belge fotoğrafı), biyometrik (Face ID / parmak izi), titreşim,
 bildirim. Mikrofon, ekran üstü pencere ve medya okuma izinleri `app.json → android.blockedPermissions` ile kaldırıldı
 (galeri, Android'in sistem fotoğraf seçicisiyle izin istemeden açılır).
+
+**Konum:** yalnız uygulama açıkken. **Arka plan konumu istenmez** (Google'ın ayrı onay formunu gerektirir; eklenmemeli).
+
+**Yakındaki cihazlar (`BLUETOOTH_CONNECT`):** araç uyarısı için, yalnız müşteri "Araç uyarısı" ekranında "Devam et"e
+dokununca istenir. Tarama (`BLUETOOTH_SCAN`) yok. Seçilen araç telefondan çıkmadığı için Veri güvenliği formunda
+yeni bir satır gerekmez.
 
 ## 6. Android bildirimleri (Firebase Cloud Messaging)
 CRM bildirimleri iOS'ta Apple'a (APNs), Android'de Google'a (FCM HTTP v1) doğrudan gönderilir; Expo Push kullanılmaz.

@@ -15,6 +15,7 @@ import { useStatusBar } from '../../utils/useStatusBar';
 import { callRep } from '../../utils/contact';
 import { openLocalFile } from '../../utils/openFile';
 import { formatDate, formatTL } from '../../utils/format';
+import { MOTOR } from '../../utils/insurerLines';
 
 export default function PolicyDetailScreen() {
   useStatusBar('light');
@@ -109,6 +110,13 @@ export default function PolicyDetailScreen() {
           <T size={13} color={colors.onNavyMuted}>
             Poliçe No {p.policy_number}
           </T>
+          {p.vehicle_sold ? (
+            <View style={styles.soldBadge} accessibilityLabel="Araç satıldı">
+              <T weight="extrabold" size={12} color="#FFFFFF">
+                Araç satıldı
+              </T>
+            </View>
+          ) : null}
         </View>
         <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 4 }}>
           <View style={[styles.dateBox, { backgroundColor: 'rgba(255,255,255,0.06)' }]}>
@@ -131,6 +139,18 @@ export default function PolicyDetailScreen() {
       </View>
 
       <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: insets.bottom + 24 }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Dijital poliçe kartı"
+          onPress={() => router.push({ pathname: '/policy/card/[id]', params: { id: String(p.id) } })}
+          style={({ pressed }) => [styles.cardLink, pressed && { opacity: 0.85 }]}
+        >
+          <Icon name="idcard" size={20} color={colors.gold} />
+          <T weight="extrabold" size={14} color="#FFFFFF" style={{ flex: 1 }}>
+            Dijital poliçe kartı
+          </T>
+          <Icon name="chevronRight" size={18} color={colors.onNavyMuted} />
+        </Pressable>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Button
             label="Poliçe PDF"
@@ -138,7 +158,7 @@ export default function PolicyDetailScreen() {
             iconColor={colors.goldText}
             variant="sand"
             height={52}
-            style={{ flex: 1, backgroundColor: '#FFFFFF' }}
+            style={{ flex: 1, backgroundColor: colors.card }}
             onPress={openPdf}
             loading={downloading}
             disabled={!doc}
@@ -151,7 +171,7 @@ export default function PolicyDetailScreen() {
             style={{ flex: 1 }}
             onPress={askRenewal}
             loading={renewal.isPending}
-            disabled={p.renewal_requested || p.status === 'cancelled'}
+            disabled={p.renewal_requested || p.status === 'cancelled' || !!p.vehicle_sold}
           />
         </View>
 
@@ -210,13 +230,42 @@ export default function PolicyDetailScreen() {
           </View>
         ) : null}
 
-        <Button
-          label="Hasar Bildir · Temsilciyi Ara"
-          icon="warning"
-          variant="outlineWarn"
-          height={52}
-          onPress={() => void callRep(home.data?.representative)}
-        />
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push({ pathname: '/ask', params: { policy: String(p.id) } })}
+          style={({ pressed }) => [styles.ask, pressed && { opacity: 0.85 }]}
+        >
+          <Icon name="help" size={22} color={colors.goldText} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <T weight="extrabold" size={14}>
+              Poliçem bunu karşılar mı?
+            </T>
+            <T size={12} color={colors.muted}>
+              Temsilcinize mesaj ya da arama ile sorun
+            </T>
+          </View>
+          <Icon name="chevronRight" size={18} color={colors.muted} />
+        </Pressable>
+
+        {['TSS', 'OSS'].includes(p.type_code) ? (
+          <Button label="Temsilciyi Ara" icon="phone" variant="outlineWarn" height={52} onPress={() => void callRep(home.data?.representative)} />
+        ) : (
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            {MOTOR.includes(p.type_code) ? (
+              <Button label="Kaza asistanı" icon="car" variant="outlineWarn" height={52} style={{ flex: 1 }} onPress={() => router.push('/accident')} />
+            ) : (
+              <Button
+                label="Hasar Bildir"
+                icon="shieldAlert"
+                variant="outlineWarn"
+                height={52}
+                style={{ flex: 1 }}
+                onPress={() => router.push({ pathname: '/claims/new', params: { policy: String(p.id) } })}
+              />
+            )}
+            <Button label="Acil durum" icon="siren" variant="sand" height={52} style={{ flex: 1 }} onPress={() => router.push('/emergency')} />
+          </View>
+        )}
       </ScrollView>
       {sheet ? (
         <ProvidersSheet
@@ -256,6 +305,8 @@ function ServiceRow({ icon, title, sub, onPress, last }: { icon: IconName; title
 }
 
 const styles = StyleSheet.create({
+  soldBadge: { alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.16)' },
+  cardLink: { backgroundColor: colors.navy, borderRadius: 16, paddingHorizontal: 14, height: 50, flexDirection: 'row', alignItems: 'center', gap: 10 },
   header: { backgroundColor: colors.navy, paddingHorizontal: 16, paddingBottom: 24, gap: 20, overflow: 'hidden' },
   round: {
     width: 44,
@@ -267,8 +318,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  ask: { backgroundColor: colors.card, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
   dateBox: { flex: 1, borderRadius: 14, padding: 12, gap: 4 },
   svc: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 10 },
   svcDivider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
-  svcIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: '#F4EDDF', alignItems: 'center', justifyContent: 'center' },
+  svcIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.tintGold, alignItems: 'center', justifyContent: 'center' },
 });
