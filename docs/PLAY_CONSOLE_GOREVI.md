@@ -16,7 +16,7 @@ Zaten API ile yapılanlar (dokunma): mağaza sayfası (metinler, görseller), il
 
 | Bölüm | Cevap |
 |---|---|
-| Gizlilik politikası | `https://anadolubirliksigorta.com.tr/kvkk` |
+| Gizlilik politikası | `https://portal.anadolubirliksigorta.com.tr/gizlilik` |
 | Uygulama erişimi | "Tüm işlevler veya bazıları kısıtlı" → talimat ekle: ad "Demo hesap", kullanıcı adı `demo@anadolubirliksigorta.com.tr`, şifre: kullanıcıdan alın (bkz. PLAY_STORE.md, bölüm 4), not: "Demo hesabı örnek verilerle tüm ekranları açar." |
 | Reklamlar | Hayır, uygulamam reklam içermiyor |
 | İçerik derecelendirmesi | E-posta `mehmet@balkay.net`; kategori "Diğer tüm uygulama türleri"; şiddet, cinsellik, dil, kontrollü madde, kumar, kullanıcı etkileşimi/paylaşım, konum paylaşımı, dijital satın alma sorularının hepsine **Hayır** → kaydet → derecelendirmeyi gönder |

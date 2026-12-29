@@ -100,7 +100,7 @@ App Store Connect → Uygulama → **App Review Information**:
   - Şifre: `Demo2026`
   - Not: "Demo account runs with sample data inside the app. Real customers
     sign in with the credentials of the agency's customer portal."
-- **Gizlilik politikası URL'si**: https://anadolubirliksigorta.com.tr/kvkk
+- **Gizlilik politikası URL'si**: https://portal.anadolubirliksigorta.com.tr/gizlilik
 - **App Privacy** (veri toplama beyanı): Kişi bilgileri (ad, e-posta,
   telefon), finansal bilgi (poliçe/ödeme kayıtları), kullanıcı içeriği
   (mesajlar), cihaz kimliği (push token) — hepsi "uygulama işlevi" amaçlı,
