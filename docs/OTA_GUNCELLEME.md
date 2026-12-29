@@ -21,8 +21,8 @@ Uygulama açılışta denetler, indirir ve "Uygulama güncellemesi var · Yenide
 
 ## Hangi telefonlar alır?
 
-Yalnız EAS Update adresi gömülü derlemeler: **Android 105 ve sonrası, iOS 11 ve sonrası**. Daha eski kurulumlar
-(mağazaya gönderilen Android 104 dahil, iOS 10 ve öncesi, APK test derlemeleri) CRM sunucusuna bakar.
+Yalnız EAS Update adresi gömülü derlemeler: **Android 106 ve sonrası, iOS 11 ve sonrası**. Daha eski kurulumlar
+(mağazaya gönderilen Android 105 dahil, iOS 10 ve öncesi, APK test derlemeleri) CRM sunucusuna bakar.
 
 **Geçiş süresince iki yere de yayınlayın:** yukarıdaki `eas update` komutu yeni kurulumlara, Actions →
 "OTA — Güncelleme yayınla" eski kurulumlara gider. (103 de EAS'a bakar ama reddedildi, hiç yayınlanmadı.)

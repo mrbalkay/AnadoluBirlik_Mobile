@@ -33,7 +33,7 @@
     },
     "android": {
       "package": "com.anadolubirliksigorta.app",
-      "versionCode": 104,
+      "versionCode": 105,
       "adaptiveIcon": {
         "backgroundColor": "#0B1F3A",
         "foregroundImage": "./assets/android-icon-foreground.png",

@@ -12,9 +12,9 @@ Derleme Expo'da (EAS Build) yapılır; çıktı imzalı bir **AAB** dosyasıdır
 npx eas-cli@latest build -p android --profile production
 ```
 
-Sürüm kodunu EAS artırır (sıradaki 105). İmza, bilgisayardaki `credentials.json` dosyasının gösterdiği yükleme
+Sürüm kodunu EAS artırır (sıradaki 106). İmza, bilgisayardaki `credentials.json` dosyasının gösterdiği yükleme
 anahtarıyla atılır; bu dosya gizlidir ve depoya girmez. Eski yol (GitHub Actions → "Android — Google Play") yedektir;
-104 onunla derlendi. İki yol aynı anda kullanılmaz: yedek yolun kodu (100 + çalıştırma numarası) EAS sayacıyla çakışır,
+104 ve 105 onunla derlendi. İki yol aynı anda kullanılmaz: yedek yolun kodu (100 + çalıştırma numarası) EAS sayacıyla çakışır,
 kod Play'deki son koddan büyük olmalıdır.
 
 ## 1. Bir kez yapılacaklar
