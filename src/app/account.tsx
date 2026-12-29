@@ -17,6 +17,8 @@ import { carAlertAvailable } from '../utils/carAlert';
 import { useStatusBar } from '../utils/useStatusBar';
 import { formatDate } from '../utils/format';
 
+/** Mağazalardaki gizlilik politikası adresiyle aynı (CRM: views/portal/privacy.php) */
+const PRIVACY_URL = 'https://portal.anadolubirliksigorta.com.tr/gizlilik';
 const KVKK_URL = 'https://anadolubirliksigorta.com.tr/kvkk';
 
 export default function AccountScreen() {
@@ -235,9 +237,15 @@ export default function AccountScreen() {
           </T>
         </Pressable>
 
+        <Pressable accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(PRIVACY_URL)} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
+          <T weight="bold" size={13} color={colors.goldText}>
+            Gizlilik Politikası
+          </T>
+        </Pressable>
+
         <Pressable accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(KVKK_URL)} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
           <T weight="bold" size={13} color={colors.goldText}>
-            KVKK Aydınlatma Metni ve Gizlilik
+            KVKK Aydınlatma Metni
           </T>
         </Pressable>
 

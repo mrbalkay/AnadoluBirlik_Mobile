@@ -104,7 +104,7 @@ Face ID / parmak izi ile güvenli giriş desteklenir.
 
 **Kategori:** Finans · **Etiketler:** Sigorta
 **E-posta:** mehmet@balkay.net · **Web sitesi:** https://anadolubirliksigorta.com.tr
-**Gizlilik politikası:** https://anadolubirliksigorta.com.tr/kvkk
+**Gizlilik politikası:** https://portal.anadolubirliksigorta.com.tr/gizlilik (CRM portalı, `views/portal/privacy.php`; yeni izin, veri türü ya da dış hizmet eklenince metin ve Veri güvenliği formu birlikte güncellenir)
 
 **Görseller** (`store/play/`): `icon-512.png`, `feature-graphic-1024x500.png`, `screenshots/*.png` (1082×1922, 8 adet).
 
@@ -123,8 +123,8 @@ Face ID / parmak izi ile güvenli giriş desteklenir.
 
 ### Veri güvenliği (Data safety)
 - Veriler aktarım sırasında şifrelenir: **Evet** (HTTPS).
-- Kullanıcı veri silinmesini isteyebilir: **Evet** — temsilci / KVKK başvurusu (https://anadolubirliksigorta.com.tr/kvkk).
-- Hesap uygulamada oluşturulmaz (temsilci açar); hesap silme bağlantısı istenirse KVKK sayfası verilir.
+- Kullanıcı veri silinmesini isteyebilir: **Evet** — temsilci / e-posta (https://portal.anadolubirliksigorta.com.tr/gizlilik#hesap-silme).
+- Hesap uygulamada oluşturulmaz (temsilci açar); hesap silme bağlantısı istenirse aynı adres verilir.
 - Üçüncü taraflarla paylaşım: **Hayır** (veriler acentenin kendi CRM'inde tutulur; reklam/analitik SDK'sı yok).
 
 | Veri türü | Toplanır | Amaç | Zorunlu |
