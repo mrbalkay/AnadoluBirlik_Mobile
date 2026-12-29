@@ -111,7 +111,15 @@ async function main() {
     const release = { versionCodes: [String(up.versionCode)], status: st };
     if (notes) release.releaseNotes = [{ language: 'tr-TR', text: notes.slice(0, 500) }];
     await call(tok, 'PUT', `${base}/edits/${edit.id}/tracks/${track}`, { track, releases: [release] });
-    await call(tok, 'POST', `${base}/edits/${edit.id}:commit`);
+    const commit = `${base}/edits/${edit.id}:commit`;
+    try {
+      await call(tok, 'POST', commit);
+    } catch (e) {
+      // Reddedilmiş uygulamada Google otomatik incelemeyi kapatır; değişiklik Play Console'da bekler
+      if (!/changesNotSentForReview/.test(e.message)) throw e;
+      await call(tok, 'POST', `${commit}?changesNotSentForReview=true`);
+      console.log('::warning::Sürüm yüklendi ama incelemeye GÖNDERİLMEDİ. Play Console → Yayınlamaya genel bakış → "İncelemeye gönder" düğmesine basın.');
+    }
     return up.versionCode;
   };
 
