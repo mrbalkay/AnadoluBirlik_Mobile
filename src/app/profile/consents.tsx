@@ -1,4 +1,5 @@
 /** İzinlerim — KVKK onayı (görüntüleme) ve kanal bazlı kampanya izinleri (anında). */
+import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Alert, Pressable, Switch, View } from 'react-native';
 
@@ -7,6 +8,7 @@ import type { ConsentChannel } from '../../api/types';
 import { Icon } from '../../components/Icon';
 import { ProfileScreen, Section, isoToTr } from '../../components/profile';
 import { ErrorView, Loading, T } from '../../components/ui';
+import { pageForUrl } from '../../content/company';
 import { colors } from '../../theme';
 
 const CHANNELS: { key: ConsentChannel; label: string; sub: string }[] = [
@@ -17,6 +19,12 @@ const CHANNELS: { key: ConsentChannel; label: string; sub: string }[] = [
 ];
 
 const KVKK_CHANNEL: Record<string, string> = { islak_imza: 'ıslak imza', eposta: 'e-posta', sms: 'SMS', web: 'web', telefon: 'telefon', mobil: 'mobil uygulama' };
+
+const openText = (url: string) => {
+  const page = pageForUrl(url);
+  if (page) router.push({ pathname: '/about/[slug]', params: { slug: page.slug } });
+  else void WebBrowser.openBrowserAsync(url);
+};
 
 export default function IzinlerimScreen() {
   const { data: p, isLoading, error, refetch, isRefetching } = useProfile();
@@ -44,7 +52,7 @@ export default function IzinlerimScreen() {
               ? `Onay${k.at ? `: ${isoToTr(k.at.slice(0, 10))}` : ''}${k.channel ? ` · ${KVKK_CHANNEL[k.channel] ?? k.channel}` : ''}`
               : 'Kayıtlı onayınız görünmüyor. Temsilciniz sizinle iletişime geçecek.'}
           </T>
-          <Pressable accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(k.text_url)} hitSlop={8}>
+          <Pressable accessibilityRole="link" onPress={() => openText(k.text_url)} hitSlop={8}>
             <T weight="extrabold" size={13} color={colors.goldText}>
               Metni görüntüle
             </T>

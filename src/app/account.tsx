@@ -1,7 +1,6 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import * as Updates from 'expo-updates';
-import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,15 +10,12 @@ import { useProfile, useSaveSettings, useSettings } from '../api/hooks';
 import { useAuth } from '../auth/AuthContext';
 import { Icon } from '../components/Icon';
 import { Button, Card, Row, T, Watermark } from '../components/ui';
+import { PRIVACY_SLUG } from '../content/company';
 import { colors } from '../theme';
 import { getAppearancePref, setAppearancePref, type AppearancePref } from '../utils/appearance';
 import { carAlertAvailable } from '../utils/carAlert';
 import { useStatusBar } from '../utils/useStatusBar';
 import { formatDate } from '../utils/format';
-
-/** Mağazalardaki gizlilik politikası adresiyle aynı (CRM: views/portal/privacy.php) */
-const PRIVACY_URL = 'https://portal.anadolubirliksigorta.com.tr/gizlilik';
-const KVKK_URL = 'https://anadolubirliksigorta.com.tr/kvkk';
 
 export default function AccountScreen() {
   useStatusBar('dark');
@@ -237,15 +233,15 @@ export default function AccountScreen() {
           </T>
         </Pressable>
 
-        <Pressable accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(PRIVACY_URL)} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/about')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
           <T weight="bold" size={13} color={colors.goldText}>
-            Gizlilik Politikası
+            Hakkımızda ve iletişim
           </T>
         </Pressable>
 
-        <Pressable accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(KVKK_URL)} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
+        <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/about/[slug]', params: { slug: PRIVACY_SLUG } })} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
           <T weight="bold" size={13} color={colors.goldText}>
-            KVKK Aydınlatma Metni
+            Gizlilik Politikası
           </T>
         </Pressable>
 

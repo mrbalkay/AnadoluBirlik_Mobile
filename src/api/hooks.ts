@@ -71,7 +71,7 @@ export const keys = {
   belongings: ['belongings'] as const,
 };
 
-export const useHome = () => useQuery({ queryKey: keys.home, queryFn: () => api<Home>('GET', 'home') });
+export const useHome = (enabled = true) => useQuery({ queryKey: keys.home, queryFn: () => api<Home>('GET', 'home'), enabled });
 
 export const usePolicies = (status: 'active' | 'expiring' | 'past' | 'all') =>
   useQuery({ queryKey: keys.policies(status), queryFn: () => api<PolicySummary[]>('GET', `policies?status=${status}`) });

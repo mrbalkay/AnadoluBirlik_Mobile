@@ -113,6 +113,9 @@ function Navigator() {
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" options={{ contentStyle: { backgroundColor: colors.navy } }} />
       </Stack.Protected>
+      {/* Gizlilik politikası ve sözleşmeler giriş yapmadan da okunur (mağaza kuralı) */}
+      <Stack.Screen name="about/index" />
+      <Stack.Screen name="about/[slug]" />
     </Stack>
     {signedIn ? <UpdateBar /> : null}
     {signedIn ? <SurveyPrompt enabled /> : null}

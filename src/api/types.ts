@@ -161,6 +161,8 @@ export type Home = {
   unread_notifications: number;
   /** Doğum günü / müşteri yıldönümü (Aşama 4; eski CRM'de yok) */
   celebration?: { kind: 'birthday' | 'anniversary'; title: string; message: string; years: number | null } | null;
+  /** Sosyal medya adresleri — CRM: Yönetim Ayarları → Genel (eski CRM'de yok) */
+  social?: Partial<Record<string, string>> | null;
 };
 
 export type QuoteProduct = { code: string; label: string; sub: string; enabled: boolean };

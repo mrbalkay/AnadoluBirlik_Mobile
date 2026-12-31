@@ -10,7 +10,8 @@ const hidden = Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibility
 export type IconName =
   | 'home' | 'doc' | 'plus' | 'card' | 'headset' | 'bell' | 'phone' | 'whatsapp' | 'mail'
   | 'chevronRight' | 'chevronLeft' | 'search' | 'warning' | 'folder' | 'download' | 'refresh'
-  | 'share' | 'check' | 'clock' | 'calendar' | 'send' | 'clip' | 'faceid' | 'logout' | 'plusCircle' | 'docCheck' | 'camera' | 'image' | 'upload' | 'trash' | 'pin' | 'hospital' | 'wrench' | 'users' | 'car' | 'user' | 'shield' | 'pencil' | 'heart' | 'cloud' | 'tire' | 'receipt' | 'passport' | 'idcard' | 'shieldAlert' | 'siren' | 'book' | 'mapPin' | 'star' | 'gift' | 'award' | 'sun' | 'moon' | 'cloudSun' | 'cloudPlain' | 'fog' | 'snow' | 'storm' | 'plane' | 'sofa' | 'help';
+  | 'share' | 'check' | 'clock' | 'calendar' | 'send' | 'clip' | 'faceid' | 'logout' | 'plusCircle' | 'docCheck' | 'camera' | 'image' | 'upload' | 'trash' | 'pin' | 'hospital' | 'wrench' | 'users' | 'car' | 'user' | 'shield' | 'pencil' | 'heart' | 'cloud' | 'tire' | 'receipt' | 'passport' | 'idcard' | 'shieldAlert' | 'siren' | 'book' | 'mapPin' | 'star' | 'gift' | 'award' | 'sun' | 'moon' | 'cloudSun' | 'cloudPlain' | 'fog' | 'snow' | 'storm' | 'plane' | 'sofa' | 'help'
+  | 'globe' | 'instagram' | 'facebook' | 'youtube' | 'linkedin' | 'x' | 'tiktok';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number };
 
@@ -143,6 +144,20 @@ function render(name: IconName, p: Record<string, unknown>) {
       return <Path {...p} d="M20 10V7a3 3 0 00-3-3H7a3 3 0 00-3 3v3M2 12a2 2 0 014 0v3h12v-3a2 2 0 014 0v5a2 2 0 01-2 2H4a2 2 0 01-2-2zM5 19v2M19 19v2" />;
     case 'help':
       return (<><Circle {...p} cx="12" cy="12" r="9.5" /><Path {...p} d="M9.2 9a2.9 2.9 0 015.6 1c0 1.9-2.8 2.6-2.8 4M12 17.5h.01" /></>);
+    case 'globe':
+      return (<><Circle {...p} cx="12" cy="12" r="9.5" /><Path {...p} d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5s-1.3 6.7-3.9 9.5c-2.6-2.8-3.9-6-3.9-9.5S9.4 5.3 12 2.5z" /></>);
+    case 'instagram':
+      return (<><Rect {...p} x="3" y="3" width="18" height="18" rx="5" /><Circle {...p} cx="12" cy="12" r="4" /><Path {...p} d="M17 7h.01" /></>);
+    case 'facebook':
+      return <Path {...p} d="M17 2.5h-2.6A4.4 4.4 0 0010 6.9V10H7v4h3v7.5h4V14h3l.8-4H14V7.2a1 1 0 011-1h2z" />;
+    case 'youtube':
+      return (<><Rect {...p} x="2" y="5" width="20" height="14" rx="4" /><Path {...p} d="M10 9.2v5.6l4.8-2.8z" /></>);
+    case 'linkedin':
+      return (<><Rect {...p} x="3" y="3" width="18" height="18" rx="3" /><Path {...p} d="M7.5 10.5v6M7.5 7.3h.01M11.5 16.5v-6M11.5 13.2a2.6 2.6 0 015.2 0v3.3" /></>);
+    case 'x':
+      return <Path {...p} d="M4 4l16 16M20 4L4 20" />;
+    case 'tiktok':
+      return <Path {...p} d="M13.5 3v12.2a3.8 3.8 0 11-3.8-3.8M13.5 3c.3 2.9 2.2 4.8 5 5" />;
     case 'pencil':
       return <Path {...p} d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" />;
     case 'logout':

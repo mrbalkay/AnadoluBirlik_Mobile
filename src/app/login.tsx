@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import {
   Alert,
@@ -135,6 +136,11 @@ export default function LoginScreen() {
           >
             <T size={13} color={colors.onNavyMuted} style={{ textAlign: 'center' }}>
               Hesabınız yok mu? <T weight="bold" size={13} color={colors.gold}>Temsilcinizden davet isteyin</T>
+            </T>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/about')} hitSlop={6} style={{ paddingVertical: 8 }}>
+            <T weight="semibold" size={13} color={colors.onNavyMuted}>
+              Hakkımızda, iletişim ve gizlilik
             </T>
           </Pressable>
         </View>
