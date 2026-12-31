@@ -47,8 +47,38 @@ export type PolicyDocument = { id: number; name: string; kind: string; size: num
 
 export type ProviderAccess = { source: 'list' | 'url'; url: string | null; count: number | null };
 
+/** 2026-12-31 — `topic`, `group` ve `note` eski CRM'de yoktur */
+export type Coverage = {
+  name: string;
+  value: string;
+  /** `coverage_guide.topics` anahtarı; eşleşme yoksa null */
+  topic?: string | null;
+  group?: string;
+  /** Limitin ne demek olduğu ("Bir poliçe yılında 10 kez kullanılabilir.") */
+  note?: string | null;
+};
+export type CoverageTopic = {
+  title: string;
+  short: string;
+  what: string;
+  example: string | null;
+  covers: string[];
+  excludes: string[];
+  tips: string[];
+  /** Alt başlıkların anahtarları; hepsi aynı `topics` içindedir */
+  children: string[];
+};
+export type CoverageGuide = {
+  intro: string | null;
+  note: string;
+  groups: { key: string; title: string; text: string }[];
+  topics: Record<string, CoverageTopic>;
+};
+
 export type PolicyDetail = PolicySummary & {
-  coverages: { name: string; value: string }[];
+  coverages: Coverage[];
+  /** Teminat açıklamaları (2026-12-31); eski CRM'de yok, o zaman düz liste gösterilir */
+  coverage_guide?: CoverageGuide | null;
   documents: PolicyDocument[];
   renewal_requested: boolean;
   // 2026-11-30 — eski CRM'de olmayabilir; yoksa düğmeler gizlenir
@@ -375,7 +405,7 @@ export type GivenShare = { id: number; label: string; member_name: string | null
 export type ReceivedShare = { id: number; owner_name: string; policies: SharedPolicy[] };
 export type Sharing = { given: GivenShare[]; received: ReceivedShare[]; consent: { version: string; text: string } };
 export type ShareInput = { label?: string; policy_ids: number[]; include_pdf: boolean; consent: true; consent_version: string };
-export type SharedPolicyDetail = SharedPolicy & { owner_name: string; coverages: { name: string; value: string }[]; documents: PolicyDocument[]; call_center: string | null; verify_url: string | null };
+export type SharedPolicyDetail = SharedPolicy & { owner_name: string; coverages: Coverage[]; coverage_guide?: CoverageGuide | null; documents: PolicyDocument[]; call_center: string | null; verify_url: string | null };
 
 // ── Evimdeki eşyalar (2026-12-27) ─────────────────────────────────────────
 export type Room = 'living' | 'bedroom' | 'kitchen' | 'bath' | 'kids' | 'office' | 'storage' | 'other';

@@ -79,7 +79,7 @@ export function demoHousehold(method: string, path: string, b: Record<string, un
       if (!received || id !== 990 || Number(seg[3]) !== 9001) fail('Poliçe bulunamadı.', 'not_found', 404);
       const p = policies.find((x) => x.type_code === 'KSK') ?? policies[0];
       const d = detail(p.id);
-      return { ...guest(policies), owner_name: 'Zeynep Yılmaz', coverages: d.coverages, documents: NO_PDF.includes(p.type_code) ? [] : d.documents, call_center: d.insurer?.call_center ?? null, verify_url: null } satisfies SharedPolicyDetail;
+      return { ...guest(policies), owner_name: 'Zeynep Yılmaz', coverages: d.coverages, coverage_guide: d.coverage_guide, documents: NO_PDF.includes(p.type_code) ? [] : d.documents, call_center: d.insurer?.call_center ?? null, verify_url: null } satisfies SharedPolicyDetail;
     }
     const g = given.find((x) => x.id === id);
     if (method === 'DELETE') {

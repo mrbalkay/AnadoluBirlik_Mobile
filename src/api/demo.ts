@@ -8,6 +8,7 @@
  * Tarihler bugüne göre üretilir ki "15 gün kaldı" gibi durumlar her gün
  * doğru görünsün.
  */
+import demoCoverages from './demoCoverages.json';
 import type {
   AppNotification,
   Provider,
@@ -107,28 +108,8 @@ function policies(): PolicySummary[] {
 function detail(id: number): PolicyDetail {
   const p = policies().find((x) => x.id === id);
   if (!p) throw Object.assign(new Error('Poliçe bulunamadı.'), { status: 404 });
-  const coverages: Record<string, { name: string; value: string }[]> = {
-    KSK: [
-      { name: 'Araç değeri', value: '₺1.250.000' },
-      { name: 'İMM', value: 'Sınırsız' },
-      { name: 'Yol yardım', value: 'Yılda 2 kez' },
-      { name: 'İkame araç', value: '15 gün' },
-    ],
-    TRF: [
-      { name: 'Maddi (araç başı)', value: '₺300.000' },
-      { name: 'Sağlık gideri (kişi başı)', value: '₺2.700.000' },
-    ],
-    TSS: [
-      { name: 'Yatarak tedavi', value: 'Limitsiz' },
-      { name: 'Ayakta tedavi', value: 'Yılda 10 vaka' },
-    ],
-    KNT: [
-      { name: 'Bina', value: '₺2.000.000' },
-      { name: 'Eşya', value: '₺400.000' },
-      { name: 'Hırsızlık', value: 'Dahil' },
-    ],
-    DSK: [{ name: 'Deprem teminatı', value: '₺640.000' }],
-  };
+  // CRM'deki CoverageGuide::explain() çıktısı; metinler orada (config/coverage-guide.php) değişir
+  const cov = (demoCoverages as Record<string, Pick<PolicyDetail, 'coverages' | 'coverage_guide'>>)[p.type_code];
   const isHealth = p.type_code === 'TSS';
   const isKasko = p.type_code === 'KSK';
   return {
@@ -139,7 +120,8 @@ function detail(id: number): PolicyDetail {
       hospitals: isHealth ? { source: 'list', url: null, count: DEMO_PROVIDERS.hospital.length } : null,
       services: isKasko ? { source: 'url', url: 'https://anadolubirliksigorta.com.tr', count: null } : null,
     },
-    coverages: coverages[p.type_code] ?? [],
+    coverages: cov?.coverages ?? [],
+    coverage_guide: cov?.coverage_guide ?? null,
     documents: [{ id: p.id * 10, name: `${p.type} Poliçesi.pdf`, kind: 'policy', size: 182000 }],
     renewal_requested: renewalRequested.has(id),
   };

@@ -1,12 +1,13 @@
 /** Bana paylaşılan poliçe — fiyatsız özet, teminatlar, şirket hattı; izin verildiyse PDF. */
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking } from 'react-native';
+import { Alert, Linking, View } from 'react-native';
 
 import { downloadDocument } from '../../api/client';
 import { useSharedPolicy } from '../../api/hooks';
+import { Coverages } from '../../components/Coverages';
 import { ProfileScreen, Section } from '../../components/profile';
-import { Button, ErrorView, Loading, Row } from '../../components/ui';
+import { Button, ErrorView, Loading, Row, T } from '../../components/ui';
 import { colors } from '../../theme';
 import { formatDate } from '../../utils/format';
 import { openLocalFile } from '../../utils/openFile';
@@ -47,11 +48,12 @@ export default function PaylasilanPoliceScreen() {
         <Row label="Bitiş" value={formatDate(p.end_date)} last />
       </Section>
       {p.coverages.length ? (
-        <Section title="Teminatlar">
-          {p.coverages.map((c, i) => (
-            <Row key={c.name} label={c.name} value={c.value} last={i === p.coverages.length - 1} />
-          ))}
-        </Section>
+        <View style={{ gap: 10 }}>
+          <T weight="extrabold" size={15} accessibilityRole="header" style={{ paddingHorizontal: 4 }}>
+            Teminatlar
+          </T>
+          <Coverages coverages={p.coverages} guide={p.coverage_guide} />
+        </View>
       ) : null}
       {p.call_center ? <Button label="Sigorta şirketini ara" icon="phone" iconColor={colors.gold} onPress={() => void Linking.openURL(`tel:${p.call_center!.replace(/[^\d+]/g, '')}`).catch(() => Alert.alert('Arama başlatılamadı', p.call_center!))} /> : null}
       {doc ? <Button label="Poliçe PDF" icon="download" variant="sand" loading={busy} onPress={() => void open()} /> : null}

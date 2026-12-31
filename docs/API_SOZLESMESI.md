@@ -71,7 +71,7 @@ PolicySummary = {
 | GET | `representative` | `Representative` (atanmamışsa acentenin genel hattı) |
 | GET | `home` | `{customer, representative, active_policy_count, expiring: PolicySummary[], next_installment: Installment\|null, unread_notifications}` |
 | GET | `policies?status=active\|expiring\|past\|all` | `PolicySummary[]` |
-| GET | `policies/{id}` | `PolicySummary + {coverages: [{name, value}], documents: [{id, name, kind, size}], renewal_requested}` |
+| GET | `policies/{id}` | `PolicySummary + {coverages: [{name, value, topic, group, note}], coverage_guide, documents: [{id, name, kind, size}], renewal_requested}` — bkz. Teminat açıklamaları |
 | GET | `policies/{id}/documents/{docId}` | Dosyanın kendisi (PDF), `Content-Disposition: inline` |
 | POST | `policies/{id}/renewal-request` | `{request_id}` — `{note?}`; `crm_policy_requests`'e `related_policy_id` ile yazar, temsilciye bildirim |
 | GET | `payments` | `{next: Installment\|null, remaining_total, paid_this_year, items: Installment[]}` |
@@ -407,7 +407,7 @@ Paylaşan seçtiği poliçeler için kod üretir; yakını kendi hesabıyla giri
 - `PUT sharing/{id}` `{ policy_ids, include_pdf, consent: true, consent_version }` → `GivenShare` (yalnız paylaşan)
 - `POST sharing/accept` `{ code }` → `GET sharing` gövdesi
 - `DELETE sharing/{id}` → `null` (paylaşan kaldırır, görüntüleyen ayrılır)
-- `GET sharing/{id}/policies/{policyId}` → fiyatsız poliçe + `owner_name, coverages, documents, call_center, verify_url`
+- `GET sharing/{id}/policies/{policyId}` → fiyatsız poliçe + `owner_name, coverages, coverage_guide, documents, call_center, verify_url`
 - `GET sharing/{id}/policies/{policyId}/documents/{docId}` → dosya
 - Prim, ödeme ve hasar hiç dönmez. PDF yalnız `include_pdf` ile; sağlık, hayat, ferdi kaza ve seyahatte hiçbir zaman.
 - Hatalar: `422 missing_label | no_policies | too_many_policies | invalid_policy | consent_required | invalid_code | own_code`, `404 not_found`, `429 too_many`, `503 schema_outdated`.
@@ -432,3 +432,13 @@ Yalnız müşteri görür; CRM'de personel ekranı yoktur.
 ## Seyahatim ve "Poliçem bunu karşılar mı?" (2026-12-27)
 
 Yeni uç yoktur. Seyahat planı telefonda durur; teklif `POST quote/request` `{ type: 'seyahat', note: 'Seyahat planı: …' }` ile gider (CRM bu önekle ayırır). Poliçe sorusu `POST messages` ile, başında poliçe türü, konusu ve numarasıyla gider.
+
+## Teminat açıklamaları (2026-12-31)
+
+`policies/{id}` ve `sharing/{id}/policies/{policyId}` yanıtında; metin kaynağı CRM'de `config/coverage-guide.php`. Metin değişince uygulama güncellemesi gerekmez.
+
+- `coverages[]`: `{ name, value, topic: string|null, group: string, note: string|null }`. `topic` → `coverage_guide.topics` anahtarı, eşleşme yoksa `null`. `note` limitin ne demek olduğu.
+- `coverage_guide`: `null` ya da `{ intro: string|null, note, groups: [{ key, title, text }], topics: { [key]: { title, short, what, example: string|null, covers: string[], excludes: string[], tips: string[], children: string[] } } }`. `children` içindeki her anahtar aynı `topics` içinde vardır.
+- 7 ve üzeri satır ile en az 2 bölüm varsa uygulama satırları açılır bölümlerde gösterir; değilse düz liste.
+- Eski CRM'de `topic`, `group`, `note` ve `coverage_guide` yoktur: uygulama yalnız ad ve limiti gösterir. Eski uygulama yeni alanları yok sayar.
+- Metinler genel bilgidir, kapsam sözü değildir; soru temsilciye gider.

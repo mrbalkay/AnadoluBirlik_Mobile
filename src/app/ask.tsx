@@ -28,7 +28,8 @@ export default function SorScreen() {
   const rep = home.data?.representative;
 
   const ready = () => {
-    if (text.trim().length >= 3) return true;
+    // Teminat penceresinden gelen hazır başlık ("… teminatı hakkında:") soru yazılmadan gitmesin
+    if (text.trim().length >= 3 && !text.trim().endsWith('teminatı hakkında:')) return true;
     Alert.alert('Sorunuzu yazın', 'Bir konu seçin ya da sorunuzu kendi cümlenizle yazın.');
     return false;
   };

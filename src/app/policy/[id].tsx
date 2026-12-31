@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApiError, downloadDocument } from '../../api/client';
 import { useHome, usePolicy, useRenewalRequest } from '../../api/hooks';
 import type { ProviderAccess, ProviderKind } from '../../api/types';
+import { Coverages } from '../../components/Coverages';
 import { Icon, type IconName } from '../../components/Icon';
 import { ProvidersSheet } from '../../components/ProvidersSheet';
 import { Button, Card, ErrorView, Loading, Row, T, Watermark } from '../../components/ui';
@@ -222,11 +223,7 @@ export default function PolicyDetailScreen() {
             <T weight="extrabold" size={15} accessibilityRole="header" style={{ paddingHorizontal: 4 }}>
               Teminatlar
             </T>
-            <Card padded={false} style={{ paddingHorizontal: 16, paddingVertical: 4 }}>
-              {p.coverages.map((c, i) => (
-                <Row key={c.name} label={c.name} value={c.value} last={i === p.coverages.length - 1} />
-              ))}
-            </Card>
+            <Coverages coverages={p.coverages} guide={p.coverage_guide} policyId={['past', 'cancelled'].includes(p.status) ? undefined : p.id} />
           </View>
         ) : null}
 
