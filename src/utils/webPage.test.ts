@@ -51,8 +51,8 @@ test('kendi sayfalarımıza giden bağlantı tanınır', () => {
   expect(new Set(PAGES.map((p) => p.slug)).size).toBe(PAGES.length);
 });
 
-test('sosyal medya: CRM listesi geçerli, yoksa sitedeki YouTube; https olmayan adres atılır', () => {
-  expect(socialLinks(undefined).map((s) => s.key)).toEqual(['youtube']);
-  expect(socialLinks({}).map((s) => s.key)).toEqual(['youtube']);
+test('sosyal medya: CRM listesi geçerli, yoksa bilinen hesaplar; https olmayan adres atılır', () => {
+  expect(socialLinks(undefined).map((s) => s.key)).toEqual(['instagram', 'youtube']);
+  expect(socialLinks({}).map((s) => s.key)).toEqual(['instagram', 'youtube']);
   expect(socialLinks({ facebook: 'https://facebook.com/a', instagram: 'https://instagram.com/a', x: 'javascript:1' }).map((s) => s.key)).toEqual(['instagram', 'facebook']);
 });

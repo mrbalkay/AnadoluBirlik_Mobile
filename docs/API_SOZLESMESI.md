@@ -328,7 +328,7 @@ Ayrıntı: `docs/superpowers/specs/2026-12-26-asama4-kisisel-dokunus.md`.
 | Uç | `data` |
 |---|---|
 | `GET home` | `+ celebration: {kind: 'birthday'\|'anniversary', title, message, years} \| null` |
-| `GET home` (31.12.2026) | `+ social: {instagram?, facebook?, youtube?, linkedin?, x?, tiktok?}` — tam https adresi; CRM: Yönetim Ayarları → Genel → Sosyal Medya. Boşsa uygulama sitedeki YouTube kanalını gösterir |
+| `GET home` (31.12.2026) | `+ social: {instagram?, facebook?, youtube?, linkedin?, x?, tiktok?}` — tam https adresi; CRM: Yönetim Ayarları → Genel → Sosyal Medya. Boşsa uygulama bilinen hesapları (Instagram, YouTube) gösterir |
 | `GET profile` | `vehicles[i].kasko_value: {amount, list_month: 'YYYY-MM', match} \| null` (salt okunur; uygulama talepte geri göndermez) |
 | `GET policies/{id}/card` | `{policy_number, company, insured, subject, type, start_date, end_date, call_center, verify_url, issued_at}` |
 

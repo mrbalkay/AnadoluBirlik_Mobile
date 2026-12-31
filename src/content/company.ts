@@ -47,8 +47,11 @@ export const SOCIAL: { key: SocialKey; label: string; icon: IconName }[] = [
   { key: 'tiktok', label: 'TikTok', icon: 'tiktok' },
 ];
 
-/** CRM'e bağlanılamadığında ya da orada adres girilmemişken gösterilen, sitede de yayınlanan hesap */
-const KNOWN: Partial<Record<SocialKey, string>> = { youtube: 'https://www.youtube.com/@AnadoluBirlikSigorta' };
+/** CRM'e bağlanılamadığında ya da orada adres girilmemişken gösterilen hesaplar */
+const KNOWN: Partial<Record<SocialKey, string>> = {
+  instagram: 'https://www.instagram.com/anadolubirliksigorta',
+  youtube: 'https://www.youtube.com/@AnadoluBirlikSigorta',
+};
 
 /** Adresler CRM'den gelir (Yönetim Ayarları → Genel → Sosyal Medya). Orada bir adres bile varsa yalnız o liste geçerlidir. */
 export function socialLinks(fromCrm: Partial<Record<string, string>> | null | undefined) {
