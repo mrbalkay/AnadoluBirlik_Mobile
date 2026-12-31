@@ -339,7 +339,10 @@ export type Renewal = {
   created_at: string;
 };
 
-export type Survey = { id: number; context: 'claim' | 'renewal' | 'welcome'; title: string; question: string };
+/** `questions` (alt başlıklar) eski CRM'de yoktur */
+export type Survey = { id: number; context: 'claim' | 'renewal' | 'welcome'; title: string; question: string; questions?: { key: string; label: string }[] };
+/** GET surveys/{id} */
+export type SurveyDetail = Survey & { status?: 'pending' | 'answered' | 'expired'; score?: number | null };
 
 export type Referral = { code: string; link: string; message: string; invited: number; converted: number };
 

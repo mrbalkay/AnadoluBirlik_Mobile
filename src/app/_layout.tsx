@@ -108,6 +108,7 @@ function Navigator() {
         <Stack.Screen name="car-alert" />
         <Stack.Screen name="renewals" />
         <Stack.Screen name="referral" />
+        <Stack.Screen name="survey/[id]" />
         <Stack.Screen name="policy/card/[id]" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>

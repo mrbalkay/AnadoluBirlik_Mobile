@@ -314,11 +314,13 @@ Ayrıntı: `docs/superpowers/specs/2026-12-26-asama3-karne-yenileme-anket-davet.
 | `GET renewals` | — | `Renewal[]` |
 | `POST renewals/{id}/accept` | `{offer_index}` | `Renewal` (409 karar verilmiş) |
 | `POST renewals/{id}/decline` | `{reason?}` | `Renewal` |
-| `GET surveys/pending` | — | `[{id, context, title, question}]` |
-| `POST surveys/{id}` | `{score: 1..5, comment?}` | `{ask_store_review}` |
+| `GET surveys/pending` | — | `[{id, context, title, question, questions?: [{key, label}]}]` |
+| `GET surveys/{id}` | — | aynı alanlar `+ status: 'pending' \| 'answered' \| 'expired', score` (31.12.2026; eski CRM'de 404) |
+| `POST surveys/{id}` | `{score: 1..5, answers?: {key: 1..5}, comment?}` | `{ask_store_review}` |
 | `GET referral` | — | `{code, link, message, invited, converted}` |
 
-- Bildirimler: `renewal_offer` (`screen: 'renewal'`), `survey` (`screen: 'survey'`).
+- Bildirimler: `renewal_offer` (`screen: 'renewal'`), `survey` (`screen: 'survey'`, `id`: anket → uygulamada `/survey/[id]`).
+- `score` genel puandır ve zorunludur; `questions` konuya göre isteğe bağlı başlıklardır. Genel ankette `title` müşterinin ilk poliçesinden bugüne geçen süreyi söyler.
 - Karneden teklif isteği mevcut `quote/request` ile, not "Sigorta karnesinden: …".
 
 ## Kutlamalar, kasko değeri, poliçe kartı (2026-12-26)

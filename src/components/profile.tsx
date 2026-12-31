@@ -98,6 +98,34 @@ export function FieldRow({ label, value, onPress, last }: { label: string; value
   );
 }
 
+/** Dokununca açılan satır (menü, bağlantı) */
+export function LinkRow({ icon, label, value, onPress, last, role = 'link' }: { icon?: IconName; label: string; value?: string; onPress?: () => void; last?: boolean; role?: 'link' | 'button' }) {
+  const body = (
+    <>
+      {icon ? <Icon name={icon} size={20} color={colors.goldText} /> : null}
+      <View style={{ flex: 1, gap: 2 }}>
+        <T weight="bold" size={15}>
+          {label}
+        </T>
+        {value ? (
+          <T size={13} color={colors.muted} style={{ lineHeight: 19 }}>
+            {value}
+          </T>
+        ) : null}
+      </View>
+      {onPress ? <Icon name="chevronRight" size={18} color={colors.muted} /> : null}
+    </>
+  );
+  const style = [styles.link, !last && styles.divider];
+  return onPress ? (
+    <Pressable accessibilityRole={role} onPress={onPress} style={({ pressed }) => [...style, pressed && { opacity: 0.7 }]}>
+      {body}
+    </Pressable>
+  ) : (
+    <View style={style}>{body}</View>
+  );
+}
+
 /** Bölümde temsilci onayı bekleyen değişiklik varsa */
 export function PendingBanner({ request, onCancel, cancelling }: { request: PendingRequest | null | undefined; onCancel: () => void; cancelling?: boolean }) {
   if (!request) return null;
@@ -336,6 +364,7 @@ const styles = StyleSheet.create({
   back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   card: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 16 },
   field: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 56 },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingVertical: 10 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
   pending: { backgroundColor: colors.warnBg, borderRadius: 16, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
   cancel: { height: 36, paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.card, justifyContent: 'center' },

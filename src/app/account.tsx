@@ -9,6 +9,7 @@ import { getMode } from '../api/client';
 import { useProfile, useSaveSettings, useSettings } from '../api/hooks';
 import { useAuth } from '../auth/AuthContext';
 import { Icon } from '../components/Icon';
+import { LinkRow, Section } from '../components/profile';
 import { Button, Card, Row, T, Watermark } from '../components/ui';
 import { PRIVACY_SLUG } from '../content/company';
 import { colors } from '../theme';
@@ -16,6 +17,20 @@ import { getAppearancePref, setAppearancePref, type AppearancePref } from '../ut
 import { carAlertAvailable } from '../utils/carAlert';
 import { useStatusBar } from '../utils/useStatusBar';
 import { formatDate } from '../utils/format';
+
+const LINKS = [
+  { label: 'Hatırlatmalar', icon: 'calendar', href: '/reminders' },
+  ...(carAlertAvailable() ? ([{ label: 'Araç uyarısı', icon: 'car', href: '/car-alert' }] as const) : []),
+  { label: 'Belgelerim', icon: 'folder', href: '/documents' },
+  { label: 'Hasarlarım', icon: 'shieldAlert', href: '/claims' },
+  { label: 'Yenileme tekliflerim', icon: 'refresh', href: '/renewals' },
+  { label: 'Sigorta karnem', icon: 'award', href: '/coverage' },
+  { label: 'Aile paylaşımı', icon: 'users', href: '/sharing' },
+  { label: 'Evimdeki eşyalar', icon: 'sofa', href: '/belongings' },
+  { label: 'Seyahatim', icon: 'plane', href: '/travel' },
+  { label: 'Rehberler', icon: 'book', href: '/guides' },
+  { label: 'Arkadaşını davet et', icon: 'gift', href: '/referral' },
+] as const;
 
 export default function AccountScreen() {
   useStatusBar('dark');
@@ -66,6 +81,11 @@ export default function AccountScreen() {
           </T>
         ) : null}
         <Button label="Bilgilerim — kişisel bilgilerimi gör ve düzenle" icon="user" variant="sand" onPress={() => router.push('/profile')} />
+
+        <Section title="Bize ulaşın">
+          <LinkRow icon="globe" label="Hakkımızda ve iletişim" value="Telefon, ofis, Instagram ve diğer hesaplarımız" role="button" onPress={() => router.push('/about')} />
+          <LinkRow icon="shield" label="Gizlilik Politikası" role="button" last onPress={() => router.push({ pathname: '/about/[slug]', params: { slug: PRIVACY_SLUG } })} />
+        </Section>
 
         <Card style={{ gap: 14 }}>
           {biometricAvailable ? (
@@ -138,20 +158,6 @@ export default function AccountScreen() {
           </T>
         </Card>
 
-        <Pressable accessibilityRole="button" onPress={() => router.push('/reminders')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
-          <T weight="bold" size={13} color={colors.goldText}>
-            Hatırlatmalar
-          </T>
-        </Pressable>
-
-        {carAlertAvailable() ? (
-          <Pressable accessibilityRole="button" onPress={() => router.push('/car-alert')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
-            <T weight="bold" size={13} color={colors.goldText}>
-              Araç uyarısı
-            </T>
-          </Pressable>
-        ) : null}
-
         <Card style={{ gap: 10 }}>
           <T weight="bold" size={14}>
             Görünüm
@@ -179,71 +185,11 @@ export default function AccountScreen() {
           </T>
         </Card>
 
-        <Pressable accessibilityRole="button" onPress={() => router.push('/sharing')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
-          <T weight="bold" size={13} color={colors.goldText}>
-            Aile paylaşımı
-          </T>
-        </Pressable>
-
-        <Pressable accessibilityRole="button" onPress={() => router.push('/belongings')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
-          <T weight="bold" size={13} color={colors.goldText}>
-            Evimdeki eşyalar
-          </T>
-        </Pressable>
-
-        <Pressable accessibilityRole="button" onPress={() => router.push('/travel')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
-          <T weight="bold" size={13} color={colors.goldText}>
-            Seyahatim
-          </T>
-        </Pressable>
-
-        <Pressable accessibilityRole="button" onPress={() => router.push('/coverage')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
-          <T weight="bold" size={13} color={colors.goldText}>
-            Sigorta karnem
-          </T>
-        </Pressable>
-
-        <Pressable accessibilityRole="button" onPress={() => router.push('/renewals')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
-          <T weight="bold" size={13} color={colors.goldText}>
-            Yenileme tekliflerim
-          </T>
-        </Pressable>
-
-        <Pressable accessibilityRole="button" onPress={() => router.push('/referral')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
-          <T weight="bold" size={13} color={colors.goldText}>
-            Arkadaşını davet et
-          </T>
-        </Pressable>
-
-        <Pressable accessibilityRole="button" onPress={() => router.push('/claims')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
-          <T weight="bold" size={13} color={colors.goldText}>
-            Hasarlarım
-          </T>
-        </Pressable>
-
-        <Pressable accessibilityRole="button" onPress={() => router.push('/guides')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
-          <T weight="bold" size={13} color={colors.goldText}>
-            Rehberler
-          </T>
-        </Pressable>
-
-        <Pressable accessibilityRole="button" onPress={() => router.push('/documents')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
-          <T weight="bold" size={13} color={colors.goldText}>
-            Belgelerim
-          </T>
-        </Pressable>
-
-        <Pressable accessibilityRole="button" onPress={() => router.push('/about')} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
-          <T weight="bold" size={13} color={colors.goldText}>
-            Hakkımızda ve iletişim
-          </T>
-        </Pressable>
-
-        <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/about/[slug]', params: { slug: PRIVACY_SLUG } })} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
-          <T weight="bold" size={13} color={colors.goldText}>
-            Gizlilik Politikası
-          </T>
-        </Pressable>
+        <Section title="Hizmetler">
+          {LINKS.map((l, i) => (
+            <LinkRow key={l.href} icon={l.icon} label={l.label} role="button" last={i === LINKS.length - 1} onPress={() => router.push(l.href)} />
+          ))}
+        </Section>
 
         <Button label="Çıkış yap" icon="logout" variant="outlineWarn" onPress={confirmLogout} />
         <T size={11} color={colors.muted} style={{ textAlign: 'center' }}>

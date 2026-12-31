@@ -98,7 +98,7 @@ export function openTarget(screen: TargetScreen | undefined, id?: number | null)
       router.push('/renewals');
       break;
     case 'survey':
-      router.push('/(tabs)');
+      router.push({ pathname: '/survey/[id]', params: { id: String(id ?? 0) } });
       break;
     case 'sharing':
       router.push('/sharing');

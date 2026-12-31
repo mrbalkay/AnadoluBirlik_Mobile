@@ -8,8 +8,10 @@ import { useCoverage, useHome, useReminders, useRenewals } from '../../api/hooks
 import { useAuth } from '../../auth/AuthContext';
 import { Icon, type IconName } from '../../components/Icon';
 import { ReminderRow } from '../../components/ReminderRow';
+import { LinkRow, Section } from '../../components/profile';
 import { RepCard } from '../../components/RepCard';
 import { ScoreRing } from '../../components/ScoreRing';
+import { SocialRow } from '../../components/SocialRow';
 import { Button, ErrorView, Loading, T, Watermark } from '../../components/ui';
 import { WeatherCard } from '../../components/WeatherCard';
 import { colors } from '../../theme';
@@ -351,6 +353,11 @@ export default function HomeScreen() {
             <Quick label="İzinlerim" icon="shield" tint={colors.warnBg} color={colors.warnText} onPress={() => router.push('/profile/consents')} />
           </View>
         </View>
+
+        <Section title="Bizi takip edin">
+          <SocialRow social={data.social} />
+          <LinkRow icon="globe" label="Hakkımızda ve iletişim" value="Ofisimiz, sözleşmeler ve gizlilik" role="button" last onPress={() => router.push('/about')} />
+        </Section>
       </View>
     </ScrollView>
   );

@@ -2,6 +2,9 @@
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
+/** Anket penceresi: günde bir kez */
+export const SURVEY_FLAG = 'survey_dismissed';
+
 const today = () => new Date().toISOString().slice(0, 10);
 
 function read(key: string): string | null {

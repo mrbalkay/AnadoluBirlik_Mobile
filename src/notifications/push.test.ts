@@ -1,8 +1,12 @@
 import type * as Notifications from 'expo-notifications';
 
-import { targetFromResponse } from './push';
+import { router } from 'expo-router';
+
+import { openTarget, targetFromResponse } from './push';
 
 jest.mock('expo-notifications', () => ({ setNotificationHandler: jest.fn(), AndroidImportance: { HIGH: 4 } }));
+
+jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
 const resp = (content: Record<string, unknown>, trigger: unknown) =>
   ({ notification: { request: { content: { data: content }, trigger } } }) as unknown as Notifications.NotificationResponse;
@@ -20,5 +24,11 @@ describe('bildirim hedefi', () => {
   });
   it('bozuk yük: hedef yok', () => {
     expect(targetFromResponse(resp({}, { type: 'push', remoteMessage: { data: { body: '{bozuk' } } }))).toEqual({ screen: null, id: null });
+  });
+  it('anket bildirimi ana ekrana değil ankete götürür', () => {
+    openTarget('survey', 12);
+    expect(router.push).toHaveBeenLastCalledWith({ pathname: '/survey/[id]', params: { id: '12' } });
+    openTarget('survey', null);
+    expect(router.push).toHaveBeenLastCalledWith({ pathname: '/survey/[id]', params: { id: '0' } });
   });
 });

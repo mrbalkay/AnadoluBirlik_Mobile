@@ -1,7 +1,7 @@
 import { demoRequest } from './demo';
 import { resetDemoPhase3 } from './demoPhase3';
 import { resetDemoProfile } from './demoProfile';
-import type { CoverageReport, Referral, Renewal, Survey } from './types';
+import type { CoverageReport, Referral, Renewal, Survey, SurveyDetail } from './types';
 
 describe('demo Aşama 3', () => {
   beforeEach(() => {
@@ -35,6 +35,9 @@ describe('demo Aşama 3', () => {
     const r = await demoRequest<{ ask_store_review: boolean }>('POST', `surveys/${s.id}`, { score: 5 });
     expect(r.ask_store_review).toBe(true);
     expect(await demoRequest<Survey[]>('GET', 'surveys/pending')).toHaveLength(0);
+    // Eski bildirime dokunulursa anket "yanıtladınız" der, kaybolmaz
+    expect(await demoRequest<SurveyDetail>('GET', `surveys/${s.id}`)).toMatchObject({ status: 'answered', score: 5 });
+    await expect(demoRequest('POST', `surveys/${s.id}`, { score: 4 })).rejects.toMatchObject({ status: 404 });
   });
 
   it('davet: kod ve bağlantı', async () => {

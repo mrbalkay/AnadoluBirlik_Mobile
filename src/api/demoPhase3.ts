@@ -1,5 +1,5 @@
 /** Demo kipinde sigorta karnesi, yenileme teklifleri, anket ve davet (Aşama 3 sözleşmesi). */
-import type { CoverageItem, CoverageReport, PolicySummary, Profile, Referral, Renewal, Survey } from './types';
+import type { CoverageItem, CoverageReport, PolicySummary, Profile, Referral, Renewal, SurveyDetail } from './types';
 
 function fail(message: string, status = 422): never {
   throw Object.assign(new Error(message), { status });
@@ -49,7 +49,22 @@ export function coverage(p: Profile, policies: PolicySummary[]): CoverageReport 
 }
 
 let renewals: Renewal[] | null = null;
-let surveys: Survey[] = [{ id: 71, context: 'claim', title: 'Hasar dosyanız kapandı', question: 'Cam hasarı sürecinden ne kadar memnun kaldınız?' }];
+const seedSurveys = (): SurveyDetail[] => [
+  {
+    id: 71,
+    context: 'claim',
+    title: 'Hasar dosyanız sonuçlandı',
+    question: 'Cam hasarı sürecinden ne kadar memnun kaldınız?',
+    questions: [
+      { key: 'info', label: 'Süreç boyunca bilgilendirilmeniz' },
+      { key: 'speed', label: 'Dosyanızın sonuçlanma hızı' },
+      { key: 'rep', label: 'Temsilcinizin desteği' },
+    ],
+    status: 'pending',
+    score: null,
+  },
+];
+let surveys = seedSurveys();
 
 function seedRenewals(policies: PolicySummary[]): Renewal[] {
   if (renewals) return renewals;
@@ -87,13 +102,15 @@ export function demoPhase3(method: string, path: string, b: Record<string, unkno
     return r;
   }
 
-  if (path === 'surveys/pending' && method === 'GET') return surveys;
+  if (path === 'surveys/pending' && method === 'GET') return surveys.filter((x) => x.status === 'pending');
   const s = /^surveys\/(\d+)$/.exec(path);
+  const survey = s ? surveys.find((x) => x.id === Number(s[1])) : undefined;
+  if (s && method === 'GET') return survey ?? fail('Anket bulunamadı.', 404);
   if (s && method === 'POST') {
     const score = Number(b.score);
     if (!(score >= 1 && score <= 5)) fail('Puan 1 ile 5 arasında olmalı.');
-    if (!surveys.some((x) => x.id === Number(s[1]))) fail('Anket bulunamadı.', 404);
-    surveys = surveys.filter((x) => x.id !== Number(s[1]));
+    if (survey?.status !== 'pending') fail('Anket bulunamadı.', 404);
+    surveys = surveys.map((x) => (x.id === survey.id ? { ...x, status: 'answered', score } : x));
     return { ask_store_review: score >= 4 };
   }
 
@@ -112,5 +129,5 @@ export function demoPhase3(method: string, path: string, b: Record<string, unkno
 
 export function resetDemoPhase3() {
   renewals = null;
-  surveys = [{ id: 71, context: 'claim', title: 'Hasar dosyanız kapandı', question: 'Cam hasarı sürecinden ne kadar memnun kaldınız?' }];
+  surveys = seedSurveys();
 }

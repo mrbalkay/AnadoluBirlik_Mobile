@@ -25,6 +25,7 @@ import type {
   Referral,
   Renewal,
   Survey,
+  SurveyDetail,
   ClaimDetail,
   ClaimSummary,
   NewExpense,
@@ -352,11 +353,26 @@ export function useRenewalDecision() {
 export const usePendingSurveys = (enabled: boolean) =>
   useQuery({ queryKey: keys.surveys, queryFn: () => api<Survey[]>('GET', 'surveys/pending'), enabled, retry: false, staleTime: 5 * 60_000 });
 
+/** Bildirimdeki anket. Eski CRM'de tekil uç yoktur (404): bekleyenler listesinden bulunur. id 0: ilk bekleyen. */
+async function fetchSurvey(id: number): Promise<SurveyDetail | null> {
+  if (id > 0) {
+    try {
+      return await api<SurveyDetail>('GET', `surveys/${id}`);
+    } catch (e) {
+      if (!(e instanceof ApiError) || e.status !== 404) throw e;
+    }
+  }
+  const list = await api<Survey[]>('GET', 'surveys/pending');
+  return (id > 0 ? list.find((s) => s.id === id) : list[0]) ?? null;
+}
+
+export const useSurvey = (id: number) => useQuery({ queryKey: [...keys.surveys, id], queryFn: () => fetchSurvey(id), staleTime: 0 });
+
 export function useAnswerSurvey() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (v: { id: number; score: number; comment?: string }) =>
-      api<{ ask_store_review: boolean }>('POST', `surveys/${v.id}`, { score: v.score, comment: v.comment }),
+    mutationFn: (v: { id: number; score: number; answers?: Record<string, number>; comment?: string }) =>
+      api<{ ask_store_review: boolean }>('POST', `surveys/${v.id}`, { score: v.score, answers: v.answers, comment: v.comment }),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.surveys }),
   });
 }
