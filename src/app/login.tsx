@@ -8,15 +8,15 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ApiError, api } from '../api/client';
+import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import { AuthInput } from '../components/AuthInput';
 import { Button, T, Watermark } from '../components/ui';
-import { colors, fonts } from '../theme';
+import { colors } from '../theme';
 import { useStatusBar } from '../utils/useStatusBar';
 
 export default function LoginScreen() {
@@ -38,19 +38,6 @@ export default function LoginScreen() {
     } finally {
       setBusy(false);
     }
-  };
-
-  const forgot = async () => {
-    if (!login.trim()) {
-      setError('Şifre sıfırlama bağlantısı için önce e-posta adresinizi yazın.');
-      return;
-    }
-    try {
-      await api('POST', 'auth/forgot', { email: login.trim() });
-    } catch {
-      // Adresin kayıtlı olup olmadığı sızdırılmaz; her durumda aynı mesaj
-    }
-    Alert.alert('E-posta gönderildi', 'Adres kayıtlıysa şifre sıfırlama bağlantısı birkaç dakika içinde gelecek.');
   };
 
   return (
@@ -76,52 +63,37 @@ export default function LoginScreen() {
         </View>
 
         <View style={{ gap: 14 }}>
-          <View style={{ gap: 8 }}>
-            <T weight="semibold" size={13} color={colors.onNavyMuted} nativeID="lbl-login">
-              E-posta veya cep telefonu
-            </T>
-            <TextInput
-              accessibilityLabelledBy="lbl-login"
-              value={login}
-              onChangeText={setLogin}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="email-address"
-              textContentType="username"
-              autoComplete="username"
-              returnKeyType="next"
-              style={styles.input}
-              placeholderTextColor={colors.placeholder}
-              placeholder="ornek@eposta.com"
-            />
-          </View>
-          <View style={{ gap: 8 }}>
-            <T weight="semibold" size={13} color={colors.onNavyMuted} nativeID="lbl-pass">
-              Şifre
-            </T>
-            <TextInput
-              accessibilityLabelledBy="lbl-pass"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              textContentType="password"
-              autoComplete="current-password"
-              returnKeyType="go"
-              onSubmitEditing={submit}
-              style={styles.input}
-            />
-          </View>
-          <Pressable onPress={forgot} accessibilityRole="button" style={{ alignSelf: 'flex-end', paddingVertical: 8 }}>
-            <T weight="semibold" size={13} color={colors.gold}>
-              Şifremi unuttum
-            </T>
-          </Pressable>
+          <AuthInput
+            label="E-posta veya cep telefonu"
+            value={login}
+            onChangeText={setLogin}
+            keyboardType="email-address"
+            textContentType="username"
+            autoComplete="username"
+            returnKeyType="next"
+            placeholder="ornek@eposta.com"
+          />
+          <AuthInput
+            label="Şifre"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            textContentType="password"
+            autoComplete="current-password"
+            returnKeyType="go"
+            onSubmitEditing={submit}
+          />
           {error ? (
             <T weight="semibold" size={13} color="#FFC9A3" accessibilityLiveRegion="polite">
               {error}
             </T>
           ) : null}
           <Button label="Giriş Yap" variant="gold" onPress={submit} loading={busy} />
+          <Button
+            label="Şifremi Unuttum"
+            variant="ghost"
+            onPress={() => router.push({ pathname: '/forgot-password', params: { login: login.trim() } })}
+          />
         </View>
 
         <View style={{ alignItems: 'center', gap: 8, marginTop: 'auto' }}>
@@ -151,15 +123,4 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   wrap: { flexGrow: 1, paddingHorizontal: 24, gap: 28 },
-  input: {
-    height: 52,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.16)',
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    color: '#FFFFFF',
-    paddingHorizontal: 16,
-    fontFamily: fonts.medium,
-    fontSize: 15,
-  },
 });

@@ -27,7 +27,7 @@ Mobil uygulama ile Insurance CRM arasındaki tek sözleşme budur. CRM tarafı
 |---|---|---|---|
 | POST | `auth/login` | `{email, password, device: {name, model, platform, app_version}}` | `{token, customer: Customer}` |
 | POST | `auth/logout` | — | `null` |
-| POST | `auth/forgot` | `{email}` | `null` (adres kayıtlı olmasa da aynı yanıt) |
+| POST | `auth/forgot` | `{email}` | `null` (adres kayıtlı olmasa da aynı yanıt). 31.12.2026: müşterinin temsilcisine CRM bildirimi düşer; istek freni giriş kilidinden ayrıdır, aşılırsa 429 `locked` |
 | POST | `device/push-token` | `{push_token, provider, environment}` — APNs cihaz token'ı (hex), `provider: "apns"` (ileride `"fcm"`), `environment: "production"\|"development"` | `null` |
 | DELETE | `device/push-token` | — | `null` |
 

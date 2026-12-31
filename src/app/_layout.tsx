@@ -112,6 +112,7 @@ function Navigator() {
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" options={{ contentStyle: { backgroundColor: colors.navy } }} />
+        <Stack.Screen name="forgot-password" options={{ contentStyle: { backgroundColor: colors.navy } }} />
       </Stack.Protected>
       {/* Gizlilik politikası ve sözleşmeler giriş yapmadan da okunur (mağaza kuralı) */}
       <Stack.Screen name="about/index" />
