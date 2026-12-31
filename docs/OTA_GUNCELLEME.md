@@ -24,8 +24,10 @@ Uygulama açılışta denetler, indirir ve "Uygulama güncellemesi var · Yenide
 Yalnız EAS Update adresi gömülü derlemeler: **Android 106 ve sonrası, iOS 11 ve sonrası**. Daha eski kurulumlar
 (mağazaya gönderilen Android 105 dahil, iOS 10 ve öncesi, APK test derlemeleri) CRM sunucusuna bakar.
 
-**Geçiş süresince iki yere de yayınlayın:** yukarıdaki `eas update` komutu yeni kurulumlara, Actions →
-"OTA — Güncelleme yayınla" eski kurulumlara gider. (103 de EAS'a bakar ama reddedildi, hiç yayınlanmadı.)
+**Geçiş süresince iki yere de yayınlayın.** Actions → "OTA — Güncelleme yayınla" → Hedef: `ikisi` tek çalıştırmada
+hem CRM'e (eski kurulumlar) hem Expo'ya (yeni kurulumlar) gönderir. Expo hedefi `EXPO_TOKEN` sırrını ister:
+expo.dev → Account settings → Access tokens → Create token; GitHub → Settings → Secrets and variables → Actions →
+New repository secret. Sır yoksa yukarıdaki `eas update` komutu bilgisayardan çalıştırılır. (103 de EAS'a bakar ama reddedildi, hiç yayınlanmadı.)
 
 ---
 

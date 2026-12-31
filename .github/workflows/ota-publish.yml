@@ -1,4 +1,6 @@
-# ESKİ kurulumlar için OTA yayını (CRM üzerinde). Yeni derlemeler EAS Update kullanır.
+# OTA yayını — iki hedef, tek çalıştırma:
+#   CRM   eski kurulumlar (iOS 10 ve öncesi, Android 105 ve öncesi, APK test derlemeleri)
+#   Expo  yeni kurulumlar (iOS 11 ve sonrası, Android 106 ve sonrası) — EAS Update, production kanalı
 # docs/OTA_GUNCELLEME.md
 #
 # Çalıştırma: Actions → "OTA — Güncelleme yayınla" → Run workflow
@@ -8,6 +10,7 @@
 #
 # Gerekli: sır OTA_PRIVATE_KEY, sır OTA_UPLOAD_TOKEN, değişken OTA_SERVER_URL,
 #          depoda certs/ota-certificate.pem
+#          Expo hedefi için sır EXPO_TOKEN (expo.dev → Account settings → Access tokens)
 
 name: OTA — Güncelleme yayınla
 
@@ -22,6 +25,11 @@ on:
         description: 'Yayınlanacak kod (commit/dal; boş = bu dal)'
         required: false
         default: ''
+      target:
+        description: 'Hedef (geçiş süresince ikisi de gerekir)'
+        type: choice
+        options: [ikisi, crm, expo]
+        default: ikisi
 
 concurrency:
   group: ota-publish
@@ -29,6 +37,7 @@ concurrency:
 
 jobs:
   publish:
+    if: inputs.target != 'expo'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -79,3 +88,40 @@ jobs:
           OTA_PRIVATE_KEY: ${{ secrets.OTA_PRIVATE_KEY }}
           OTA_MESSAGE: ${{ inputs.message }}
         run: node scripts/ota-publish.mjs
+
+  expo:
+    if: inputs.target != 'crm'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Ön koşul
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then echo "::error::Eksik: EXPO_TOKEN(sır) — bkz. docs/OTA_GUNCELLEME.md"; exit 1; fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Bağımlılıklar
+        run: npm ci
+
+      - name: Denetimler (tip, lint, test)
+        run: |
+          npx tsc --noEmit
+          npx expo lint
+          npx jest --ci
+
+      - name: EAS Update'e yayınla
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          OTA_MESSAGE: ${{ inputs.message }}
+        run: npx --yes eas-cli@28.5.0 update --channel production --environment production --message "${OTA_MESSAGE:-Güncelleme}" --non-interactive
