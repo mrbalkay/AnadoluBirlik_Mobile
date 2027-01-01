@@ -13,7 +13,7 @@ import { freshWallet, usePolicyCard, useWallet } from '../../../api/hooks';
 import { Icon } from '../../../components/Icon';
 import { ProfileScreen } from '../../../components/profile';
 import { Button, ErrorView, Loading, T } from '../../../components/ui';
-import { colors } from '../../../theme';
+import { colors, glass } from '../../../theme';
 import { formatDate } from '../../../utils/format';
 
 function Line({ label, value }: { label: string; value: string }) {
@@ -118,5 +118,5 @@ const styles = StyleSheet.create({
   card: { backgroundColor: '#0B1F3A', borderRadius: 24, padding: 20, gap: 14, borderWidth: 1, borderColor: '#2A4468' },
   state: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
   qr: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 14, alignItems: 'center', gap: 8, alignSelf: 'center' },
-  call: { backgroundColor: colors.card, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  call: { ...glass.card, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
 });

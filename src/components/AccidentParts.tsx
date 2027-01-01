@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { colors, fonts } from '../theme';
+import { colors, fonts, glass } from '../theme';
 import type { InsurerLine } from '../utils/insurerLines';
 import { prettyPhone } from '../utils/safe';
 import { Icon, type IconName } from './Icon';
@@ -165,7 +165,7 @@ export function InsurerCard({ line, action, calledAt, onCall }: { line: InsurerL
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 18, padding: 16, gap: 14 },
+  card: { ...glass.card, borderRadius: 18, padding: 16, gap: 14 },
   answer: { flex: 1, height: 54, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   todo: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 10 },
   line: { borderTopWidth: 1, borderTopColor: colors.divider },

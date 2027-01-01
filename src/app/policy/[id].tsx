@@ -11,12 +11,13 @@ import { Coverages } from '../../components/Coverages';
 import { Icon, type IconName } from '../../components/Icon';
 import { ProvidersSheet } from '../../components/ProvidersSheet';
 import { Button, Card, ErrorView, Loading, Row, T, Watermark } from '../../components/ui';
-import { colors } from '../../theme';
+import { colors, glass } from '../../theme';
 import { useStatusBar } from '../../utils/useStatusBar';
 import { callRep } from '../../utils/contact';
 import { openLocalFile } from '../../utils/openFile';
 import { formatDate, formatTL } from '../../utils/format';
 import { MOTOR } from '../../utils/insurerLines';
+import { AmbientLight } from '../../components/AmbientLight';
 
 export default function PolicyDetailScreen() {
   useStatusBar('light');
@@ -77,8 +78,9 @@ export default function PolicyDetailScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.ivory }}>
+    <View style={{ flex: 1 }}>
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+        <AmbientLight tone="navy" />
         <Watermark />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Pressable accessibilityRole="button" accessibilityLabel="Geri" onPress={() => router.back()} style={styles.round}>
@@ -303,19 +305,19 @@ function ServiceRow({ icon, title, sub, onPress, last }: { icon: IconName; title
 
 const styles = StyleSheet.create({
   soldBadge: { alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.16)' },
-  cardLink: { backgroundColor: colors.navy, borderRadius: 16, paddingHorizontal: 14, height: 50, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  cardLink: { ...glass.navy, borderRadius: 16, paddingHorizontal: 14, height: 50, flexDirection: 'row', alignItems: 'center', gap: 10 },
   header: { backgroundColor: colors.navy, paddingHorizontal: 16, paddingBottom: 24, gap: 20, overflow: 'hidden' },
   round: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: colors.navyRaised,
+    backgroundColor: 'rgba(255,255,255,0.12)',
     borderWidth: 1,
-    borderColor: colors.navyBorder,
+    borderColor: 'rgba(255,255,255,0.18)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ask: { backgroundColor: colors.card, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  ask: { ...glass.card, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
   dateBox: { flex: 1, borderRadius: 14, padding: 12, gap: 4 },
   svc: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 10 },
   svcDivider: { borderBottomWidth: 1, borderBottomColor: colors.divider },

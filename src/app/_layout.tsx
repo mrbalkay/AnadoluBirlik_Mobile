@@ -10,11 +10,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ApiError } from '../api/client';
 import { AuthProvider, useAuth } from '../auth/AuthContext';
+import { AmbientLight } from '../components/AmbientLight';
 import { LockScreen } from '../components/LockScreen';
 import { openTarget, targetFromResponse } from '../notifications/push';
 import { clearLastResponse, useLastResponse } from '../notifications/useLastResponse';
@@ -54,6 +56,16 @@ export default function RootLayout() {
   );
 }
 
+/** Ekranların arkasındaki ortak ışık: ekran kökleri saydam, zemin burada */
+function Lit({ children }: { children: ReactNode }) {
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.ivory, overflow: 'hidden' }}>
+      <AmbientLight />
+      {children}
+    </View>
+  );
+}
+
 function Navigator() {
   const { status } = useAuth();
 
@@ -76,7 +88,7 @@ function Navigator() {
   const signedIn = status === 'signedIn';
   return (
     <>
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.ivory } }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.ivory } }} screenLayout={({ children }) => <Lit>{children}</Lit>}>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="policy/[id]" />

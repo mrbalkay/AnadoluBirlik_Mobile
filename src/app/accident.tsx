@@ -14,7 +14,7 @@ import { Emergency, InsurerCard, Note, Todos, YesNo, type Todo } from '../compon
 import { ProfileScreen, isoToTr } from '../components/profile';
 import { ProvidersSheet } from '../components/ProvidersSheet';
 import { Button, Row, T } from '../components/ui';
-import { colors } from '../theme';
+import { colors, glass } from '../theme';
 import { answered, canAgree, clock, stepsFor, type AccidentDraft, type StepId } from '../utils/accident';
 import { dial } from '../utils/contact';
 import { isKasko, mergeLines, platesOf, type InsurerLine } from '../utils/insurerLines';
@@ -373,7 +373,7 @@ export default function KazaAsistaniScreen() {
 
 const styles = StyleSheet.create({
   bar: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.track },
-  card: { backgroundColor: colors.card, borderRadius: 18, padding: 16, gap: 12 },
+  card: { ...glass.card, borderRadius: 18, padding: 16, gap: 12 },
   choice: { minHeight: 46, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, justifyContent: 'center' },
   choiceOn: { backgroundColor: colors.navy, borderColor: colors.navy },
 });

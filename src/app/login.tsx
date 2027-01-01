@@ -18,6 +18,7 @@ import { AuthInput } from '../components/AuthInput';
 import { Button, T, Watermark } from '../components/ui';
 import { colors } from '../theme';
 import { useStatusBar } from '../utils/useStatusBar';
+import { AmbientLight } from '../components/AmbientLight';
 
 export default function LoginScreen() {
   useStatusBar('light');
@@ -42,6 +43,7 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.navy }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <AmbientLight tone="navy" />
       <Watermark />
       <ScrollView
         contentContainerStyle={[styles.wrap, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 24 }]}

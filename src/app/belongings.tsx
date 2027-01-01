@@ -14,11 +14,12 @@ import { DocumentSheet } from '../components/DocumentSheet';
 import { Icon } from '../components/Icon';
 import { AddButton, FormSheet, ProfileScreen, Section, type FormField, type FormValues } from '../components/profile';
 import { Button, ErrorView, Loading, T } from '../components/ui';
-import { colors } from '../theme';
+import { colors, glass } from '../theme';
 import { isoDay } from '../utils/accident';
 import { MAX_PHOTOS, ROOMS, byRoom, totalValue } from '../utils/belongings';
 import { parseAmount } from '../utils/expenses';
 import { formatDate, formatTL } from '../utils/format';
+import { AmbientLight } from '../components/AmbientLight';
 
 const FIELDS: FormField[] = [
   { key: 'name', label: 'Eşya', kind: 'text', placeholder: 'Örn. Televizyon', maxLength: 80 },
@@ -85,6 +86,7 @@ export default function EsyalarScreen() {
     <ProfileScreen title="Evimdeki eşyalar" sub="Hırsızlık, yangın ya da su baskınında neyiniz olduğunu kanıtlayın." refreshing={isRefetching} onRefresh={() => void refetch()}>
       {data.length ? (
         <View style={styles.hero}>
+          <AmbientLight tone="navy" />
           <T size={13} color={colors.onNavyMuted}>
             {`${data.length} eşyanın toplam değeri`}
           </T>
@@ -215,7 +217,7 @@ export default function EsyalarScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { backgroundColor: colors.navy, borderRadius: 20, padding: 18, gap: 4 },
+  hero: { ...glass.navy, overflow: 'hidden', borderRadius: 20, padding: 18, gap: 4 },
   ask: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, marginTop: 8, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.14)', paddingTop: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.divider },

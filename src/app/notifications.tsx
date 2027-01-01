@@ -5,9 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMarkRead, useNotifications } from '../api/hooks';
 import type { AppNotification, NotificationKind } from '../api/types';
 import { Icon, type IconName } from '../components/Icon';
-import { EmptyView, ErrorView, Loading, T, Watermark } from '../components/ui';
+import { EmptyView, ErrorView, Heading, Loading, T, Watermark } from '../components/ui';
 import { openTarget } from '../notifications/push';
-import { colors } from '../theme';
+import { colors, glass } from '../theme';
 import { useStatusBar } from '../utils/useStatusBar';
 import { dayBucket, relativeTime } from '../utils/format';
 
@@ -33,7 +33,7 @@ export default function NotificationsScreen() {
   const { data, isLoading, error, refetch, isRefetching } = useNotifications();
   const mark = useMarkRead();
 
-  const sections = (['BUGÜN', 'BU HAFTA', 'DAHA ÖNCE'] as const)
+  const sections = (['Bugün', 'Bu hafta', 'Daha önce'] as const)
     .map((title) => ({ title, data: (data?.items ?? []).filter((n) => dayBucket(n.created_at) === title) }))
     .filter((s) => s.data.length > 0);
 
@@ -43,7 +43,7 @@ export default function NotificationsScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.ivory }}>
+    <View style={{ flex: 1 }}>
       <Watermark />
       <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16, gap: 14, paddingBottom: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -74,9 +74,7 @@ export default function NotificationsScreen() {
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} />}
           stickySectionHeadersEnabled={false}
           renderSectionHeader={({ section }) => (
-            <T weight="extrabold" size={12} color={colors.muted} style={{ letterSpacing: 1, paddingHorizontal: 4, paddingTop: 6 }}>
-              {section.title}
-            </T>
+            <Heading style={{ paddingHorizontal: 4, paddingTop: 6 }}>{section.title}</Heading>
           )}
           renderItem={({ item: n }) => {
             const l = look[n.kind] ?? look.general;
@@ -121,8 +119,8 @@ export default function NotificationsScreen() {
 }
 
 const styles = StyleSheet.create({
-  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  item: { backgroundColor: colors.card, borderRadius: 18, padding: 14, flexDirection: 'row', gap: 12, borderWidth: 1.5, borderColor: 'transparent' },
+  back: { width: 44, height: 44, borderRadius: 22, ...glass.round, alignItems: 'center', justifyContent: 'center' },
+  item: { ...glass.card, borderRadius: 18, padding: 14, flexDirection: 'row', gap: 12, borderWidth: 1.5, borderColor: 'transparent' },
   icon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   unread: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.gold },
 });

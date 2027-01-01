@@ -12,10 +12,11 @@ import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Coverage, CoverageGuide } from '../api/types';
-import { colors } from '../theme';
+import { colors, glass } from '../theme';
 import { coverageSections, rowsOf } from '../utils/coverages';
 import { Icon } from './Icon';
 import { Button, Card, Row, T } from './ui';
+import { AmbientLight } from './AmbientLight';
 
 type Step = { topic: string | null; rows: Coverage[] };
 
@@ -210,6 +211,7 @@ export function Coverages({ coverages, guide, policyId }: { coverages: Coverage[
         onRequestClose={() => (Platform.OS !== 'ios' && steps.length > 1 ? back() : setOpen(false))}
       >
         <View style={{ flex: 1, backgroundColor: colors.ivory, paddingTop: Platform.OS === 'ios' ? 12 : insets.top + 8 }}>
+        <AmbientLight />
           <View style={styles.head}>
             {steps.length > 1 ? (
               <Pressable accessibilityRole="button" accessibilityLabel="Geri" onPress={back} style={styles.round}>
@@ -257,7 +259,7 @@ const styles = StyleSheet.create({
   sectionTop: { borderTopWidth: 1, borderTopColor: colors.sandBorder },
   value: { maxWidth: '40%', textAlign: 'right' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingBottom: 12 },
-  round: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  round: { width: 44, height: 44, borderRadius: 22, ...glass.round, alignItems: 'center', justifyContent: 'center' },
   body: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 20, gap: 20 },
   mine: { backgroundColor: colors.tintGold, borderRadius: 18, padding: 16, gap: 8 },
   mineRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 12 },

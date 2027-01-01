@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { useWeather } from '../api/hooks';
-import { colors } from '../theme';
+import { colors, glass } from '../theme';
 import { carAlertAvailable, setCarCheck } from '../utils/carAlert';
 import { currentArea, locationAvailable, type Area } from '../utils/location';
 import { Icon, type IconName } from './Icon';
@@ -177,7 +177,7 @@ export function WeatherCard() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 18, padding: 14, gap: 12 },
+  card: { ...glass.card, borderRadius: 18, padding: 14, gap: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   icon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.tintBlue, alignItems: 'center', justifyContent: 'center' },
   drive: { borderRadius: 12, padding: 12, flexDirection: 'row', gap: 10 },

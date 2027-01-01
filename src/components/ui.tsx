@@ -13,7 +13,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { colors, fonts, radius } from '../theme';
+import { colors, fonts, glass, radius } from '../theme';
 import { Icon, type IconName } from './Icon';
 
 type Weight = keyof typeof fonts;
@@ -31,6 +31,15 @@ export function T({
       {...rest}
       style={[{ fontFamily: fonts[weight], fontSize: size, color }, style as TextStyle]}
     />
+  );
+}
+
+/** Bölüm başlığı: ekran başlığının bir altı, kart başlığının bir üstü */
+export function Heading({ children, style }: { children: ReactNode; style?: TextStyle }) {
+  return (
+    <T weight="extrabold" size={16} accessibilityRole="header" style={[{ letterSpacing: -0.2 }, style]}>
+      {children}
+    </T>
   );
 }
 
@@ -76,6 +85,7 @@ export function Button({
       disabled={disabled || loading}
       style={({ pressed }) => [
         styles.btn,
+        variant === 'sand' && glass.tint,
         { height, backgroundColor: c.bg, borderColor: c.border ?? 'transparent', borderWidth: c.border ? 1.5 : 0 },
         (pressed || disabled) && { opacity: 0.7 },
         style,
@@ -199,7 +209,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
   },
-  card: { backgroundColor: colors.card, borderRadius: radius.lg },
+  card: { ...glass.card, borderRadius: radius.lg },
   row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, gap: 12 },
   rowDivider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },

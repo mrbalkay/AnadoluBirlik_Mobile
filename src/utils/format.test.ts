@@ -63,9 +63,9 @@ describe('göreli zaman ve kümeler', () => {
     expect(relativeTime('2026-11-01T10:00:00', now)).toBe('01.11.2026');
   });
   it('bildirim kümeleri', () => {
-    expect(dayBucket(new Date(2026, 10, 26, 1).toISOString(), now)).toBe('BUGÜN');
-    expect(dayBucket(new Date(2026, 10, 22, 1).toISOString(), now)).toBe('BU HAFTA');
-    expect(dayBucket(new Date(2026, 10, 10, 1).toISOString(), now)).toBe('DAHA ÖNCE');
+    expect(dayBucket(new Date(2026, 10, 26, 1).toISOString(), now)).toBe('Bugün');
+    expect(dayBucket(new Date(2026, 10, 22, 1).toISOString(), now)).toBe('Bu hafta');
+    expect(dayBucket(new Date(2026, 10, 10, 1).toISOString(), now)).toBe('Daha önce');
   });
 });
 

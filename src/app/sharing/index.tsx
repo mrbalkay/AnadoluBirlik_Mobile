@@ -12,8 +12,9 @@ import type { GivenShare, SharedPolicy, Sharing } from '../../api/types';
 import { Icon } from '../../components/Icon';
 import { AddButton, ProfileScreen, Section } from '../../components/profile';
 import { Button, ErrorView, Loading, T } from '../../components/ui';
-import { colors, fonts } from '../../theme';
+import { colors, fonts, glass } from '../../theme';
 import { formatDate } from '../../utils/format';
+import { AmbientLight } from '../../components/AmbientLight';
 
 const names = (p: SharedPolicy[]) => p.map((x) => x.type).join(', ') || 'Poliçe kalmadı';
 const inviteText = (code: string) =>
@@ -64,6 +65,7 @@ function ShareSheet({ edit, consent, onClose }: { edit: GivenShare | null; conse
         {code ? (
           <>
             <View style={styles.code}>
+              <AmbientLight tone="navy" />
               <T weight="extrabold" size={32} color="#FFFFFF" selectable accessibilityLabel={`Paylaşım kodu ${code.split('').join(' ')}`} style={{ letterSpacing: 3 }}>
                 {code}
               </T>
@@ -242,8 +244,8 @@ const styles = StyleSheet.create({
   link: { alignSelf: 'flex-start', paddingVertical: 12 },
   iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
   input: { minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 14, fontFamily: fonts.medium, fontSize: 16, color: colors.text },
-  pick: { backgroundColor: colors.card, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  pick: { ...glass.card, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
   check: { width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  close: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  code: { backgroundColor: colors.navy, borderRadius: 20, padding: 24, alignItems: 'center', gap: 8 },
+  close: { width: 40, height: 40, borderRadius: 20, ...glass.round, alignItems: 'center', justifyContent: 'center' },
+  code: { ...glass.navy, overflow: 'hidden', borderRadius: 20, padding: 24, alignItems: 'center', gap: 8 },
 });

@@ -7,7 +7,7 @@ import { ClaimStatusBadge } from '../../components/ClaimStatus';
 import { Icon } from '../../components/Icon';
 import { ProfileScreen } from '../../components/profile';
 import { Button, EmptyView, ErrorView, Loading, T } from '../../components/ui';
-import { colors } from '../../theme';
+import { colors, glass } from '../../theme';
 import { formatDate } from '../../utils/format';
 
 export default function HasarlarimScreen() {
@@ -57,6 +57,6 @@ export default function HasarlarimScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  card: { ...glass.card, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
   chip: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.warnBg, alignItems: 'center', justifyContent: 'center' },
 });

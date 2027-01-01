@@ -17,6 +17,7 @@ import { OFFICE } from '../content/company';
 import { colors } from '../theme';
 import { dial } from '../utils/contact';
 import { useStatusBar } from '../utils/useStatusBar';
+import { AmbientLight } from '../components/AmbientLight';
 
 export default function ForgotPasswordScreen() {
   useStatusBar('light');
@@ -46,6 +47,7 @@ export default function ForgotPasswordScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.navy }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <AmbientLight tone="navy" />
       <Watermark />
       <ScrollView
         contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24, gap: 24, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 24 }}

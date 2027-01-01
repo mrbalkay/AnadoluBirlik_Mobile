@@ -9,7 +9,7 @@ import type { CustomerDocument } from '../api/types';
 import { DocumentSheet, docLabel } from '../components/DocumentSheet';
 import { Icon } from '../components/Icon';
 import { Badge, Button, EmptyView, ErrorView, Loading, T, Watermark } from '../components/ui';
-import { colors } from '../theme';
+import { colors, glass } from '../theme';
 import { relativeTime } from '../utils/format';
 import { mimeFor, openLocalFile } from '../utils/openFile';
 import { useStatusBar } from '../utils/useStatusBar';
@@ -36,7 +36,7 @@ export default function DocumentsScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.ivory }}>
+    <View style={{ flex: 1 }}>
       <Watermark />
       <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16, gap: 14, paddingBottom: 8 }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Geri" onPress={() => router.back()} style={styles.back}>
@@ -110,7 +110,7 @@ export default function DocumentsScreen() {
 }
 
 const styles = StyleSheet.create({
-  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  row: { backgroundColor: colors.card, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  back: { width: 44, height: 44, borderRadius: 22, ...glass.round, alignItems: 'center', justifyContent: 'center' },
+  row: { ...glass.card, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
   icon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.tintGold, alignItems: 'center', justifyContent: 'center' },
 });

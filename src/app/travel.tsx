@@ -11,11 +11,12 @@ import { useAuth } from '../auth/AuthContext';
 import { Icon } from '../components/Icon';
 import { ProfileScreen, Section, isoToTr, maskDate, trToIso } from '../components/profile';
 import { Button, T } from '../components/ui';
-import { colors, fonts } from '../theme';
+import { colors, fonts, glass } from '../theme';
 import { isoDay } from '../utils/accident';
 import { daysUntil, formatDate } from '../utils/format';
 import { useLocal } from '../utils/localStore';
 import { CONSULAR, OTHER, checklist, countryOf, nights, passportWarning, quoteNote, searchCountries, travelPolicy, type Trip } from '../utils/travel';
+import { AmbientLight } from '../components/AmbientLight';
 
 const POPULAR = ['DE', 'GR', 'IT', 'FR', 'GB', 'US', 'AE', 'KKTC'];
 
@@ -155,6 +156,7 @@ export default function SeyahatScreen() {
   return (
     <ProfileScreen title={`${k.flag} ${k.name}`.trim()} sub={`${formatDate(t.start)} – ${formatDate(t.end)} · ${nights(t)} gece · ${t.people} kişi`}>
       <View style={styles.hero}>
+        <AmbientLight tone="navy" />
         <Icon name="plane" size={26} color={colors.gold} />
         <View style={{ flex: 1, gap: 2 }}>
           <T weight="extrabold" size={22} color="#FFFFFF">
@@ -283,7 +285,7 @@ const styles = StyleSheet.create({
   input: { minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 14, fontFamily: fonts.medium, fontSize: 16, color: colors.text },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
   step: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
-  hero: { backgroundColor: colors.navy, borderRadius: 20, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  hero: { ...glass.navy, overflow: 'hidden', borderRadius: 20, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 },
   edit: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
   box: { borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
   todo: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 48 },

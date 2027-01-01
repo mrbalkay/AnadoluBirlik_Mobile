@@ -4,7 +4,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View, type GestureResponderEv
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, G, Line, Path, Polyline, Text as SvgText } from 'react-native-svg';
 
-import { colors } from '../theme';
+import { colors, glass } from '../theme';
 import { CAUSES, SKETCH_RATIO, ZONES, ZONE_IDS, sketchEmpty, type CrashForm, type Point, type Side, type Sketch, type Zone } from '../utils/crashReport';
 import { Icon, type IconName } from './Icon';
 import { Button, T } from './ui';
@@ -259,7 +259,7 @@ export function SketchField({ value, two, onChange }: { value: Sketch; two: bool
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 18, paddingHorizontal: 16 },
+  card: { ...glass.card, borderRadius: 18, paddingHorizontal: 16 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68, paddingVertical: 12 },
   chip: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
   zone: { position: 'absolute', width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: colors.track, backgroundColor: colors.card },

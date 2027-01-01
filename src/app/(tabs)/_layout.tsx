@@ -1,11 +1,13 @@
 import { Tabs } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AmbientLight } from '../../components/AmbientLight';
+import { GlassPane } from '../../components/GlassPane';
 import { Icon, type IconName } from '../../components/Icon';
 import { T } from '../../components/ui';
 import { colors } from '../../theme';
+import { TAB_BAR_HEIGHT, useTabBarBottom } from '../../utils/tabSpace';
 
 const TABS: Record<string, { label: string; icon: IconName }> = {
   index: { label: 'Ana Sayfa', icon: 'home' },
@@ -20,9 +22,10 @@ const TABS: Record<string, { label: string; icon: IconName }> = {
  * ile yayınlanır, geçiş `navigateToTab(routeKey)` ile yapılır.
  */
 function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
-  const insets = useSafeAreaInsets();
+  const bottom = useTabBarBottom();
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]} accessibilityRole="tablist">
+    <View style={[styles.bar, { bottom }]} accessibilityRole="tablist">
+      <GlassPane radius={TAB_BAR_HEIGHT / 2} />
       {state.routes.map((route, i) => {
         const meta = TABS[route.name];
         if (!meta) return null;
@@ -63,6 +66,12 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.ivory } }}
+      screenLayout={({ children }) => (
+        <View style={{ flex: 1, overflow: 'hidden' }}>
+          <AmbientLight />
+          {children}
+        </View>
+      )}
       tabBar={(props) => <TabBar {...props} />}
     >
       <Tabs.Screen name="index" />
@@ -76,21 +85,22 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   bar: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    height: TAB_BAR_HEIGHT,
     flexDirection: 'row',
-    backgroundColor: colors.card,
-    borderTopWidth: 1,
-    borderTopColor: colors.sandBorder,
-    paddingTop: 8,
-    paddingHorizontal: 6,
+    alignItems: 'center',
+    paddingHorizontal: 8,
   },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 4, minHeight: 48 },
+  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 48 },
   center: {
     width: 40,
     height: 40,
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -14,
+    marginTop: -18,
     shadowColor: colors.navy,
     shadowOpacity: 0.3,
     shadowRadius: 8,

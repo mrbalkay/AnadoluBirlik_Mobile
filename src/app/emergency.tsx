@@ -10,7 +10,7 @@ import { useHome } from '../api/hooks';
 import { Icon, type IconName } from '../components/Icon';
 import { ProfileScreen, Section } from '../components/profile';
 import { Button, T } from '../components/ui';
-import { colors } from '../theme';
+import { colors, glass } from '../theme';
 import { callRep, dial, whatsappRep } from '../utils/contact';
 import { uniqueLines } from '../utils/insurerLines';
 import { currentSpot, locationAvailable, mapsLink } from '../utils/location';
@@ -109,7 +109,7 @@ export default function AcilDurumScreen() {
 const styles = StyleSheet.create({
   big: { backgroundColor: colors.sos, borderRadius: 20, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 },
   grid: { flexDirection: 'row', gap: 10 },
-  line: { flex: 1, backgroundColor: colors.card, borderRadius: 16, paddingVertical: 14, alignItems: 'center', gap: 2 },
+  line: { flex: 1, ...glass.card, borderRadius: 16, paddingVertical: 14, alignItems: 'center', gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
   chip: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.infoBg, alignItems: 'center', justifyContent: 'center' },

@@ -9,7 +9,7 @@ import { Icon } from '../../components/Icon';
 import { ProfileScreen, Section, isoToTr } from '../../components/profile';
 import { ErrorView, Loading, T } from '../../components/ui';
 import { pageForUrl } from '../../content/company';
-import { colors } from '../../theme';
+import { colors, glass } from '../../theme';
 
 const CHANNELS: { key: ConsentChannel; label: string; sub: string }[] = [
   { key: 'sms', label: 'SMS', sub: 'Kampanya ve yenileme hatırlatmaları' },
@@ -39,7 +39,7 @@ export default function IzinlerimScreen() {
 
   return (
     <ProfileScreen title="İzinlerim" sub="Size hangi kanallardan kampanya ve duyuru gönderebileceğimizi seçin. Değişiklik hemen geçerli olur." refreshing={isRefetching} onRefresh={() => void refetch()}>
-      <View style={{ backgroundColor: colors.card, borderRadius: 20, padding: 16, flexDirection: 'row', gap: 12 }}>
+      <View style={{ ...glass.card, borderRadius: 20, padding: 16, flexDirection: 'row', gap: 12 }}>
         <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: k.given ? colors.okBg : colors.warnBg, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="shield" size={20} color={k.given ? colors.okText : colors.warnText} />
         </View>

@@ -6,7 +6,7 @@ import { Icon } from '../../components/Icon';
 import { ProfileScreen } from '../../components/profile';
 import { T } from '../../components/ui';
 import { GUIDES } from '../../content/guides';
-import { colors } from '../../theme';
+import { colors, glass } from '../../theme';
 
 export default function RehberlerScreen() {
   return (
@@ -34,6 +34,6 @@ export default function RehberlerScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  card: { ...glass.card, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
   chip: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
 });

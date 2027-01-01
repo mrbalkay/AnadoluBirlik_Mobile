@@ -8,7 +8,8 @@ import { useReferral } from '../api/hooks';
 import { Icon } from '../components/Icon';
 import { ProfileScreen } from '../components/profile';
 import { Button, ErrorView, Loading, T } from '../components/ui';
-import { colors } from '../theme';
+import { colors, glass } from '../theme';
+import { AmbientLight } from '../components/AmbientLight';
 
 export default function DavetScreen() {
   const { data, isLoading, error, refetch } = useReferral();
@@ -20,6 +21,7 @@ export default function DavetScreen() {
   return (
     <ProfileScreen title="Arkadaşını davet et" sub="Memnun kaldıysanız yakınlarınıza önerin; temsilciniz onlara da aynı ilgiyle yardımcı olsun.">
       <View style={styles.hero}>
+        <AmbientLight tone="navy" />
         <View style={styles.chip}>
           <Icon name="gift" size={28} color={colors.gold} />
         </View>
@@ -58,7 +60,7 @@ export default function DavetScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { backgroundColor: colors.navy, borderRadius: 22, padding: 20, alignItems: 'center', gap: 12 },
+  hero: { ...glass.navy, overflow: 'hidden', borderRadius: 22, padding: 20, alignItems: 'center', gap: 12 },
   chip: { width: 60, height: 60, borderRadius: 30, backgroundColor: 'rgba(200,161,90,0.18)', alignItems: 'center', justifyContent: 'center' },
-  stat: { flex: 1, backgroundColor: colors.card, borderRadius: 18, padding: 16, gap: 4 },
+  stat: { flex: 1, ...glass.card, borderRadius: 18, padding: 16, gap: 4 },
 });

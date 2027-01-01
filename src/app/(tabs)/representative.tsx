@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   FlatList,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -17,10 +18,12 @@ import type { Message } from '../../api/types';
 import { Icon, type IconName } from '../../components/Icon';
 import { Avatar } from '../../components/RepCard';
 import { ErrorView, Loading, T, Watermark } from '../../components/ui';
-import { colors, fonts } from '../../theme';
+import { colors, fonts, glass } from '../../theme';
+import { useTabSpace } from '../../utils/tabSpace';
 import { useStatusBar } from '../../utils/useStatusBar';
 import { callRep, whatsappRep } from '../../utils/contact';
 import { relativeTime } from '../../utils/format';
+import { AmbientLight } from '../../components/AmbientLight';
 
 const QUICK = ['Beni arar mısınız?', 'Teklifi onaylıyorum', 'Hasar bildirmek istiyorum', 'Poliçemi yenilemek istiyorum'];
 
@@ -38,6 +41,22 @@ function HeaderAction({ label, icon, bg, fg, onPress }: { label: string; icon: I
       </T>
     </Pressable>
   );
+}
+
+/** Yazı alanı yüzen sekme çubuğunun üstünde durur; iOS'ta klavye çubuğu örttüğü için boşluk kalkar */
+function TabSpacer() {
+  const height = useTabSpace();
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return;
+    const a = Keyboard.addListener('keyboardWillShow', () => setOpen(true));
+    const b = Keyboard.addListener('keyboardWillHide', () => setOpen(false));
+    return () => {
+      a.remove();
+      b.remove();
+    };
+  }, []);
+  return <View style={{ height: open ? 0 : height }} />;
 }
 
 export default function RepresentativeScreen() {
@@ -59,8 +78,9 @@ export default function RepresentativeScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.ivory }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+        <AmbientLight tone="navy" />
         <Watermark />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <Avatar rep={rep} size={56} ring={colors.gold} />
@@ -148,10 +168,11 @@ export default function RepresentativeScreen() {
         </Pressable>
       </View>
       {send.error ? (
-        <T weight="semibold" size={12} color={colors.warnText} style={{ paddingHorizontal: 16, paddingBottom: 6, backgroundColor: colors.card }}>
+        <T weight="semibold" size={12} color={colors.warnText} style={{ paddingHorizontal: 16, paddingTop: 6 }}>
           {(send.error as Error).message}
         </T>
       ) : null}
+      <TabSpacer />
     </KeyboardAvoidingView>
   );
 }
@@ -161,17 +182,16 @@ const styles = StyleSheet.create({
   hAction: { flex: 1, height: 52, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   bubble: { paddingVertical: 11, paddingHorizontal: 14 },
   me: { backgroundColor: colors.navy, borderTopLeftRadius: 18, borderTopRightRadius: 18, borderBottomLeftRadius: 18, borderBottomRightRadius: 4 },
-  them: { backgroundColor: colors.card, borderTopLeftRadius: 18, borderTopRightRadius: 18, borderBottomRightRadius: 18, borderBottomLeftRadius: 4 },
+  them: { ...glass.card, borderTopLeftRadius: 18, borderTopRightRadius: 18, borderBottomRightRadius: 18, borderBottomLeftRadius: 4 },
   chip: { height: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, justifyContent: 'center' },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: 8,
-    backgroundColor: colors.card,
-    borderTopWidth: 1,
-    borderTopColor: colors.sandBorder,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    ...glass.card,
+    borderRadius: 28,
+    marginHorizontal: 12,
+    padding: 8,
   },
   input: {
     flex: 1,

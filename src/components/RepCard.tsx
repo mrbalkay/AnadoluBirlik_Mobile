@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Representative } from '../api/types';
-import { colors } from '../theme';
+import { colors, glass } from '../theme';
 import { callRep, whatsappRep } from '../utils/contact';
 import { Icon, type IconName } from './Icon';
 import { T } from './ui';
@@ -92,15 +92,10 @@ export function RepCard({ rep }: { rep: Representative }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.card,
+    ...glass.float,
     borderRadius: 22,
     padding: 18,
     gap: 16,
-    shadowColor: colors.navy,
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 12 },
-    elevation: 6,
   },
   action: { flex: 1, height: 64, borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: 4 },
   dot: {

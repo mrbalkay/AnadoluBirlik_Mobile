@@ -12,16 +12,18 @@ import { LinkRow, Section } from '../../components/profile';
 import { RepCard } from '../../components/RepCard';
 import { ScoreRing } from '../../components/ScoreRing';
 import { SocialRow } from '../../components/SocialRow';
-import { Button, ErrorView, Loading, T, Watermark } from '../../components/ui';
+import { Button, ErrorView, Heading, Loading, T, Watermark } from '../../components/ui';
 import { WeatherCard } from '../../components/WeatherCard';
-import { colors } from '../../theme';
+import { colors, glass } from '../../theme';
 import type { AccidentDraft } from '../../utils/accident';
 import { useInsurerLines } from '../../utils/useInsurerLines';
 import { dismissForToday, dismissedToday } from '../../utils/dayFlag';
+import { useTabSpace } from '../../utils/tabSpace';
 import { useLocal } from '../../utils/localStore';
 import { useStatusBar } from '../../utils/useStatusBar';
 import { updateWidget } from '../../widgets/register';
 import { formatDate, formatShortDate, formatTL, greeting } from '../../utils/format';
+import { AmbientLight } from '../../components/AmbientLight';
 
 /** Teklif Al / Belgelerim: geniş, temanın iki ana rengiyle */
 function Primary({ label, sub, icon, bg, fg, chip, onPress }: { label: string; sub: string; icon: IconName; bg: string; fg: string; chip: string; onPress: () => void }) {
@@ -30,11 +32,11 @@ function Primary({ label, sub, icon, bg, fg, chip, onPress }: { label: string; s
       <View style={[styles.chip, { backgroundColor: chip }]}>
         <Icon name={icon} size={20} color={fg === '#FFFFFF' ? colors.gold : colors.navy} />
       </View>
-      <View style={{ gap: 1 }}>
-        <T weight="extrabold" size={15} color={fg}>
+      <View style={{ gap: 1, flex: 1 }}>
+        <T weight="extrabold" size={15} color={fg} numberOfLines={1} adjustsFontSizeToFit>
           {label}
         </T>
-        <T weight="semibold" size={11} color={fg === '#FFFFFF' ? colors.onNavyMuted : colors.navy} style={{ opacity: fg === '#FFFFFF' ? 1 : 0.75 }}>
+        <T weight="semibold" size={11} color={fg === '#FFFFFF' ? colors.onNavyMuted : colors.navy} numberOfLines={1} style={{ opacity: fg === '#FFFFFF' ? 1 : 0.85 }}>
           {sub}
         </T>
       </View>
@@ -59,6 +61,7 @@ function Quick({ label, icon, tint, color, onPress }: { label: string; icon: Ico
 export default function HomeScreen() {
   useStatusBar('light');
   const insets = useSafeAreaInsets();
+  const tabSpace = useTabSpace();
   const { data, isLoading, error, refetch, isRefetching } = useHome();
   // Eski CRM'de uç yoksa kart hiç görünmez
   const [celebrationHidden, setCelebrationHidden] = useState(() => dismissedToday('celebration_dismissed'));
@@ -82,11 +85,9 @@ export default function HomeScreen() {
   if (error || !data) {
     // İnternetsiz de çalışan ekranlar: depremde ve kazada bağlantı olmayabilir
     return (
-      <ScrollView style={{ flex: 1, backgroundColor: colors.ivory }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 20, paddingTop: insets.top + 20, gap: 12 }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 20, paddingTop: insets.top + 20, paddingBottom: tabSpace, gap: 12 }}>
         <ErrorView message={(error as Error)?.message ?? 'Bilgiler alınamadı.'} onRetry={refetch} />
-        <T weight="extrabold" size={12} color={colors.goldText} style={{ letterSpacing: 1.2, textAlign: 'center' }}>
-          İNTERNETSİZ ÇALIŞANLAR
-        </T>
+        <Heading style={{ textAlign: 'center' }}>İnternetsiz çalışanlar</Heading>
         <Button label="Acil durum" icon="siren" variant="outlineWarn" onPress={() => router.push('/emergency')} />
         <Button label="İyiyim mesajı gönder" icon="check" variant="whatsapp" onPress={() => router.push('/safe')} />
         <Button label={draft ? 'Kaza asistanına dön' : 'Kaza asistanı'} icon="car" onPress={() => router.push('/accident')} />
@@ -100,11 +101,12 @@ export default function HomeScreen() {
 
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: colors.ivory }}
-      contentContainerStyle={{ paddingBottom: 24 }}
+      style={{ flex: 1 }}
+      contentContainerStyle={{ paddingBottom: tabSpace }}
       refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor="#FFFFFF" />}
     >
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+        <AmbientLight tone="navy" />
         <Watermark />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Pressable
@@ -148,7 +150,7 @@ export default function HomeScreen() {
           <T size={14} color={colors.onNavyMuted}>
             {greeting()}
           </T>
-          <T weight="extrabold" size={26} color="#FFFFFF">
+          <T weight="extrabold" size={28} color="#FFFFFF" style={{ letterSpacing: -0.5 }}>
             {data.customer.full_name}
           </T>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -177,8 +179,6 @@ export default function HomeScreen() {
             <Icon name="chevronRight" size={18} color={colors.muted} />
           </Pressable>
         ) : null}
-
-        <WeatherCard />
 
         {exp ? (
           <Pressable
@@ -210,10 +210,49 @@ export default function HomeScreen() {
           </Pressable>
         ) : null}
 
+        {waitingRenewal ? (
+          <Pressable accessibilityRole="button" onPress={() => router.push('/renewals')} style={({ pressed }) => [styles.renewal, pressed && { opacity: 0.85 }]}>
+            <Icon name="refresh" size={22} color={colors.okText} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <T weight="extrabold" size={14}>
+                {waitingRenewal.policy_type} yenileme teklifiniz hazır
+              </T>
+              <T size={12} color={colors.muted}>
+                {waitingRenewal.offers.length} seçenek · tek dokunuşla onaylayın
+              </T>
+            </View>
+            <Icon name="chevronRight" size={18} color={colors.muted} />
+          </Pressable>
+        ) : null}
+
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Primary label="Teklif Al" sub="Hızlı fiyat" icon="plusCircle" bg={colors.navy} fg="#FFFFFF" chip="rgba(200,161,90,0.22)" onPress={() => router.push('/quote')} />
+          <Primary label="Belgelerim" sub="Ruhsat, kimlik…" icon="folder" bg={colors.gold} fg={colors.navy} chip="rgba(11,31,58,0.12)" onPress={() => router.push('/documents')} />
+        </View>
+
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Hasar bildir" onPress={() => router.push('/claims')} style={({ pressed }) => [styles.warnBtn, pressed && { opacity: 0.85 }]}>
+            <Icon name="shieldAlert" size={20} color={colors.warnText} />
+            <T weight="extrabold" size={14} color={colors.warnText}>
+              Hasar bildir
+            </T>
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Acil durum" onPress={() => router.push('/emergency')} style={({ pressed }) => [styles.sosBtn, pressed && { opacity: 0.85 }]}>
+            <Icon name="siren" size={20} color="#FFFFFF" />
+            <T weight="extrabold" size={14} color="#FFFFFF">
+              Acil durum
+            </T>
+          </Pressable>
+        </View>
+
+
+
+        <WeatherCard />
+
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <Pressable accessibilityRole="button" onPress={() => router.push('/policies')} style={styles.stat}>
             <Icon name="doc" size={24} color={colors.goldText} />
-            <T weight="extrabold" size={26}>
+            <T weight="extrabold" size={30} style={{ letterSpacing: -0.8 }}>
               {data.active_policy_count}
             </T>
             <T weight="semibold" size={13} color={colors.muted}>
@@ -222,7 +261,7 @@ export default function HomeScreen() {
           </Pressable>
           <Pressable accessibilityRole="button" onPress={() => router.push('/payments')} style={styles.stat}>
             <Icon name="card" size={24} color={colors.goldText} />
-            <T weight="extrabold" size={26} adjustsFontSizeToFit numberOfLines={1}>
+            <T weight="extrabold" size={30} style={{ letterSpacing: -0.8 }} adjustsFontSizeToFit numberOfLines={1}>
               {next ? formatTL(next.amount) : '—'}
             </T>
             <T weight="semibold" size={13} color={colors.muted}>
@@ -260,27 +299,10 @@ export default function HomeScreen() {
           </View>
         ) : null}
 
-        {waitingRenewal ? (
-          <Pressable accessibilityRole="button" onPress={() => router.push('/renewals')} style={({ pressed }) => [styles.renewal, pressed && { opacity: 0.85 }]}>
-            <Icon name="refresh" size={22} color={colors.okText} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <T weight="extrabold" size={14}>
-                {waitingRenewal.policy_type} yenileme teklifiniz hazır
-              </T>
-              <T size={12} color={colors.muted}>
-                {waitingRenewal.offers.length} seçenek · tek dokunuşla onaylayın
-              </T>
-            </View>
-            <Icon name="chevronRight" size={18} color={colors.muted} />
-          </Pressable>
-        ) : null}
-
         {upcoming.length ? (
           <View style={styles.upcoming}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <T weight="extrabold" size={12} color={colors.goldText} style={{ letterSpacing: 1.2 }}>
-                YAKLAŞANLAR
-              </T>
+              <Heading>Yaklaşanlar</Heading>
               <Pressable accessibilityRole="button" accessibilityLabel="Tüm hatırlatmalar" onPress={() => router.push('/reminders')} hitSlop={10}>
                 <T weight="bold" size={12} color={colors.goldText}>
                   Tümü
@@ -292,11 +314,6 @@ export default function HomeScreen() {
             ))}
           </View>
         ) : null}
-
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Primary label="Teklif Al" sub="Hızlı fiyat" icon="plusCircle" bg={colors.navy} fg="#FFFFFF" chip="rgba(200,161,90,0.22)" onPress={() => router.push('/quote')} />
-          <Primary label="Belgelerim" sub="Ruhsat, kimlik…" icon="folder" bg={colors.gold} fg={colors.navy} chip="rgba(11,31,58,0.12)" onPress={() => router.push('/documents')} />
-        </View>
 
         {coverage.data && coverage.data.score !== null ? (
           <Pressable accessibilityRole="button" accessibilityLabel="Sigorta karnem" onPress={() => router.push('/coverage')} style={({ pressed }) => [styles.karne, pressed && { opacity: 0.85 }]}>
@@ -313,43 +330,29 @@ export default function HomeScreen() {
           </Pressable>
         ) : null}
 
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Hasar bildir" onPress={() => router.push('/claims')} style={({ pressed }) => [styles.warnBtn, pressed && { opacity: 0.85 }]}>
-            <Icon name="shieldAlert" size={20} color={colors.warnText} />
-            <T weight="extrabold" size={14} color={colors.warnText}>
-              Hasar bildir
-            </T>
-          </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Acil durum" onPress={() => router.push('/emergency')} style={({ pressed }) => [styles.sosBtn, pressed && { opacity: 0.85 }]}>
-            <Icon name="siren" size={20} color="#FFFFFF" />
-            <T weight="extrabold" size={14} color="#FFFFFF">
-              Acil durum
-            </T>
-          </Pressable>
+        <View style={styles.panel}>
+          <Heading>Kısayollar</Heading>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Quick label="İyiyim" icon="check" tint={colors.okBg} color={colors.okText} onPress={() => router.push('/safe')} />
+            <Quick label="Kaza asistanı" icon="shieldAlert" tint={colors.warnBg} color={colors.warnText} onPress={() => router.push('/accident')} />
+            <Quick label="Aracım" icon="car" tint={colors.infoBg} color={colors.blue} onPress={() => router.push('/vehicle')} />
+          </View>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Quick label="Seyahatim" icon="plane" tint={colors.infoBg} color={colors.blue} onPress={() => router.push('/travel')} />
+            <Quick label="Eşyalarım" icon="sofa" tint={colors.tintPurple} color={colors.purple} onPress={() => router.push('/belongings')} />
+            <Quick label="Paylaşım" icon="users" tint={colors.sand} color={colors.goldText} onPress={() => router.push('/sharing')} />
+          </View>
         </View>
 
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Quick label="İyiyim" icon="check" tint={colors.okBg} color={colors.okText} onPress={() => router.push('/safe')} />
-          <Quick label="Kaza asistanı" icon="shieldAlert" tint={colors.warnBg} color={colors.warnText} onPress={() => router.push('/accident')} />
-          <Quick label="Aracım" icon="car" tint={colors.infoBg} color={colors.blue} onPress={() => router.push('/vehicle')} />
-        </View>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Quick label="Seyahatim" icon="plane" tint={colors.infoBg} color={colors.blue} onPress={() => router.push('/travel')} />
-          <Quick label="Eşyalarım" icon="sofa" tint={colors.tintPurple} color={colors.purple} onPress={() => router.push('/belongings')} />
-          <Quick label="Paylaşım" icon="users" tint={colors.sand} color={colors.goldText} onPress={() => router.push('/sharing')} />
-        </View>
-
-        <View style={{ gap: 10 }}>
-          <T weight="extrabold" size={12} color={colors.goldText} style={{ letterSpacing: 1.2, paddingHorizontal: 4 }}>
-            BİLGİLERİM
-          </T>
+        <View style={styles.panel}>
+          <Heading>Bilgilerim</Heading>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <Quick label="Ailem" icon="users" tint={colors.sand} color={colors.goldText} onPress={() => router.push('/profile/family')} />
             <Quick label="Araçlarım" icon="car" tint={colors.infoBg} color={colors.blue} onPress={() => router.push('/profile/vehicles')} />
             <Quick label="Konutlarım" icon="home" tint={colors.tintPurple} color={colors.purple} onPress={() => router.push('/profile/homes')} />
           </View>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Quick label="Bilgilerim" icon="user" tint={colors.okBg} color={colors.okText} onPress={() => router.push('/profile')} />
+            <Quick label="Kişisel" icon="user" tint={colors.okBg} color={colors.okText} onPress={() => router.push('/profile')} />
             <Quick label="İzinlerim" icon="shield" tint={colors.warnBg} color={colors.warnText} onPress={() => router.push('/profile/consents')} />
           </View>
         </View>
@@ -369,9 +372,9 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: colors.navyRaised,
+    backgroundColor: 'rgba(255,255,255,0.12)',
     borderWidth: 1,
-    borderColor: colors.navyBorder,
+    borderColor: 'rgba(255,255,255,0.18)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -388,18 +391,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   body: { paddingHorizontal: 16, marginTop: -64, gap: 16 },
-  expiring: { backgroundColor: colors.warnBg, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  expiring: { ...glass.tint, backgroundColor: colors.warnBg, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
   days: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   pill: { height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colors.navy, justifyContent: 'center' },
-  stat: { flex: 1, backgroundColor: colors.card, borderRadius: 18, padding: 16, gap: 10 },
-  quick: { flex: 1, backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.sandBorder, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center', gap: 7 },
-  warnBtn: { flex: 1, height: 52, borderRadius: 16, borderWidth: 1.5, borderColor: colors.warnText, backgroundColor: colors.warnBg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  sosBtn: { flex: 1, height: 52, borderRadius: 16, backgroundColor: colors.sos, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  celebration: { backgroundColor: colors.navy, borderRadius: 18, padding: 16, flexDirection: 'row', gap: 14, borderWidth: 1, borderColor: colors.gold },
+  stat: { flex: 1, ...glass.card, borderRadius: 18, padding: 16, gap: 10 },
+  panel: { ...glass.card, borderRadius: 20, padding: 14, gap: 8 },
+  quick: { flex: 1, ...glass.well, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 4, alignItems: 'center', gap: 7 },
+  warnBtn: { ...glass.tint, flex: 1, height: 52, borderRadius: 16, borderWidth: 1.5, borderColor: colors.warnText, backgroundColor: colors.warnBg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  sosBtn: { ...glass.tint, flex: 1, height: 52, borderRadius: 16, backgroundColor: colors.sos, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  celebration: { ...glass.navy, borderRadius: 18, padding: 16, flexDirection: 'row', gap: 14, borderWidth: 1, borderColor: colors.gold },
   gift: { width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(200,161,90,0.18)', alignItems: 'center', justifyContent: 'center' },
-  renewal: { backgroundColor: colors.okBg, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  karne: { backgroundColor: colors.card, borderRadius: 18, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 14 },
-  upcoming: { backgroundColor: colors.card, borderRadius: 18, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4 },
-  primary: { flex: 1, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 68 },
+  renewal: { ...glass.tint, backgroundColor: colors.okBg, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  karne: { ...glass.card, borderRadius: 18, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  upcoming: { ...glass.card, borderRadius: 18, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4 },
+  primary: { ...glass.tint, flex: 1, borderRadius: 18, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 68 },
   chip: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
 });

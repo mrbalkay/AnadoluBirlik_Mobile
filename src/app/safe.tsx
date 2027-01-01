@@ -10,7 +10,7 @@ import { usePolicies, useSafetyStatus, useSendSafety } from '../api/hooks';
 import { useAuth } from '../auth/AuthContext';
 import { Icon } from '../components/Icon';
 import { AddButton, FormSheet, ItemCard, ProfileScreen, Section, type FormField, type FormValues } from '../components/profile';
-import { Button, T } from '../components/ui';
+import { Button, Heading, T } from '../components/ui';
 import { colors } from '../theme';
 import { relativeTime } from '../utils/format';
 import { useLocal } from '../utils/localStore';
@@ -120,9 +120,7 @@ export default function IyiyimScreen() {
       <Button label="112'yi ara" icon="phone" variant="outlineWarn" height={48} onPress={() => void call('112')} />
 
       <View style={{ gap: 10 }}>
-        <T weight="extrabold" size={12} color={colors.goldText} style={{ letterSpacing: 1.2, paddingHorizontal: 4 }}>
-          YAKINLARIM
-        </T>
+        <Heading style={{ paddingHorizontal: 4 }}>Yakınlarım</Heading>
         {list.map((c) => (
           <View key={c.id} style={{ gap: 4 }}>
             <ItemCard icon="user" tint={colors.okBg} color={colors.okText} title={c.name} meta={prettyPhone(c.phone)} onEdit={() => setForm({ id: c.id, initial: { name: c.name, phone: prettyPhone(c.phone) } })} onRemove={() => remove(c)} />

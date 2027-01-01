@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Reminder, ReminderKind } from '../api/types';
-import { colors } from '../theme';
+import { colors, glass } from '../theme';
 import { formatDate } from '../utils/format';
 import { Icon, type IconName } from './Icon';
 import { T } from './ui';
@@ -55,7 +55,7 @@ export function ReminderRow({ r, compact }: { r: Reminder; compact?: boolean }) 
       accessibilityLabel={`${r.title}, ${formatDate(r.date)}, ${dueLabel(r.days_left)} kaldı`}
       onPress={() => openReminder(r)}
       disabled={!r.action.screen}
-      style={({ pressed }) => [styles.row, compact && styles.rowCompact, pressed && { opacity: 0.8 }]}
+      style={({ pressed }) => [styles.row, compact ? styles.rowCompact : styles.rowCard, pressed && { opacity: 0.8 }]}
     >
       <View style={[styles.chip, { backgroundColor: look.bg }]}>
         <Icon name={look.icon} size={20} color={look.fg} />
@@ -81,7 +81,8 @@ export function ReminderRow({ r, compact }: { r: Reminder; compact?: boolean }) 
 }
 
 const styles = StyleSheet.create({
-  row: { backgroundColor: colors.card, borderRadius: 16, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  rowCompact: { borderRadius: 0, paddingHorizontal: 0, paddingVertical: 10, backgroundColor: 'transparent' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  rowCard: { ...glass.card, borderRadius: 16, padding: 12 },
+  rowCompact: { paddingVertical: 10 },
   chip: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
 });

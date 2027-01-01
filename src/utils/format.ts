@@ -66,13 +66,13 @@ export function relativeTime(isoDateTime: string, now: Date = new Date()): strin
 }
 
 /** Bildirimleri "Bugün / Bu hafta / Daha önce" kümelerine ayırır */
-export function dayBucket(isoDateTime: string, now: Date = new Date()): 'BUGÜN' | 'BU HAFTA' | 'DAHA ÖNCE' {
+export function dayBucket(isoDateTime: string, now: Date = new Date()): 'Bugün' | 'Bu hafta' | 'Daha önce' {
   const d = new Date(isoDateTime);
   const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const diffDays = Math.round((startOf(now) - startOf(d)) / 86_400_000);
-  if (diffDays <= 0) return 'BUGÜN';
-  if (diffDays < 7) return 'BU HAFTA';
-  return 'DAHA ÖNCE';
+  if (diffDays <= 0) return 'Bugün';
+  if (diffDays < 7) return 'Bu hafta';
+  return 'Daha önce';
 }
 
 /** Saate göre selam */

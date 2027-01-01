@@ -11,17 +11,18 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, Scrol
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { PendingRequest } from '../api/types';
-import { colors, fonts } from '../theme';
+import { colors, fonts, glass } from '../theme';
 import { formatDate } from '../utils/format';
 import { useStatusBar } from '../utils/useStatusBar';
 import { Icon, type IconName } from './Icon';
-import { Button, T, Watermark } from './ui';
+import { Button, Heading, T, Watermark } from './ui';
+import { AmbientLight } from './AmbientLight';
 
 export function ProfileScreen({ title, sub, children, refreshing, onRefresh }: { title: string; sub?: string; children: ReactNode; refreshing?: boolean; onRefresh?: () => void }) {
   const insets = useSafeAreaInsets();
   useStatusBar('dark');
   return (
-    <View style={{ flex: 1, backgroundColor: colors.ivory }}>
+    <View style={{ flex: 1 }}>
       <Watermark />
       <ScrollView
         contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: insets.bottom + 32, gap: 14 }}
@@ -50,10 +51,8 @@ export function ProfileScreen({ title, sub, children, refreshing, onRefresh }: {
 export function Section({ title, tag, tagTone = 'info', children, footer }: { title: string; tag?: string; tagTone?: 'ok' | 'info'; children: ReactNode; footer?: string }) {
   return (
     <View style={styles.card}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 12, paddingBottom: 4 }}>
-        <T weight="extrabold" size={12} color={colors.goldText} style={{ letterSpacing: 1.2 }}>
-          {title.toLocaleUpperCase('tr-TR')}
-        </T>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 14, paddingBottom: 4 }}>
+        <Heading>{title}</Heading>
         {tag ? (
           <View style={{ backgroundColor: tagTone === 'ok' ? colors.okBg : colors.infoBg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 }}>
             <T weight="bold" size={11} color={tagTone === 'ok' ? colors.okText : colors.blue}>
@@ -278,6 +277,7 @@ export function FormSheet({
   return (
     <Modal visible={visible} animationType="slide" presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'} onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.ivory }}>
+        <AmbientLight />
         <ScrollView contentContainerStyle={{ padding: 16, paddingTop: Platform.OS === 'ios' ? 20 : insets.top + 12, paddingBottom: insets.bottom + 24, gap: 14 }} keyboardShouldPersistTaps="handled">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <T weight="extrabold" size={22} accessibilityRole="header" style={{ flex: 1 }}>
@@ -361,18 +361,18 @@ export const GENDER_OPTIONS = [
 export const genderLabel = (g: string | null | undefined) => (g === 'female' ? 'Kadın' : g === 'male' ? 'Erkek' : null);
 
 const styles = StyleSheet.create({
-  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  card: { backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 16 },
+  back: { width: 44, height: 44, borderRadius: 22, ...glass.round, alignItems: 'center', justifyContent: 'center' },
+  card: { ...glass.card, borderRadius: 20, paddingHorizontal: 16 },
   field: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 56 },
   link: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingVertical: 10 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
   pending: { backgroundColor: colors.warnBg, borderRadius: 16, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
   cancel: { height: 36, paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.card, justifyContent: 'center' },
-  item: { backgroundColor: colors.card, borderRadius: 18, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  item: { ...glass.card, borderRadius: 18, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
   chip: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
   add: { height: 52, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.gold, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  close: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  close: { width: 40, height: 40, borderRadius: 20, ...glass.round, alignItems: 'center', justifyContent: 'center' },
   opt: { height: 44, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, justifyContent: 'center' },
   optOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   input: { minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 14, fontFamily: fonts.medium, fontSize: 16, color: colors.text },

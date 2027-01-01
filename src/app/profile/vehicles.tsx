@@ -7,7 +7,7 @@ import { useHome, usePolicies, usePolicy, useProfile, useSaveDates, useVehicleSo
 import type { ProfileVehicle } from '../../api/types';
 import { Icon } from '../../components/Icon';
 import { AddButton, FormSheet, ItemCard, PendingBanner, ProfileScreen, isoToTr, type FormField, type FormValues } from '../../components/profile';
-import { Button, ErrorView, Loading, T } from '../../components/ui';
+import { Button, ErrorView, Heading, Loading, T } from '../../components/ui';
 import { colors } from '../../theme';
 import { whatsappRep } from '../../utils/contact';
 import { formatTL } from '../../utils/format';
@@ -241,9 +241,7 @@ export default function AraclarimScreen() {
       </View>
       {soldList.length ? (
         <View style={{ gap: 10 }}>
-          <T weight="extrabold" size={12} color={colors.goldText} style={{ letterSpacing: 1.2, paddingHorizontal: 4 }}>
-            SATILAN ARAÇLAR
-          </T>
+          <Heading style={{ paddingHorizontal: 4 }}>Satılan araçlar</Heading>
           {soldList.map((v) => (
             <View key={`sold-${v.plate}`} style={{ gap: 6, opacity: 0.6 }}>
               <ItemCard icon="car" tint={colors.track} color={colors.muted} title={v.plate} meta={[`Satıldı · ${isoToTr(v.sold_at)}`, v.brand_model].filter(Boolean).join(' · ')} />

@@ -9,6 +9,7 @@ import { ScreenTitle } from '../../components/ScreenTitle';
 import { Button, Card, EmptyView, ErrorView, Loading, T, Watermark } from '../../components/ui';
 import { colors, fonts } from '../../theme';
 import { formatDate, formatTL } from '../../utils/format';
+import { useTabSpace } from '../../utils/tabSpace';
 
 /** Ön doldurma alanlarının okunur adları */
 const FIELD_LABELS: Record<string, string> = {
@@ -64,6 +65,7 @@ function parseTrDate(v: string): string | null {
 }
 
 export default function QuoteScreen() {
+  const tabSpace = useTabSpace();
   const products = useQuoteProducts();
   const [type, setType] = useState('');
   const prefill = useQuotePrefill(type);
@@ -163,7 +165,7 @@ export default function QuoteScreen() {
   const bestIndex = result ? Math.max(0, result.offers.findIndex((o) => o.best)) : 0;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.ivory }}>
+    <View style={{ flex: 1 }}>
       <Watermark />
       <ScreenTitle title="Teklif Al" sub="Birkaç saniyede, birden çok şirketten" />
       {products.isLoading ? (
@@ -171,7 +173,7 @@ export default function QuoteScreen() {
       ) : products.error || !products.data ? (
         <ErrorView message={(products.error as Error)?.message ?? 'Ürünler alınamadı.'} onRetry={products.refetch} />
       ) : (
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24, gap: 14 }}>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabSpace, gap: 14 }}>
           <View style={{ gap: 10 }} accessibilityRole="radiogroup" accessibilityLabel="Sigorta türü">
             {rows.map((row, ri) => (
               <View key={ri} style={{ flexDirection: 'row', gap: 10 }}>

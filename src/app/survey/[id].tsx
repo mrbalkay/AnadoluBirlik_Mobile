@@ -12,7 +12,7 @@ import { Icon, type IconName } from '../../components/Icon';
 import { ProfileScreen } from '../../components/profile';
 import { Stars } from '../../components/Stars';
 import { Button, ErrorView, Loading, T } from '../../components/ui';
-import { colors, fonts } from '../../theme';
+import { colors, fonts, glass } from '../../theme';
 import { dismissForToday, SURVEY_FLAG } from '../../utils/dayFlag';
 import { askStoreReview } from '../../utils/storeReview';
 
@@ -129,7 +129,7 @@ export default function SurveyScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 18, padding: 16 },
+  card: { ...glass.card, borderRadius: 18, padding: 16 },
   badge: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.tintGold, alignItems: 'center', justifyContent: 'center' },
   part: { paddingVertical: 14, gap: 10 },
   divider: { borderTopWidth: 1, borderTopColor: colors.divider },

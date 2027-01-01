@@ -12,7 +12,7 @@ import { Icon } from '../components/Icon';
 import { LinkRow, Section } from '../components/profile';
 import { Button, Card, Row, T, Watermark } from '../components/ui';
 import { PRIVACY_SLUG } from '../content/company';
-import { colors } from '../theme';
+import { colors, glass } from '../theme';
 import { getAppearancePref, setAppearancePref, type AppearancePref } from '../utils/appearance';
 import { carAlertAvailable } from '../utils/carAlert';
 import { useStatusBar } from '../utils/useStatusBar';
@@ -57,7 +57,7 @@ export default function AccountScreen() {
     ]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.ivory }}>
+    <View style={{ flex: 1 }}>
       <Watermark />
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: insets.bottom + 24, gap: 14 }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Geri" onPress={() => router.back()} style={styles.back}>
@@ -204,6 +204,6 @@ export default function AccountScreen() {
 const styles = StyleSheet.create({
   seg: { flex: 1, height: 40, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   segOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  back: { width: 44, height: 44, borderRadius: 22, ...glass.round, alignItems: 'center', justifyContent: 'center' },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
 });

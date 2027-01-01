@@ -6,8 +6,10 @@ import type { Installment, InstallmentStatus } from '../../api/types';
 import { Icon } from '../../components/Icon';
 import { ScreenTitle } from '../../components/ScreenTitle';
 import { Card, EmptyView, ErrorView, Loading, T, Watermark } from '../../components/ui';
-import { colors } from '../../theme';
+import { colors, glass } from '../../theme';
 import { daysUntil, formatDate, formatLongDate, formatTL } from '../../utils/format';
+import { AmbientLight } from '../../components/AmbientLight';
+import { useTabSpace } from '../../utils/tabSpace';
 
 const meta: Record<InstallmentStatus, { bg: string; fg: string; label: (i: Installment) => string }> = {
   paid: { bg: colors.okBg, fg: colors.okText, label: () => 'Ödendi' },
@@ -17,12 +19,13 @@ const meta: Record<InstallmentStatus, { bg: string; fg: string; label: (i: Insta
 };
 
 export default function PaymentsScreen() {
+  const tabSpace = useTabSpace();
   const { data, isLoading, error, refetch, isRefetching } = usePayments();
   const settings = useSettings();
   const save = useSaveSettings();
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.ivory }}>
+    <View style={{ flex: 1 }}>
       <ScreenTitle title="Ödemelerim" />
       {isLoading ? (
         <Loading />
@@ -30,10 +33,11 @@ export default function PaymentsScreen() {
         <ErrorView message={(error as Error)?.message ?? 'Ödemeler alınamadı.'} onRetry={refetch} />
       ) : (
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24, gap: 14 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabSpace, gap: 14 }}
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} />}
         >
           <View style={styles.summary}>
+            <AmbientLight tone="navy" />
             <Watermark top={-18} />
             <View style={{ gap: 4 }}>
               <T weight="semibold" size={12} color={colors.onNavyMuted}>
@@ -143,7 +147,7 @@ export default function PaymentsScreen() {
 }
 
 const styles = StyleSheet.create({
-  summary: { backgroundColor: colors.navy, borderRadius: 22, padding: 20, gap: 16, overflow: 'hidden' },
+  summary: { ...glass.navy, borderRadius: 22, padding: 20, gap: 16, overflow: 'hidden' },
   mini: { flex: 1, backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12, gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.divider },

@@ -8,7 +8,7 @@ import { ActivityIndicator, Alert, Modal, Pressable, StyleSheet, View } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { DocType, LocalFile } from '../api/types';
-import { colors } from '../theme';
+import { colors, glass } from '../theme';
 import { fromCamera, fromFiles, fromLibrary } from '../utils/pickFile';
 import { Icon, type IconName } from './Icon';
 import { T } from './ui';
@@ -129,6 +129,6 @@ const styles = StyleSheet.create({
   types: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   type: { height: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, justifyContent: 'center' },
   typeOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  option: { height: 56, borderRadius: 16, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14 },
+  option: { height: 56, borderRadius: 16, ...glass.card, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14 },
   optIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
 });

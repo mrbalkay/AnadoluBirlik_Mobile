@@ -11,7 +11,7 @@ import type { Renewal } from '../api/types';
 import { Icon } from '../components/Icon';
 import { ProfileScreen } from '../components/profile';
 import { Badge, Button, EmptyView, ErrorView, Loading, T } from '../components/ui';
-import { colors } from '../theme';
+import { colors, glass } from '../theme';
 import { whatsappRep } from '../utils/contact';
 import { formatDate, formatTL } from '../utils/format';
 
@@ -139,7 +139,7 @@ export default function YenilemeScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 20, padding: 16, gap: 12 },
+  card: { ...glass.card, borderRadius: 20, padding: 16, gap: 12 },
   offer: { borderRadius: 16, borderWidth: 1.5, borderColor: colors.sandBorder, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
   offerOn: { borderColor: colors.navy, backgroundColor: colors.selectedBg },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.sandBorder, alignItems: 'center', justifyContent: 'center' },

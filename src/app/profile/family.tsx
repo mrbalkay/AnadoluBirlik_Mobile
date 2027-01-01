@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { useProfile } from '../../api/hooks';
 import type { ProfilePerson, ProfilePet, RequestSection } from '../../api/types';
 import { AddButton, FormSheet, GENDER_OPTIONS, ItemCard, PendingBanner, ProfileScreen, genderLabel, isoToTr, type FormField, type FormValues } from '../../components/profile';
-import { ErrorView, Loading, T } from '../../components/ui';
+import { ErrorView, Heading, Loading } from '../../components/ui';
 import { colors } from '../../theme';
 import { confirmRemove, useSectionRequest } from '../../utils/useProfileSave';
 
@@ -86,14 +86,12 @@ export default function AilemScreen() {
           : {};
 
   const label = (t: string) => (
-    <T weight="extrabold" size={12} color={colors.goldText} style={{ letterSpacing: 1.2, marginTop: 6, marginHorizontal: 4 }}>
-      {t}
-    </T>
+    <Heading style={{ marginTop: 6, marginHorizontal: 4 }}>{t}</Heading>
   );
 
   return (
     <ProfileScreen title="Ailem" sub="Aile bireylerinizi güncel tutun; sağlık ve diğer tekliflerde temsilciniz bu bilgileri kullanır. Değişiklikler temsilci onayıyla işlenir." refreshing={isRefetching} onRefresh={() => void refetch()}>
-      {label('EŞİM')}
+      {label('Eşim')}
       {banner('spouse')}
       {p.spouse ? (
         <ItemCard
@@ -109,7 +107,7 @@ export default function AilemScreen() {
         <AddButton label="Eşimi ekle" onPress={() => setEdit({ section: 'spouse', index: null })} disabled={!!pending('spouse')} />
       )}
 
-      {label('ÇOCUKLARIM')}
+      {label('Çocuklarım')}
       {banner('children')}
       <View style={{ gap: 10 }}>
         {p.children.map((c, i) => (
@@ -127,7 +125,7 @@ export default function AilemScreen() {
         <AddButton label="Çocuk ekle" onPress={() => setEdit({ section: 'children', index: null })} disabled={!!pending('children')} />
       </View>
 
-      {label('EVCİL HAYVANLARIM')}
+      {label('Evcil hayvanlarım')}
       {banner('pets')}
       <View style={{ gap: 10 }}>
         {p.pets.map((x, i) => (

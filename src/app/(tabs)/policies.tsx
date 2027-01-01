@@ -6,6 +6,7 @@ import { PolicyCard } from '../../components/PolicyCard';
 import { ScreenTitle } from '../../components/ScreenTitle';
 import { EmptyView, ErrorView, Loading, T, Watermark } from '../../components/ui';
 import { colors } from '../../theme';
+import { useTabSpace } from '../../utils/tabSpace';
 
 const FILTERS = [
   { id: 'active', label: 'Aktif' },
@@ -17,6 +18,7 @@ const FILTERS = [
 type F = (typeof FILTERS)[number]['id'];
 
 export default function PoliciesScreen() {
+  const tabSpace = useTabSpace();
   const [filter, setFilter] = useState<F>('active');
   const all = usePolicies('all');
   const list = (all.data ?? []).filter((p) =>
@@ -32,10 +34,10 @@ export default function PoliciesScreen() {
   const pastCount = (all.data ?? []).length - activeCount;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.ivory }}>
+    <View style={{ flex: 1 }}>
       <Watermark />
       <ScreenTitle title="Poliçelerim" sub={all.data ? `${activeCount} aktif · ${pastCount} geçmiş` : undefined} />
-      <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingBottom: 12 }} accessibilityRole="tablist">
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 20, paddingBottom: 12 }} accessibilityRole="tablist">
         {FILTERS.map((f) => {
           const on = f.id === filter;
           return (
@@ -78,7 +80,7 @@ export default function PoliciesScreen() {
               {index === list.length - 1 && index % 2 === 0 ? <View style={{ flex: 1, paddingHorizontal: 12 }} /> : null}
             </>
           )}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24, gap: 12, flexGrow: 1 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabSpace, gap: 12, flexGrow: 1 }}
           refreshControl={<RefreshControl refreshing={all.isRefetching} onRefresh={() => void all.refetch()} />}
           ListEmptyComponent={<EmptyView title="Bu filtrede poliçe yok" body="Yeni bir sigorta için Teklif Al sekmesini kullanabilirsiniz." />}
         />

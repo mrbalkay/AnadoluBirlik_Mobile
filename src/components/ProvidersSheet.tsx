@@ -9,10 +9,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useProviders } from '../api/hooks';
 import type { Provider, ProviderKind } from '../api/types';
-import { colors, fonts } from '../theme';
+import { colors, fonts, glass } from '../theme';
 import { formatDate } from '../utils/format';
 import { Icon } from './Icon';
 import { Badge, EmptyView, T } from './ui';
+import { AmbientLight } from './AmbientLight';
 
 type Props = {
   visible: boolean;
@@ -70,6 +71,7 @@ export function ProvidersSheet({ visible, onClose, policyId, kind, subtitle }: P
   return (
     <Modal visible={visible} animationType="slide" presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'} onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: colors.ivory, paddingTop: Platform.OS === 'ios' ? 12 : insets.top + 8 }}>
+        <AmbientLight />
         <View style={styles.head}>
           <View style={{ flex: 1, gap: 2 }}>
             <T weight="extrabold" size={22} accessibilityRole="header">
@@ -196,12 +198,12 @@ export function ProvidersSheet({ visible, onClose, policyId, kind, subtitle }: P
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12, gap: 12 },
-  close: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  close: { width: 40, height: 40, borderRadius: 20, ...glass.round, alignItems: 'center', justifyContent: 'center' },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 46, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 12 },
   searchInput: { flex: 1, fontFamily: fonts.medium, fontSize: 15, color: colors.text },
   chip: { height: 36, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, justifyContent: 'center' },
   chipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  card: { backgroundColor: colors.card, borderRadius: 18, padding: 14, gap: 4 },
+  card: { ...glass.card, borderRadius: 18, padding: 14, gap: 4 },
   action: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 12 },
-  more: { height: 44, borderRadius: 14, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  more: { height: 44, borderRadius: 14, ...glass.card, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
 });

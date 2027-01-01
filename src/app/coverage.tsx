@@ -11,8 +11,8 @@ import type { CoverageItem } from '../api/types';
 import { Icon, type IconName } from '../components/Icon';
 import { ProfileScreen } from '../components/profile';
 import { ScoreRing } from '../components/ScoreRing';
-import { Button, EmptyView, ErrorView, Loading, T } from '../components/ui';
-import { colors } from '../theme';
+import { Button, EmptyView, ErrorView, Heading, Loading, T } from '../components/ui';
+import { colors, glass } from '../theme';
 
 const LOOK: Record<CoverageItem['status'], { icon: IconName; bg: string; fg: string; label: string }> = {
   missing: { icon: 'warning', bg: colors.warnBg, fg: colors.warnText, label: 'Eksik' },
@@ -99,9 +99,7 @@ export default function KarneScreen() {
 
       {done.length ? (
         <View style={styles.card}>
-          <T weight="extrabold" size={12} color={colors.goldText} style={{ letterSpacing: 1.2 }}>
-            GÜVENCEDE OLANLAR
-          </T>
+          <Heading>Güvencede olanlar</Heading>
           {done.map((i) => (
             <Pressable key={i.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }} accessible accessibilityLabel={`${i.title} ${i.for ?? ''} tamam`}>
               <Icon name="check" size={18} color={colors.okText} />
@@ -118,8 +116,8 @@ export default function KarneScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { backgroundColor: colors.card, borderRadius: 20, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 16 },
-  card: { backgroundColor: colors.card, borderRadius: 18, padding: 14, gap: 12 },
+  hero: { ...glass.card, borderRadius: 20, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 16 },
+  card: { ...glass.card, borderRadius: 18, padding: 14, gap: 12 },
   chip: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   tag: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
 });

@@ -9,7 +9,7 @@ import { useProfile, useReminders } from '../api/hooks';
 import { Icon } from '../components/Icon';
 import { ProfileScreen } from '../components/profile';
 import { ReminderRow } from '../components/ReminderRow';
-import { EmptyView, ErrorView, Loading, T } from '../components/ui';
+import { EmptyView, ErrorView, Heading, Loading, T } from '../components/ui';
 import { colors } from '../theme';
 
 const GROUPS: { title: string; test: (d: number) => boolean }[] = [
@@ -53,9 +53,7 @@ export default function HatirlatmalarScreen() {
           if (!items.length) return null;
           return (
             <View key={g.title} style={{ gap: 8 }}>
-              <T weight="extrabold" size={12} color={colors.goldText} style={{ letterSpacing: 1.2, marginHorizontal: 4 }}>
-                {g.title.toLocaleUpperCase('tr-TR')}
-              </T>
+              <Heading style={{ marginHorizontal: 4 }}>{g.title}</Heading>
               {items.map((r) => (
                 <ReminderRow key={r.id} r={r} />
               ))}

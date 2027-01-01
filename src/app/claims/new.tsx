@@ -15,7 +15,7 @@ import { DocumentSheet } from '../../components/DocumentSheet';
 import { Icon, type IconName } from '../../components/Icon';
 import { ProfileScreen, isoToTr, trToIso } from '../../components/profile';
 import { Button, ErrorView, Loading, T } from '../../components/ui';
-import { colors, fonts } from '../../theme';
+import { colors, fonts, glass } from '../../theme';
 import { asksBelongings } from '../../utils/belongings';
 import { formatTL } from '../../utils/format';
 import { currentSpot, locationAvailable, type Spot } from '../../utils/location';
@@ -327,5 +327,5 @@ const styles = StyleSheet.create({
   choice: { minHeight: 46, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center', gap: 8 },
   choiceOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   input: { minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 14, fontFamily: fonts.medium, fontSize: 16, color: colors.text },
-  file: { backgroundColor: colors.card, borderRadius: 14, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  file: { ...glass.card, borderRadius: 14, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

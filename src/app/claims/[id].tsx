@@ -10,8 +10,8 @@ import { ClaimStatusBadge, ClaimSteps } from '../../components/ClaimStatus';
 import { DocumentSheet } from '../../components/DocumentSheet';
 import { Icon } from '../../components/Icon';
 import { ProfileScreen, Section } from '../../components/profile';
-import { Button, ErrorView, Loading, Row, T } from '../../components/ui';
-import { colors } from '../../theme';
+import { Button, ErrorView, Heading, Loading, Row, T } from '../../components/ui';
+import { colors, glass } from '../../theme';
 import { callRep, whatsappRep } from '../../utils/contact';
 import { formatDate, formatTL } from '../../utils/format';
 import { mimeFor, openLocalFile } from '../../utils/openFile';
@@ -58,9 +58,7 @@ export default function HasarDetayScreen() {
     <ProfileScreen title={`${c.type_label} · ${c.policy_type}`} sub={`${c.claim_number} · ${c.subject}`} refreshing={isRefetching} onRefresh={() => void refetch()}>
       <View style={styles.card}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <T weight="extrabold" size={12} color={colors.goldText} style={{ letterSpacing: 1.2 }}>
-            DURUM
-          </T>
+          <Heading>Durum</Heading>
           <ClaimStatusBadge status={String(c.status)} label={c.status_label} />
         </View>
         <ClaimSteps status={String(c.status)} />
@@ -136,7 +134,7 @@ export default function HasarDetayScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 20, padding: 16, gap: 16 },
+  card: { ...glass.card, borderRadius: 20, padding: 16, gap: 16 },
   doc: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, minHeight: 48 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
   event: { flexDirection: 'row', gap: 12, paddingVertical: 12 },

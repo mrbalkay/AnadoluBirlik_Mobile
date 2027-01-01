@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../auth/AuthContext';
 import { colors } from '../theme';
 import { Button, T, Watermark } from './ui';
+import { AmbientLight } from './AmbientLight';
 
 export function LockScreen() {
   const insets = useSafeAreaInsets();
@@ -18,6 +19,7 @@ export function LockScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.navy, paddingTop: insets.top + 80, paddingBottom: insets.bottom + 32, paddingHorizontal: 24, gap: 24 }}>
+      <AmbientLight tone="navy" />
       <Watermark />
       <View style={{ alignItems: 'center', gap: 16 }}>
         <Image source={require('../../assets/logo-full.png')} style={{ width: 150, height: 152 }} contentFit="contain" accessibilityLabel="Anadolu Birlik Sigorta" />
