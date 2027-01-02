@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { useQuotePrefill, useQuoteProducts, useQuoteRequest, useRequestQuote, useSelectOffer, useUploadDocument } from '../../api/hooks';
 import type { CustomerDocument, DocType, QuoteResult } from '../../api/types';
 import { DocumentSheet, docLabel } from '../../components/DocumentSheet';
 import { Icon } from '../../components/Icon';
+import { FormScroll, KeyboardArea } from '../../components/Keyboard';
 import { ScreenTitle } from '../../components/ScreenTitle';
 import { Button, Card, EmptyView, ErrorView, Loading, T, Watermark } from '../../components/ui';
 import { colors, fonts } from '../../theme';
@@ -165,7 +166,7 @@ export default function QuoteScreen() {
   const bestIndex = result ? Math.max(0, result.offers.findIndex((o) => o.best)) : 0;
 
   return (
-    <View style={{ flex: 1 }}>
+    <KeyboardArea>
       <Watermark />
       <ScreenTitle title="Teklif Al" sub="Birkaç saniyede, birden çok şirketten" />
       {products.isLoading ? (
@@ -173,7 +174,7 @@ export default function QuoteScreen() {
       ) : products.error || !products.data ? (
         <ErrorView message={(products.error as Error)?.message ?? 'Ürünler alınamadı.'} onRetry={products.refetch} />
       ) : (
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabSpace, gap: 14 }}>
+        <FormScroll contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabSpace, gap: 14 }}>
           <View style={{ gap: 10 }} accessibilityRole="radiogroup" accessibilityLabel="Sigorta türü">
             {rows.map((row, ri) => (
               <View key={ri} style={{ flexDirection: 'row', gap: 10 }}>
@@ -445,7 +446,7 @@ export default function QuoteScreen() {
               ) : null}
             </>
           )}
-        </ScrollView>
+        </FormScroll>
       )}
       <DocumentSheet
         visible={sheet}
@@ -461,7 +462,7 @@ export default function QuoteScreen() {
           )
         }
       />
-    </View>
+    </KeyboardArea>
   );
 }
 

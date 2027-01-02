@@ -5,7 +5,7 @@
  */
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 
 import { useAnswerSurvey, useSurvey } from '../../api/hooks';
 import { Icon, type IconName } from '../../components/Icon';
@@ -70,7 +70,6 @@ export default function SurveyScreen() {
     );
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ProfileScreen title={data.title} sub="Yanıtlarınız temsilcinize ve yöneticimize ulaşır. Yaklaşık bir dakika sürer.">
         <View style={[styles.card, { alignItems: 'center', gap: 14, paddingVertical: 20 }]}>
           <T weight="extrabold" size={17} accessibilityRole="header" style={{ textAlign: 'center', lineHeight: 24 }}>
@@ -124,7 +123,6 @@ export default function SurveyScreen() {
         ) : null}
         <Button label="Gönder" disabled={!score} loading={answer.isPending} onPress={submit} />
       </ProfileScreen>
-    </KeyboardAvoidingView>
   );
 }
 

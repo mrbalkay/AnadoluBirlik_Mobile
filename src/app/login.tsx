@@ -3,10 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import {
   Alert,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
@@ -15,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { AuthInput } from '../components/AuthInput';
+import { FormScroll, KeyboardArea } from '../components/Keyboard';
 import { Button, T, Watermark } from '../components/ui';
 import { colors } from '../theme';
 import { useStatusBar } from '../utils/useStatusBar';
@@ -42,12 +40,12 @@ export default function LoginScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.navy }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardArea style={{ backgroundColor: colors.navy }}>
       <AmbientLight tone="navy" />
       <Watermark />
-      <ScrollView
+      <FormScroll
+        below={176}
         contentContainerStyle={[styles.wrap, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 24 }]}
-        keyboardShouldPersistTaps="handled"
       >
         <View style={{ alignItems: 'center', gap: 14 }}>
           <Image
@@ -118,8 +116,8 @@ export default function LoginScreen() {
             </T>
           </Pressable>
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </FormScroll>
+    </KeyboardArea>
   );
 }
 

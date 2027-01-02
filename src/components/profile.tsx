@@ -7,7 +7,7 @@
  */
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Modal, Platform, Pressable, RefreshControl, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { PendingRequest } from '../api/types';
@@ -15,6 +15,7 @@ import { colors, fonts, glass } from '../theme';
 import { formatDate } from '../utils/format';
 import { useStatusBar } from '../utils/useStatusBar';
 import { Icon, type IconName } from './Icon';
+import { FormScroll, KeyboardArea } from './Keyboard';
 import { Button, Heading, T, Watermark } from './ui';
 import { AmbientLight } from './AmbientLight';
 
@@ -22,12 +23,11 @@ export function ProfileScreen({ title, sub, children, refreshing, onRefresh }: {
   const insets = useSafeAreaInsets();
   useStatusBar('dark');
   return (
-    <View style={{ flex: 1 }}>
+    <KeyboardArea>
       <Watermark />
-      <ScrollView
+      <FormScroll
         contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: insets.bottom + 32, gap: 14 }}
         refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}
-        keyboardShouldPersistTaps="handled"
       >
         <Pressable accessibilityRole="button" accessibilityLabel="Geri" onPress={() => router.back()} style={styles.back}>
           <Icon name="chevronLeft" size={20} />
@@ -43,8 +43,8 @@ export function ProfileScreen({ title, sub, children, refreshing, onRefresh }: {
           ) : null}
         </View>
         {children}
-      </ScrollView>
-    </View>
+      </FormScroll>
+    </KeyboardArea>
   );
 }
 
@@ -275,10 +275,10 @@ export function FormSheet({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'} onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.ivory }}>
+    <Modal visible={visible} animationType="slide" presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'} statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
+      <KeyboardArea style={{ backgroundColor: colors.ivory }}>
         <AmbientLight />
-        <ScrollView contentContainerStyle={{ padding: 16, paddingTop: Platform.OS === 'ios' ? 20 : insets.top + 12, paddingBottom: insets.bottom + 24, gap: 14 }} keyboardShouldPersistTaps="handled">
+        <FormScroll contentContainerStyle={{ padding: 16, paddingTop: Platform.OS === 'ios' ? 20 : insets.top + 12, paddingBottom: insets.bottom + 24, gap: 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <T weight="extrabold" size={22} accessibilityRole="header" style={{ flex: 1 }}>
               {title}
@@ -339,8 +339,8 @@ export function FormSheet({
             </T>
           ) : null}
           <Button label={submitLabel} onPress={submit} loading={saving} />
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </FormScroll>
+      </KeyboardArea>
     </Modal>
   );
 }

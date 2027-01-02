@@ -12,6 +12,7 @@ import type { Provider, ProviderKind } from '../api/types';
 import { colors, fonts, glass } from '../theme';
 import { formatDate } from '../utils/format';
 import { Icon } from './Icon';
+import { KeyboardArea } from './Keyboard';
 import { Badge, EmptyView, T } from './ui';
 import { AmbientLight } from './AmbientLight';
 
@@ -69,8 +70,8 @@ export function ProvidersSheet({ visible, onClose, policyId, kind, subtitle }: P
   const cities = first?.cities ?? [];
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'} onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: colors.ivory, paddingTop: Platform.OS === 'ios' ? 12 : insets.top + 8 }}>
+    <Modal visible={visible} animationType="slide" presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'} statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
+      <KeyboardArea style={{ backgroundColor: colors.ivory, paddingTop: Platform.OS === 'ios' ? 12 : insets.top + 8 }}>
         <AmbientLight />
         <View style={styles.head}>
           <View style={{ flex: 1, gap: 2 }}>
@@ -191,7 +192,7 @@ export function ProvidersSheet({ visible, onClose, policyId, kind, subtitle }: P
             )}
           />
         )}
-      </View>
+      </KeyboardArea>
     </Modal>
   );
 }

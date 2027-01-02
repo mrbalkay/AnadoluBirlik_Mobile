@@ -5,12 +5,13 @@
  */
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ApiError, api } from '../api/client';
 import { resetLoginProblem } from '../auth/resetLogin';
 import { AuthInput } from '../components/AuthInput';
+import { FormScroll, KeyboardArea } from '../components/Keyboard';
 import { Icon } from '../components/Icon';
 import { Button, T, Watermark } from '../components/ui';
 import { OFFICE } from '../content/company';
@@ -46,12 +47,11 @@ export default function ForgotPasswordScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.navy }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardArea style={{ backgroundColor: colors.navy }}>
       <AmbientLight tone="navy" />
       <Watermark />
-      <ScrollView
+      <FormScroll
         contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24, gap: 24, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 24 }}
-        keyboardShouldPersistTaps="handled"
       >
         <Pressable
           accessibilityRole="button"
@@ -130,7 +130,7 @@ export default function ForgotPasswordScreen() {
             Yardım mı lazım? <T weight="bold" size={13} color={colors.gold}>{OFFICE.phone}</T>
           </T>
         </Pressable>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </FormScroll>
+    </KeyboardArea>
   );
 }

@@ -4,12 +4,13 @@
  */
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Alert, Modal, Platform, Pressable, Share, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAcceptShare, useEndShare, usePolicies, useSaveShare, useSharing } from '../../api/hooks';
 import type { GivenShare, SharedPolicy, Sharing } from '../../api/types';
 import { Icon } from '../../components/Icon';
+import { FormScroll, KeyboardArea } from '../../components/Keyboard';
 import { AddButton, ProfileScreen, Section } from '../../components/profile';
 import { Button, ErrorView, Loading, T } from '../../components/ui';
 import { colors, fonts, glass } from '../../theme';
@@ -49,90 +50,92 @@ function ShareSheet({ edit, consent, onClose }: { edit: GivenShare | null; conse
   };
 
   return (
-    <Modal visible animationType="slide" presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'} onRequestClose={onClose}>
-      <ScrollView style={{ backgroundColor: colors.ivory }} contentContainerStyle={{ padding: 16, paddingTop: Platform.OS === 'ios' ? 20 : insets.top + 12, paddingBottom: insets.bottom + 24, gap: 14 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <T weight="extrabold" size={22} accessibilityRole="header" style={{ flex: 1 }}>
-            {code ? 'Kod hazır' : edit ? edit.label : 'Poliçemi paylaş'}
-          </T>
-          <Pressable accessibilityRole="button" accessibilityLabel="Kapat" onPress={onClose} style={styles.close}>
-            <T weight="bold" size={20}>
-              ×
+    <Modal visible animationType="slide" presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'} statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
+      <KeyboardArea style={{ backgroundColor: colors.ivory }}>
+        <FormScroll contentContainerStyle={{ padding: 16, paddingTop: Platform.OS === 'ios' ? 20 : insets.top + 12, paddingBottom: insets.bottom + 24, gap: 14 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <T weight="extrabold" size={22} accessibilityRole="header" style={{ flex: 1 }}>
+              {code ? 'Kod hazır' : edit ? edit.label : 'Poliçemi paylaş'}
             </T>
-          </Pressable>
-        </View>
-
-        {code ? (
-          <>
-            <View style={styles.code}>
-              <AmbientLight tone="navy" />
-              <T weight="extrabold" size={32} color="#FFFFFF" selectable accessibilityLabel={`Paylaşım kodu ${code.split('').join(' ')}`} style={{ letterSpacing: 3 }}>
-                {code}
-              </T>
-              <T size={13} color={colors.onNavyMuted}>
-                48 saat geçerli, bir kez kullanılır
-              </T>
-            </View>
-            <T size={14} style={{ lineHeight: 21 }}>
-              {`${label.trim()} kendi hesabıyla giriş yapıp bu kodu girince poliçelerinizi görür. Kodu yalnız ona gönderin; kod sonradan tekrar gösterilmez.`}
-            </T>
-            <Button label="Kodu gönder" icon="share" iconColor={colors.gold} onPress={() => void Share.share({ message: inviteText(code) }).catch(() => undefined)} />
-            <Button label="Tamam" variant="sand" onPress={onClose} />
-          </>
-        ) : (
-          <>
-            {edit ? null : (
-              <View style={{ gap: 6 }}>
-                <T weight="bold" size={13} color={colors.muted}>
-                  Kiminle paylaşıyorsunuz?
-                </T>
-                <TextInput accessibilityLabel="Kiminle paylaşıyorsunuz" value={label} onChangeText={setLabel} maxLength={60} placeholder="Örn. Eşim" placeholderTextColor={colors.placeholder} style={styles.input} />
-              </View>
-            )}
-            <View style={{ gap: 8 }}>
-              <T weight="bold" size={13} color={colors.muted}>
-                Hangi poliçeleri görsün?
-              </T>
-              {policies.isLoading ? <Loading /> : null}
-              {policies.error ? <T size={13} color={colors.warnText}>{(policies.error as Error).message}</T> : null}
-              {list.map((p) => {
-                const on = ids.includes(p.id);
-                return (
-                  <Pressable key={p.id} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => setIds(on ? ids.filter((x) => x !== p.id) : [...ids, p.id])} style={styles.pick}>
-                    <Check on={on} />
-                    <View style={{ flex: 1, gap: 2 }}>
-                      <T weight="extrabold" size={14}>
-                        {p.type}
-                      </T>
-                      <T size={12} color={colors.muted} numberOfLines={1}>
-                        {`${p.company} · ${p.subject}`}
-                      </T>
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </View>
-            <View style={[styles.pick, { gap: 12 }]}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <T weight="bold" size={14}>
-                  Poliçe PDF’ini de açabilsin
-                </T>
-                <T size={12} color={colors.muted} style={{ lineHeight: 17 }}>
-                  PDF’te prim ve adres yazar. Sağlık, hayat ve seyahat PDF’leri hiç paylaşılmaz.
-                </T>
-              </View>
-              <Switch value={pdf} onValueChange={setPdf} trackColor={{ true: colors.navy, false: colors.track }} thumbColor="#FFFFFF" accessibilityLabel="Poliçe PDF'ini de açabilsin" />
-            </View>
-            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: ok }} onPress={() => setOk(!ok)} style={[styles.pick, { alignItems: 'flex-start' }]}>
-              <Check on={ok} />
-              <T size={13} style={{ flex: 1, lineHeight: 19 }}>
-                {consent.text}
+            <Pressable accessibilityRole="button" accessibilityLabel="Kapat" onPress={onClose} style={styles.close}>
+              <T weight="bold" size={20}>
+                ×
               </T>
             </Pressable>
-            <Button label={edit ? 'Kaydet' : 'Kod oluştur'} loading={save.isPending} onPress={submit} />
-          </>
-        )}
-      </ScrollView>
+          </View>
+
+          {code ? (
+            <>
+              <View style={styles.code}>
+                <AmbientLight tone="navy" />
+                <T weight="extrabold" size={32} color="#FFFFFF" selectable accessibilityLabel={`Paylaşım kodu ${code.split('').join(' ')}`} style={{ letterSpacing: 3 }}>
+                  {code}
+                </T>
+                <T size={13} color={colors.onNavyMuted}>
+                  48 saat geçerli, bir kez kullanılır
+                </T>
+              </View>
+              <T size={14} style={{ lineHeight: 21 }}>
+                {`${label.trim()} kendi hesabıyla giriş yapıp bu kodu girince poliçelerinizi görür. Kodu yalnız ona gönderin; kod sonradan tekrar gösterilmez.`}
+              </T>
+              <Button label="Kodu gönder" icon="share" iconColor={colors.gold} onPress={() => void Share.share({ message: inviteText(code) }).catch(() => undefined)} />
+              <Button label="Tamam" variant="sand" onPress={onClose} />
+            </>
+          ) : (
+            <>
+              {edit ? null : (
+                <View style={{ gap: 6 }}>
+                  <T weight="bold" size={13} color={colors.muted}>
+                    Kiminle paylaşıyorsunuz?
+                  </T>
+                  <TextInput accessibilityLabel="Kiminle paylaşıyorsunuz" value={label} onChangeText={setLabel} maxLength={60} placeholder="Örn. Eşim" placeholderTextColor={colors.placeholder} style={styles.input} />
+                </View>
+              )}
+              <View style={{ gap: 8 }}>
+                <T weight="bold" size={13} color={colors.muted}>
+                  Hangi poliçeleri görsün?
+                </T>
+                {policies.isLoading ? <Loading /> : null}
+                {policies.error ? <T size={13} color={colors.warnText}>{(policies.error as Error).message}</T> : null}
+                {list.map((p) => {
+                  const on = ids.includes(p.id);
+                  return (
+                    <Pressable key={p.id} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => setIds(on ? ids.filter((x) => x !== p.id) : [...ids, p.id])} style={styles.pick}>
+                      <Check on={on} />
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <T weight="extrabold" size={14}>
+                          {p.type}
+                        </T>
+                        <T size={12} color={colors.muted} numberOfLines={1}>
+                          {`${p.company} · ${p.subject}`}
+                        </T>
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <View style={[styles.pick, { gap: 12 }]}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <T weight="bold" size={14}>
+                    Poliçe PDF’ini de açabilsin
+                  </T>
+                  <T size={12} color={colors.muted} style={{ lineHeight: 17 }}>
+                    PDF’te prim ve adres yazar. Sağlık, hayat ve seyahat PDF’leri hiç paylaşılmaz.
+                  </T>
+                </View>
+                <Switch value={pdf} onValueChange={setPdf} trackColor={{ true: colors.navy, false: colors.track }} thumbColor="#FFFFFF" accessibilityLabel="Poliçe PDF'ini de açabilsin" />
+              </View>
+              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: ok }} onPress={() => setOk(!ok)} style={[styles.pick, { alignItems: 'flex-start' }]}>
+                <Check on={ok} />
+                <T size={13} style={{ flex: 1, lineHeight: 19 }}>
+                  {consent.text}
+                </T>
+              </Pressable>
+              <Button label={edit ? 'Kaydet' : 'Kod oluştur'} loading={save.isPending} onPress={submit} />
+            </>
+          )}
+        </FormScroll>
+      </KeyboardArea>
     </Modal>
   );
 }

@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   FlatList,
   Keyboard,
-  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -16,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMessages, useSendMessage } from '../../api/hooks';
 import type { Message } from '../../api/types';
 import { Icon, type IconName } from '../../components/Icon';
+import { KeyboardArea } from '../../components/Keyboard';
 import { Avatar } from '../../components/RepCard';
 import { ErrorView, Loading, T, Watermark } from '../../components/ui';
 import { colors, fonts, glass } from '../../theme';
@@ -43,20 +43,20 @@ function HeaderAction({ label, icon, bg, fg, onPress }: { label: string; icon: I
   );
 }
 
-/** Yazı alanı yüzen sekme çubuğunun üstünde durur; iOS'ta klavye çubuğu örttüğü için boşluk kalkar */
+/** Yazı alanı yüzen sekme çubuğunun üstünde durur; klavye çubuğu örttüğü için açıkken yalnız ince bir pay kalır */
 function TabSpacer() {
   const height = useTabSpace();
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    if (Platform.OS !== 'ios') return;
-    const a = Keyboard.addListener('keyboardWillShow', () => setOpen(true));
-    const b = Keyboard.addListener('keyboardWillHide', () => setOpen(false));
+    const ios = Platform.OS === 'ios'; // Android yalnız "Did" olaylarını gönderir
+    const a = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () => setOpen(true));
+    const b = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => setOpen(false));
     return () => {
       a.remove();
       b.remove();
     };
   }, []);
-  return <View style={{ height: open ? 0 : height }} />;
+  return <View style={{ height: open ? 8 : height }} />;
 }
 
 export default function RepresentativeScreen() {
@@ -78,7 +78,7 @@ export default function RepresentativeScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardArea>
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <AmbientLight tone="navy" />
         <Watermark />
@@ -109,6 +109,7 @@ export default function RepresentativeScreen() {
         style={{ flex: 1 }}
         contentContainerStyle={{ padding: 16, gap: 10, flexGrow: 1, justifyContent: 'flex-end' }}
         onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
+        onLayout={() => list.current?.scrollToEnd({ animated: false })}
         ListEmptyComponent={
           <T size={13} color={colors.muted} style={{ textAlign: 'center' }}>
             Temsilcinize sorunuzu yazın; yanıt geldiğinde bildirim alırsınız.
@@ -173,7 +174,7 @@ export default function RepresentativeScreen() {
         </T>
       ) : null}
       <TabSpacer />
-    </KeyboardAvoidingView>
+    </KeyboardArea>
   );
 }
 
