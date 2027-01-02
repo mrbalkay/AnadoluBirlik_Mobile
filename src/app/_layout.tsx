@@ -131,7 +131,7 @@ function Navigator() {
       <Stack.Screen name="about/index" />
       <Stack.Screen name="about/[slug]" />
     </Stack>
-    {signedIn ? <UpdateBar /> : null}
+    <UpdateBar aboveTabs={signedIn} />
     {signedIn ? <SurveyPrompt enabled /> : null}
     </>
   );

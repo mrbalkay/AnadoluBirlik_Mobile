@@ -19,7 +19,8 @@ import { colors } from '../theme';
 
 const MIN_INTERVAL_MS = 30 * 60 * 1000;
 
-export function UpdateBar() {
+/** `aboveTabs`: girişten sonra alt sekme çubuğunun üstünde durur; giriş ekranında en altta. */
+export function UpdateBar({ aboveTabs }: { aboveTabs: boolean }) {
   const insets = useSafeAreaInsets();
   const { isUpdatePending } = Updates.useUpdates();
   const [restarting, setRestarting] = useState(false);
@@ -60,7 +61,7 @@ export function UpdateBar() {
   };
 
   return (
-    <View pointerEvents="box-none" style={[styles.wrap, { bottom: insets.bottom + 92 }]}>
+    <View pointerEvents="box-none" style={[styles.wrap, { bottom: insets.bottom + (aboveTabs ? 92 : 12) }]}>
       <View style={styles.bar} accessibilityRole="alert" accessibilityLiveRegion="polite">
         <Icon name="refresh" size={20} color={colors.gold} />
         <View style={{ flex: 1 }}>
