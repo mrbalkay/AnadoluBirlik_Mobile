@@ -1,0 +1,134 @@
+{
+  "expo": {
+    "name": "AnadoluBirlik Sigorta",
+    "slug": "anadolubirlik-sigorta",
+    "scheme": "anadolubirlik",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.anadolubirliksigorta.mobil",
+      "buildNumber": "10",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          }
+        ]
+      },
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "tr",
+        "CFBundleAllowMixedLocalizations": true,
+        "LSApplicationQueriesSchemes": [
+          "whatsapp",
+          "tel"
+        ]
+      }
+    },
+    "android": {
+      "package": "com.anadolubirliksigorta.app",
+      "versionCode": 105,
+      "adaptiveIcon": {
+        "backgroundColor": "#0B1F3A",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-image",
+      "expo-font",
+      "expo-web-browser",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#0B1F3A"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#C8A15A",
+          "mode": "production",
+          "icon": "./assets/notification-icon.png",
+          "defaultChannel": "default"
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Uygulamaya Face ID ile hızlı ve güvenli giriş yapabilmeniz için kullanılır."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Ruhsat, kimlik gibi belgelerinizi teklif için temsilcinize göndermek üzere fotoğraflarınıza erişilir.",
+          "cameraPermission": "Ruhsat, kimlik gibi belgelerinizin fotoğrafını çekip temsilcinize göndermek için kameraya erişilir.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-document-picker",
+      "./plugins/withRoadIntent",
+      "expo-updates",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Hasar bildiriminde ve acil durumda olay yerinizi temsilcinize iletmek, ana sayfada bulunduğunuz yerin hava ve yol durumunu göstermek için konumunuz kullanılır.",
+          "isAndroidBackgroundLocationEnabled": false,
+          "isIosBackgroundLocationEnabled": false
+        }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "Hatirlatmalar",
+              "label": "AnadoluBirlik · Yaklaşanlar",
+              "description": "Poliçe bitişi, taksit, muayene ve belge tarihleriniz",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "previewImage": "./assets/widget-preview.png",
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "apiBaseUrl": "https://crm.anadolubirliksigorta.com.tr/api/customer/v1",
+      "demoMode": false,
+      "eas": {
+        "projectId": "eec55d50-be61-4134-bda1-39e9af0b18de"
+      }
+    },
+    "owner": "mbalkay"
+  }
+}

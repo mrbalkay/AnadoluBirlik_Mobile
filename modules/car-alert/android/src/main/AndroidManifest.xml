@@ -1,0 +1,16 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Yalnız eşleşmiş cihazın bağlandığını görmek için; tarama ve konum yok -->
+  <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+  <application>
+    <!-- ACL_CONNECTED korumalı bir sistem yayınıdır: başka uygulama gönderemez.
+         Gönderen Bluetooth servisi sistem uid'inde olmadığından exported gerekir. -->
+    <receiver android:name=".CarConnectedReceiver" android:exported="true">
+      <intent-filter>
+        <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+      </intent-filter>
+    </receiver>
+  </application>
+</manifest>

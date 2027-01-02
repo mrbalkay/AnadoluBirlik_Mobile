@@ -1,0 +1,118 @@
+# Android APK derlemesi — GitHub'da, Ubuntu sunucusunda (Expo derleme hizmeti yok).
+#
+# Çıktı: Actions çalıştırma sayfasında "AnadoluBirlik-android-<sürüm>-<derleme>"
+# adlı indirilebilir APK.
+#
+# İmza:
+#   - Aşağıdaki dört sır TANIMLIYSA APK kalıcı yükleme anahtarıyla imzalanır
+#     (Google Play'e gidecek derlemeler için şart; anahtar kaybolursa uygulama
+#     güncellenemez):
+#       ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
+#       ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+#   - Tanımlı DEĞİLSE APK test anahtarıyla imzalanır: telefona doğrudan
+#     kurulup denenebilir, Google Play'e yüklenemez.
+#
+# Çalıştırma: Actions → "Android — APK" → Run workflow
+
+name: Android — APK
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Bağımlılıklar
+        run: npm ci
+
+      - name: Denetimler (tip, lint, test)
+        run: |
+          npx tsc --noEmit
+          npx expo lint
+          npx jest --ci
+
+      - name: Derleme numarası
+        id: ver
+        run: |
+          N=$(( ${{ github.run_number }} + ${{ vars.ANDROID_BUILD_OFFSET || 0 }} ))
+          node scripts/set-build-number.js "$N"
+          echo "build=$N" >> "$GITHUB_OUTPUT"
+          echo "version=$(node -p "require('./app.json').expo.version")" >> "$GITHUB_OUTPUT"
+
+      - name: Android projesini üret (expo prebuild)
+        run: npx expo prebuild --platform android --clean --no-install
+
+      - name: İmza anahtarı (varsa)
+        id: sign
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.keystore"
+            echo "mode=upload" >> "$GITHUB_OUTPUT"
+            echo "Kalıcı yükleme anahtarıyla imzalanacak."
+          else
+            echo "mode=test" >> "$GITHUB_OUTPUT"
+            echo "::notice::Yükleme anahtarı sırları tanımlı değil; APK test anahtarıyla imzalanacak (telefona kurulur, Google Play'e yüklenemez)."
+          fi
+
+      - name: APK derle
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          EXTRA=""
+          if [ "${{ steps.sign.outputs.mode }}" = "upload" ]; then
+            EXTRA="-Pandroid.injected.signing.store.file=$RUNNER_TEMP/upload.keystore \
+                   -Pandroid.injected.signing.store.password=$ANDROID_KEYSTORE_PASSWORD \
+                   -Pandroid.injected.signing.key.alias=$ANDROID_KEY_ALIAS \
+                   -Pandroid.injected.signing.key.password=$ANDROID_KEY_PASSWORD"
+          fi
+          # Yalnız gerçek telefonların işlemci türleri (emülatör x86 türleri dışarıda):
+          # yerel C++ derlemesi yarıya iner, APK küçülür.
+          ./gradlew assembleRelease --no-daemon --parallel \
+            -PreactNativeArchitectures=arm64-v8a,armeabi-v7a $EXTRA
+          APK=app/build/outputs/apk/release/app-release.apk
+          test -f "$APK"
+          NAME="AnadoluBirlik-${{ steps.ver.outputs.version }}-${{ steps.ver.outputs.build }}-${{ steps.sign.outputs.mode }}.apk"
+          mkdir -p "$RUNNER_TEMP/out" && cp "$APK" "$RUNNER_TEMP/out/$NAME"
+          ls -la "$RUNNER_TEMP/out"
+
+      - name: APK'yı yükle (indirilebilir)
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnadoluBirlik-android-${{ steps.ver.outputs.version }}-${{ steps.ver.outputs.build }}
+          path: ${{ runner.temp }}/out/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Anahtarı sil
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.keystore"
